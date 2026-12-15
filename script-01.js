@@ -1,0 +1,1 @@
+window.addEventListener('hashchange',()=>{document.documentElement.dir=activePage().lang==='ar'?'rtl':'ltr'});document.documentElement.dir=activePage().lang==='ar'?'rtl':'ltr';

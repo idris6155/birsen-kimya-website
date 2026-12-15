@@ -1,0 +1,22 @@
+
+/* Only the category Explore buttons on the products landing pages. */
+.screen .home .cat a.btn.gold,
+.screen .home .cat a.btn.gold:visited {
+  background:linear-gradient(180deg,#f39a27 0%,#e78512 100%) !important;
+  color:#ffffff !important;
+  border:1px solid #d67612 !important;
+  text-shadow:0 1px 2px rgba(94,39,0,.38) !important;
+  text-decoration:none !important;
+  box-shadow:0 3px 9px rgba(212,116,13,.12) !important;
+}
+.screen .home .cat a.btn.gold:hover,
+.screen .home .cat a.btn.gold:focus-visible {
+  background:linear-gradient(180deg,#f5a83b 0%,#ec8b17 100%) !important;
+  color:#ffffff !important;
+  border-color:#d67612 !important;
+  box-shadow:0 4px 10px rgba(212,116,13,.16) !important;
+}
+.screen .home .cat a.btn.gold:active {
+  background:linear-gradient(180deg,#e78512 0%,#d67612 100%) !important;
+  color:#ffffff !important;
+}

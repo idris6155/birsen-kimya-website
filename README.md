@@ -1,7 +1,5 @@
-# Birsen Kimya | Kurumsal Web Sitesi
+# Birsen Kimya | Kurumsal V4
 
-Bağımsız kurumsal site ve içerik yönetimi. Türkçe, İngilizce, Arapça. HTML, CSS, JavaScript; Supabase yayın veritabanı ve kullanıcı yetkileri.
+Static HTML/CSS/JS website. Root is the Pages publishing directory. Supabase handles published content and authorized editors. This is a test site; noindex and robots restrictions remain until launch.
 
-Kurulum sırasında eski canlı site ve dış ticaret paneli değiştirilmez. Bu depo herkese açıktır; gizli anahtarlar, müşteri verileri, ticari evrak ve parolalar buraya eklenmez. Yalnızca yayına uygun kurumsal içerikler depolanır.
-
-Durum: geliştirme ve test. GitHub Pages henüz etkinleştirilmedi.
+Site: index.html. Management: yonetim.html. No private API keys, passwords or trade records belong in this repository.

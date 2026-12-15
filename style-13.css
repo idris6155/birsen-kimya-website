@@ -1,0 +1,21 @@
+
+/* Final visual restoration: full packages, original photo backdrop */
+.screen{--catalog-photo:var(--bk-shared-1);}
+.screen main{background-image:linear-gradient(125deg,rgba(232,240,247,.77),rgba(240,228,202,.78)),var(--catalog-photo)!important;background-size:cover,cover!important;background-position:center,center!important;background-repeat:no-repeat!important;background-attachment:fixed,fixed!important;padding-bottom:32px;}
+.screen main .home,.screen .seo-group,.screen .detail.wrap,.screen .crumb{background:transparent!important;}
+.screen .hero{background:rgba(10,54,115,.88)!important;color:white!important;min-height:clamp(95px,10vw,170px);}
+.screen .card,.screen .home .cat{background:#fff!important;border:1px solid #dce4ed!important;border-radius:12px!important;box-shadow:0 4px 14px #0a36731c!important;transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease!important;overflow:visible!important;}
+.screen .card:hover,.screen .home .cat:hover{background:#fff!important;border-color:#d7a337!important;box-shadow:0 8px 24px #b18a353b!important;transform:translateY(-3px)!important;}
+.screen .card .pic,.screen .related .card .pic{height:276px!important;min-height:276px!important;width:100%!important;display:flex!important;justify-content:center!important;align-items:center!important;padding:12px!important;background:white!important;overflow:visible!important;}
+.screen .card .pic>a{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;overflow:visible!important;}
+.screen .card .pic img,.screen .related .card .pic img{content:normal!important;display:block!important;position:static!important;width:auto!important;height:auto!important;max-width:90%!important;max-height:235px!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;background:#fff!important;filter:none!important;transform:scale(1)!important;transition:transform .3s ease,filter .3s ease!important;opacity:1!important;}
+.screen .card:hover .pic img{transform:scale(1.08)!important;filter:saturate(1.06)!important;}
+.screen .detail .pack{background:white!important;border:1px solid #dce4ed!important;align-self:start;position:static!important;}
+.screen .pack .frame{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:440px!important;min-height:0!important;max-height:none!important;padding:20px!important;background:white!important;overflow:visible!important;}
+.screen .pack .frame img{content:normal!important;position:static!important;display:block!important;width:auto!important;height:auto!important;max-width:88%!important;max-height:380px!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;background:white!important;filter:none!important;transform:scale(1)!important;opacity:1!important;transition:transform .3s ease,filter .3s ease!important;}
+.screen .pack .frame:hover img{transform:scale(1.08)!important;filter:saturate(1.06)!important;}
+.screen .card h3,.screen .card h3 a{font-size:clamp(16px,1.25vw,22px)!important;color:#0a3673!important;text-align:center!important;line-height:1.35!important;}
+.screen .card:hover h3 a{color:#9c6c13!important;}.screen .btn:hover,.screen .more:hover{background:#e8b83e!important;color:#102d53!important;transform:scale(1.04)!important;}
+.screen a,.screen a:hover{text-decoration:none!important;}.screen .copy{background:rgba(255,255,255,.95)!important;}.screen .seo-group>h2{color:#0a3673!important;text-shadow:0 1px 2px #ffffffb0;}
+@media(max-width:680px){.screen main{background-attachment:scroll,scroll!important}.screen .card .pic,.screen .related .card .pic{height:225px!important;min-height:225px!important}.screen .card .pic img,.screen .related .card .pic img{max-height:190px!important}.screen .pack .frame{height:340px!important}.screen .pack .frame img{max-height:290px!important}}
+@media(prefers-reduced-motion:reduce){.screen .card,.screen .card:hover,.screen .card .pic img,.screen .pack .frame img,.screen .btn,.screen .more{transform:none!important;transition:none!important;animation:none!important}}

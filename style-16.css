@@ -1,0 +1,4 @@
+
+@media(min-width:1001px){.screen .cards.cards-count-2{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:792px!important}.screen .cards.cards-count-1{grid-template-columns:minmax(0,1fr)!important;max-width:384px!important}}
+@media(min-width:681px) and (max-width:1000px){.screen .cards.cards-count-1{grid-template-columns:minmax(0,1fr)!important;max-width:420px!important}}
+.screen .hero h1{font-family:inherit!important;letter-spacing:-.02em!important;text-transform:none!important;}
