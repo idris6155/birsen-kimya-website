@@ -1,0 +1,29 @@
+name: Materialize verified V4 website
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/materialize-v4.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: materialize-v4
+  cancel-in-progress: false
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: Verify and extract website
+        run: python3 tools/materialize-v4.py
+      - name: Commit normal static site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Serve verified V4 website as normal static files"
+            git push origin HEAD:main
+          fi
