@@ -43,3 +43,24 @@ html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row
 @keyframes world{0%,42%,100%{color:white;-webkit-text-fill-color:white}50%,92%{-webkit-text-fill-color:transparent;text-shadow:none}}
 @keyframes local{0%,42%,100%{opacity:0;translate:0 6px}50%,92%{opacity:1;translate:0;-webkit-text-fill-color:white;text-shadow:0 2px 9px #082658}}
 }
+
+/* Footer brand marks and contact entrance */
+html body .screen footer .social{gap:5px;align-items:center}
+html body .screen footer .social a{display:inline-flex!important;justify-content:center;align-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;color:white!important;line-height:0;padding:0}
+html body .screen footer .social a:before{font:normal 17px/1 Brands;display:block}
+html body .screen footer .social a:nth-child(1){background:#3b5998}
+html body .screen footer .social a:nth-child(1):before{content:"\f09a"}
+html body .screen footer .social a:nth-child(2){background:#262626}
+html body .screen footer .social a:nth-child(3){background:#0077b5}
+html body .screen footer .social a:nth-child(3):before{content:"\f08c"}
+html body .screen footer .social a:nth-child(4){background:#cd201f}
+@media(prefers-reduced-motion:no-preference){
+ html body:not(.bk-tools) .screen[data-corp-page]:target .corp-main .contact-top>img[data-corp-asset="phone"]{
+ animation:bk-phone-arrival 950ms both!important;transform-origin:50% 48%
+ }
+ @keyframes bk-phone-arrival{
+  0%{opacity:0;transform:translateY(-165px) scale(.14);animation-timing-function:cubic-bezier(.55,.055,.675,.19)}
+  60%{opacity:1;transform:translateY(14px) scale(.76);animation-timing-function:cubic-bezier(.175,.885,.32,1.2)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+ }
+}
