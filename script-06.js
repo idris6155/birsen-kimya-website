@@ -109,6 +109,10 @@ button,select,input,textarea{font:inherit;color:inherit;border-radius:9px;paddin
 button{font-weight:600;cursor:pointer;white-space:nowrap}nav button,nav select{background:#244768;color:white;border:none}
 nav span{padding:0 8px;font-size:12px}button:hover{filter:brightness(.93)}button:disabled{opacity:.55;cursor:default}
 button.on{background:#e6f4ff;color:#103564}button.go{background:#f4d28c;color:#172f49}button.save{background:#104c86;color:white}
+dialog.languages{width:min(1080px,96vw);margin:auto}
+.lang-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lang-grid label{min-width:0;color:#123461}.lang-grid textarea{line-height:1.5;min-height:84px}
+@media(max-width:720px){.lang-grid{grid-template-columns:1fr;gap:0}.lang-grid label{margin:4px 0}.lang-grid textarea{min-height:52px}}
 dialog{color:inherit;width:min(410px,94vw);max-height:85dvh;padding:20px;border:0;margin:auto 3vw auto auto}
 dialog::backdrop{background:#102f5214}h2{font-size:19px;margin:0}p{color:#516b81;margin:6px 0 14px}
 label{display:block;font-size:13px;font-weight:600;margin:10px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:#657b90}label>*{display:block;margin-top:5px;width:100%;font-weight:400;font-size:16px}
@@ -354,6 +358,42 @@ function openVisual(el){
   U('#color').oninput=e=>{e.target.dataset.changed='1'};
   if(U('#background')){U('#background').value=prev.background||rgbHex(cs.backgroundColor);U('#background').oninput=e=>{e.target.dataset.changed='1'}}
  }
+ const peerEdits=[]
+ box.classList.remove('languages')
+ if(!photo){
+  const labels={tr:'Türkçe',en:'English',ar:'العربية'}
+  const keys=Object.keys(labels),targets=$$('.langs a',page).map(a=>pageId(a.hash.slice(1)))
+  const counterpart=p=>{
+   if(!p)return
+   let [scope,path]=key.split(':')
+   if(path.startsWith('card.')){
+    const segments=path.split('.'),productPage=pageId(segments[1])
+    if(!productPage)return
+    const a=$$('.langs a',productPage)[keys.indexOf(p.lang)]
+    if(!a)return
+    segments[1]=a.hash.slice(1);path=segments.join('.')
+   }
+   const node=resolveKey(p,(scope===page.id?p.id:p.lang)+':'+path)
+   if(node?.tagName===el.tagName&&node.childElementCount===el.childElementCount)return node
+  }
+  for(const source of Array.from(area.querySelectorAll('#textValue,#controlText,[data-part]'))){
+   const row=document.createElement('div'),parent=source.closest('label')
+   parent.before(row);row.className='lang-grid'
+   for(const lang of keys){
+    const lab=document.createElement('label');lab.textContent=labels[lang];row.append(lab)
+    if(lang===page.lang){parent.replaceWith();source.dir=lang==='ar'?'rtl':'ltr';lab.append(source);continue}
+    const p=targets.find(x=>x?.lang===lang),node=counterpart(p)
+    if(!node||!keyFor(node)){lab.append(' · Eşleşme bulunamadı');continue}
+    const k=keyFor(node),part=mixed?source.dataset.part:null
+    const current=control?(inputButton?node.value:node.placeholder):mixed?textNodes(node)[part]?.data?.trim():node.textContent.trim()
+    if(current==null){lab.append(' · Eşleşme bulunamadı');continue}
+    const input=document.createElement('textarea');input.rows=Math.max(2,Math.min(10,Math.ceil(current.length/31)))
+    input.dir=lang==='ar'?'rtl':'ltr';input.lang=lang;input.value=current;input.maxLength=source.maxLength>0?source.maxLength:12000;input.required=!!current
+    lab.append(input);peerEdits.push({input,current,node,k,p,part})
+   }
+  }
+  box.classList.toggle('languages',peerEdits.length>0)
+ }
  function valuePatch(){
   const next={...prev};
   if(photo){
@@ -425,7 +465,36 @@ function openVisual(el){
   }
   resetRemoved(prev,next);
   if(Object.keys(next).length){state.visual[key]=next;put(el,next)}else delete state.visual[key];
+  const peerUndo=[]
+  for(const {input,current,node,k,p,part} of peerEdits){
+   const value=input.value.trim();if(value===current||!value)continue
+   const oldV=state.visual[k],patch={...oldV}
+   remember(node);rememberScope(k)
+   if(control)patch[inputButton?'label':'placeholder']=value
+   else if(mixed)patch.parts={...patch.parts,[part]:value}
+   else if(title){
+    const card=node.closest('.card'),prod=card?pageId(cardIdentifier(card)):p
+    if(!prod)continue
+    const prior=state.edits[prod.id]
+    for(const n of $$('h1,.pack h2,.copy h2,.crumb,.offer,.frame img',prod))remember(n)
+    for(const c of matchingCards(prod.id))for(const n of $$('h3 a,h2 a,img',c))remember(n)
+    state.edits[prod.id]={...prior,title:value};applyEdit(prod.id)
+    peerUndo.push(()=>{if(prior)state.edits[prod.id]=prior;else delete state.edits[prod.id]})
+    delete patch.text
+   }else{
+    const index=getFields(p).indexOf(node)
+    if(index>=0){
+     const prior=state.edits[p.id]
+     state.edits[p.id]={...prior,fields:{...prior?.fields,[index]:value}}
+     peerUndo.push(()=>{if(prior)state.edits[p.id]=prior;else delete state.edits[p.id]})
+     node.textContent=value;delete patch.text
+    }else patch.text=value
+   }
+   if(Object.keys(patch).length)state.visual[k]=patch;else delete state.visual[k]
+   put(node,patch);peerUndo.push(()=>{if(oldV)state.visual[k]=oldV;else delete state.visual[k]})
+  }
   undoList.push(()=>{
+   for(const fn of peerUndo.reverse())fn();
    for(const restore of changes.reverse())restore();
    if(old)state.edits[record.id]=old;else delete state.edits[record.id];
    if(oldVisual)state.visual[key]=oldVisual;else delete state.visual[key];

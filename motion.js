@@ -19,9 +19,9 @@ document.addEventListener('click',async e=>{
  v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';v.allow='autoplay; fullscreen; picture-in-picture';v.allowFullscreen=true;v.title=a.querySelector('img')?.alt||a.textContent;v.referrerPolicy='strict-origin-when-cross-origin'
  link.href=a.href;link.target='_blank';link.rel='noopener';content.replaceChildren(v,link);dialog.showModal()
  }else if(a.hostname==='birsenkimya.com'&&/^\/(kvkk|calisan-adayi-.*-metni|gizlilik-ve-guvenlik|kullanim-sartlari-2|cerez-politikasi)\/$/.test(a.pathname)){
- e.preventDefault();const article=el('article'),body=el('div'),orig=el('a','bk-out','Kaynak ↗');orig.href=a.href;orig.target='_blank';orig.rel='noopener'
- article.append(el('h2','',a.textContent),body,orig);content.replaceChildren(article);dialog.showModal();dialog.scrollTop=0;body.textContent='…'
- try{legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js';s.onload=ok;s.onerror=fail;document.head.append(s)});await legal;body.innerHTML=bkLegal[a.pathname.split('/')[1]]}catch{legal=null;body.textContent='Metin yüklenemedi. Kaynak bağlantısını açın.'}
+ e.preventDefault();const article=el('article'),body=el('div'),orig=el('a','bk-out','');orig.href=a.href;orig.target='_blank';orig.rel='noopener'
+ article.append(el('h2','',a.textContent),body);content.replaceChildren(article);dialog.showModal();dialog.scrollTop=0;body.textContent='…'
+ try{legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js';s.onload=ok;s.onerror=fail;document.head.append(s)});await legal;body.innerHTML=bkLegal[a.pathname.split('/')[1]]}catch{legal=null;body.textContent=trLabel(activePage(),['Metin yüklenemedi.','Unable to load document.','تعذر تحميل المستند.']);orig.textContent=trLabel(activePage(),['Belgeyi aç','Open document','فتح المستند']);article.append(orig)}
  }
 })
 document.addEventListener('submit',async e=>{
@@ -39,10 +39,76 @@ document.addEventListener('submit',async e=>{
 })
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let observer,video
+const trLabel=(p,values)=>values[{tr:0,en:1,ar:2}[p.lang]??0]
+const mapURL='https://www.google.com/maps/place/Birsen+Kimya/@40.217356,32.6982307,17z/data=!3m1!4b1!4m6!3m5!1s0x40827031ba296f69:0x3a3c50f2fa92f071!8m2!3d40.217356!4d32.700811!16s%2Fg%2F11bwl3l1y4?entry=ttu'
+let cycle,heroObserver
+function extras(page){
+ const top=page.querySelector('.contact-top')
+ if(top&&!top.parentElement.querySelector('.bk-location')){
+ const a=top.querySelector('a.corp-btn')
+ if(a?.href.includes('/maps/search/'))a.href=mapURL
+ const map=el('iframe','bk-location')
+ map.title=trLabel(page,['Birsen Kimya fabrika konumu','Birsen Kimya factory location','موقع مصنع بيرسن كيميا'])
+ map.loading='lazy';map.referrerPolicy='strict-origin-when-cross-origin';map.allowFullscreen=true
+ map.src='https://www.google.com/maps?q=40.217356,32.700811&z=17&output=embed'
+ top.parentElement.append(map)
+ }
+ const hero=page.querySelector('[data-bk-carousel]')
+ if(!hero)return
+ const slides=[...hero.querySelectorAll('[data-bk-slide]')]
+ let visible=false
+ const show=(step)=>{
+ const prev=slides.findIndex(x=>!x.hidden),next=slides[(prev+step+slides.length)%slides.length]
+ slides.forEach(s=>s.hidden=s!==next)
+ if(!reduced.matches)next.animate([{opacity:.2},{opacity:1}],{duration:540,easing:'ease-out'})
+ }
+ let pause=hero.querySelector('.bk-auto')
+ if(!pause){
+ pause=el('button','bk-auto','Ⅱ');pause.type='button';pause.setAttribute('aria-pressed','false')
+ const toggle=paused=>{pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(paused));pause.ariaLabel=trLabel(page,paused?['Slaytları oynat','Play slides','تشغيل الشرائح']:['Slaytları duraklat','Pause slides','إيقاف الشرائح'])}
+ toggle(reduced.matches)
+ pause.onclick=()=>toggle(pause.getAttribute('aria-pressed')!=='true')
+ hero.append(pause)
+ hero.addEventListener('click',e=>{
+ const step=e.target.closest('[data-bk-step]');if(!step)return
+ e.stopPropagation();toggle(true);show(Number(step.dataset.bkStep))
+ })
+ let start
+ hero.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true})
+ hero.addEventListener('touchend',e=>{
+ if(!start||document.body.classList.contains('bk-tools'))return
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){toggle(true);show(dx<0?1:-1)}
+ },{passive:true})
+ }
+ heroObserver=new IntersectionObserver(([e])=>visible=e.isIntersecting);heroObserver.observe(hero)
+ cycle=setInterval(()=>{
+ if(!visible||document.hidden||document.body.classList.contains('bk-tools')||pause.getAttribute('aria-pressed')==='true'||hero.matches(':focus-within')||(matchMedia('(hover:hover)').matches&&hero.matches(':hover')))return
+ show(1)
+ },5500)
+}
+function dismissMenu(page){
+ const m=page.querySelector('.menu.open');if(!m)return
+ m.classList.remove('open');page.querySelector('.mob')?.setAttribute('aria-expanded','false')
+ m.querySelectorAll('details[open]').forEach(d=>d.open=false)
+}
+document.addEventListener('click',e=>{
+ const page=activePage()
+ if(!e.target.closest('.head')||e.target.closest('.head a'))dismissMenu(page)
+ const btn=e.target.closest('.mob')
+ if(btn)btn.ariaLabel=trLabel(page,btn.getAttribute('aria-expanded')==='true'?['Menüyü kapat','Close menu','إغلاق القائمة']:['Menüyü aç','Open menu','فتح القائمة'])
+})
+window.addEventListener('hashchange',()=>{
+ document.querySelectorAll('.screen .menu.open').forEach(m=>dismissMenu(m.closest('.screen')))
+ if(!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.6,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:230})
+})
+
 function setup(){
+ clearInterval(cycle);heroObserver?.disconnect()
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  if(location.hash==='#site-yonetim')return
  const page=activePage(),lang=page.lang
+ extras(page)
  const legalNote=page.querySelector('.corp-block:has(.legal-grid) .corp-note')
  if(legalNote&&lang!=='tr')legalNote.textContent=lang==='ar'?'تفتح الوثائق القانونية باللغة التركية الأصلية.':'Legal documents open in the original Turkish.'
  page.querySelectorAll('.social a').forEach((a,i)=>{a.ariaLabel=['Facebook','Instagram','LinkedIn','YouTube'][i];a.target='_blank';a.rel='noopener noreferrer'})
