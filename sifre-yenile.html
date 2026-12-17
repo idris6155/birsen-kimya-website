@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Şifreni yenile | Birsen Kimya</title>
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;padding:24px;display:grid;place-items:center;background:#edf3f8;color:#103564;font:16px/1.5 system-ui,sans-serif}main{width:min(100%,460px);padding:30px;background:white;border:1px solid #dbe4ec;border-radius:16px;box-shadow:0 18px 48px #173d6214}header{display:flex;gap:12px;align-items:center;margin-bottom:24px}header strong{display:block;font-size:17px}header small{color:#64788b}.logo{font-size:24px;font-weight:800;background:#103564;color:white;width:45px;height:45px;border-radius:9px;display:grid;place-items:center}h1{margin:0 0 8px;font-size:24px}p{margin:0 0 18px;color:#50677b}label{display:block;font-size:14px;font-weight:650;margin:14px 0 6px}input{width:100%;border:1px solid #bac9d6;border-radius:8px;padding:12px;font:inherit;color:#103564}button{width:100%;background:#103564;color:white;font:inherit;font-weight:650;border:0;border-radius:8px;padding:12px;margin:16px 0 8px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}a{color:#164a85}#status{margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#104d4a}#status.error{color:#ab2838}details{margin-top:18px;color:#50677b;font-size:14px}summary{cursor:pointer}footer{margin-top:24px;font-size:14px}[hidden]{display:none!important}
+</style></head><body><main><header><div class="logo">B</div><div><strong>BİRSEN KİMYA</strong><small>Yetkili içerik yönetimi</small></div></header>
+<section id="request"><h1>Şifreni yenile</h1><p>Yönetim hesabına ait kurumsal e-posta adresine tek kullanımlık yenileme bağlantısı gönder.</p><form id="emailForm"><label for="email">Kurumsal e-posta</label><input id="email" type="email" autocomplete="email" required><button type="submit">Yenileme bağlantısı gönder</button></form><details id="manual"><summary>E-postadaki bağlantı açılmıyor mu?</summary><p style="margin-top:12px">E-postada bulunan şifre yenileme bağlantısını tıklamadan kopyala ve yalnızca bu resmi taslak sitenin formuna yapıştır. Daha önce kullanılmış bir bağlantı geçersiz olabilir.</p><form id="linkForm"><label for="link">E-postadaki yenileme bağlantısı</label><input id="link" type="password" autocomplete="off" spellcheck="false" required><button type="submit">Bağlantıyı doğrula</button></form></details></section>
+<section id="change" hidden><h1>Yeni şifre belirle</h1><p>En az 12 karakterden oluşan, başka hesaplarda kullanmadığın bir şifre seç.</p><form id="changeForm"><label for="password">Yeni şifre</label><input id="password" type="password" autocomplete="new-password" minlength="12" required><label for="confirm">Yeni şifreyi tekrar yaz</label><input id="confirm" type="password" autocomplete="new-password" minlength="12" required><button type="submit">Şifreyi kaydet</button></form></section>
+<div id="status" role="status" aria-live="polite"></div><footer><a href="yonetim.html">Yönetim ekranına dön</a></footer></main>
+<script>
+'use strict';
+const API="https://aebwgrzsqijqhwcvuxta.supabase.co",KEY="sb_publishable_tEaodDKPbLR9-R1Q_r4L2A_0bkbMzrG";
+const $=id=>document.getElementById(id);
+let token=null;
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
+async function call(path,{method='GET',data,access}={}){
+ const headers={apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})};
+ const r=await fetch(API+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
+ const b=await r.json().catch(()=>null);
+ if(!r.ok){const code=b?.error_code||b?.code;if(code==='otp_expired'||code==='invalid_grant'||r.status===401)throw Error('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.');throw Error(b?.msg||b?.message||b?.error_description||'İşlem tamamlanamadı ('+r.status+').')}
+ return b;
+}
+async function accept(access){
+ const user=await call('/auth/v1/user',{access});
+ if(!user?.id)throw Error('Yenileme oturumu geçersiz.');
+ const rows=await call('/rest/v1/website_editors?select=user_id&user_id=eq.'+encodeURIComponent(user.id),{access});
+ if(!Array.isArray(rows)||rows.length!==1)throw Error('Bu hesap için site yönetimi yetkisi bulunamadı.');
+ token=access;$('request').hidden=true;$('change').hidden=false;status('Bağlantı doğrulandı. Yeni şifreni belirleyebilirsin.');$('password').focus();
+}
+function submit(id,fn){
+ const form=$(id);form.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;status('İşlem yapılıyor…');
+  try{await fn()}catch(err){status(err.message||'İşlem tamamlanamadı.',true)}finally{btn.disabled=false}
+ });
+}
+submit('emailForm',async()=>{
+ const email=$('email').value.trim().toLowerCase();
+ const callback=new URL(location.pathname,location.origin).href;
+ await call('/auth/v1/recover?redirect_to='+encodeURIComponent(callback),{method:'POST',data:{email}});
+ status('Hesaba ait yenileme isteği kabul edildi. E-posta kutunu ve gereksiz posta klasörünü kontrol et.');
+ $('manual').open=true;
+});
+submit('linkForm',async()=>{
+ let url;try{url=new URL($('link').value.trim())}catch{throw Error('Geçerli yenileme bağlantısını gir.')}
+ $('link').value='';
+ if(url.origin!==API||url.pathname!=='/auth/v1/verify'||url.searchParams.get('type')!=='recovery')throw Error('Yalnızca bu sitenin Supabase şifre yenileme bağlantısı kabul edilir.');
+ const hash=url.searchParams.get('token')||url.searchParams.get('token_hash');
+ if(!hash)throw Error('Yenileme bağlantısı eksik.');
+ const recovered=await call('/auth/v1/verify',{method:'POST',data:{token_hash:hash,type:'recovery'}});
+ if(!recovered?.access_token)throw Error('Yenileme oturumu kurulamadı.');
+ await accept(recovered.access_token);
+});
+submit('changeForm',async()=>{
+ if(!token)throw Error('Yeni bir yenileme bağlantısı iste.');
+ const password=$('password').value;
+ if(password.length<12)throw Error('En az 12 karakter kullan.');
+ if(password!==$('confirm').value)throw Error('Şifreler eşleşmiyor.');
+ const access=token;
+ await call('/auth/v1/user',{method:'PUT',data:{password},access});
+ token=null;$('changeForm').reset();$('change').hidden=true;
+ try{await call('/auth/v1/logout',{method:'POST',access})}catch{}
+ status('Şifren güncellendi. Yönetim ekranına dönerek yeni şifrenle giriş yap.');
+});
+(async()=>{
+ const fragment=new URLSearchParams(location.hash.slice(1));
+ const access=fragment.get('access_token'),type=fragment.get('type');
+ if(fragment.has('access_token')||fragment.has('error'))history.replaceState(null,'',location.pathname);
+ if(fragment.has('error')){status('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.',true);return;}
+ if(access&&type==='recovery'){try{await accept(access)}catch(e){status(e.message,true)}}
+})();
+</script></body></html>
