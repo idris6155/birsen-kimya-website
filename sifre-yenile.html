@@ -5,14 +5,13 @@
 </style></head><body><main><header><div class="logo">B</div><div><strong>BİRSEN KİMYA</strong><small>Yetkili içerik yönetimi</small></div></header>
 <section id="request"><h1>Şifreni yenile</h1><p>Önce kurumsal e-posta adresine yeni bir şifre yenileme bağlantısı gönder.</p><form id="emailForm"><label for="email">1. Kurumsal e-posta</label><input id="email" type="email" autocomplete="email" required><button type="submit">Yeni yenileme bağlantısı gönder</button></form>
 <div id="manual" style="margin-top:24px;padding-top:20px;border-top:1px solid #dbe4ec"><h2 style="font-size:17px;margin:0 0 8px">2. Yeni bağlantıyı doğrula</h2><p>Bir e-posta bağlantısı henüz açılmadıysa sağ tıklayıp bağlantıyı kopyala. Eğer bağlantıyı açtığında <strong>localhost:3000</strong> hata ekranı geldiyse adres çubuğundaki adresin tamamını kopyala. Aşağıya yapıştır ve doğrula. Yeni e-posta istemen gerekmeyebilir.</p><form id="linkForm"><label for="link">E-postadan veya hata sayfasından kopyaladığın adres</label><input id="link" type="password" autocomplete="off" spellcheck="false" required placeholder="Bağlantıyı buraya yapıştır"><button type="submit">Bağlantıyı doğrula</button></form><p style="font-size:13px;margin-top:8px">Bu bağlantı hesabına özel ve tek kullanımlıktır. Başka kişilerle veya sohbet içinde paylaşma.</p></div></section>
-<section id="direct" hidden><h1>Şifreni yenile</h1><p>Tek kullanımlık yenileme bağlantın hazır. Devam ederek yeni şifreni belirle.</p><form id="directForm"><button type="submit">Yeni şifre belirle</button></form></section>
 <section id="change" hidden><h1>Yeni şifre belirle</h1><p>En az 12 karakterden oluşan, başka hesaplarda kullanmadığın bir şifre seç.</p><form id="changeForm"><label for="password">Yeni şifre</label><input id="password" type="password" autocomplete="new-password" minlength="12" required><label for="confirm">Yeni şifreyi tekrar yaz</label><input id="confirm" type="password" autocomplete="new-password" minlength="12" required><button type="submit">Şifreyi kaydet</button></form></section>
 <div id="status" role="status" aria-live="polite"></div><footer><a href="yonetim.html">Yönetim ekranına dön</a></footer></main>
 <script>
 'use strict';
 const API="https://aebwgrzsqijqhwcvuxta.supabase.co",KEY="sb_publishable_tEaodDKPbLR9-R1Q_r4L2A_0bkbMzrG";
 const $=id=>document.getElementById(id);
-let token=null,readiedHash=null;
+let token=null;
 function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error)}
 async function call(path,{method='GET',data,access}={}){
  const headers={apikey:KEY,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})};
@@ -26,7 +25,7 @@ async function accept(access){
  if(!user?.id)throw Error('Yenileme oturumu geçersiz.');
  const rows=await call('/rest/v1/website_editors?select=user_id&user_id=eq.'+encodeURIComponent(user.id),{access});
  if(!Array.isArray(rows)||rows.length!==1)throw Error('Bu hesap için site yönetimi yetkisi bulunamadı.');
- token=access;$('request').hidden=true;$('direct').hidden=true;$('change').hidden=false;status('Bağlantı doğrulandı. Yeni şifreni belirleyebilirsin.');$('password').focus();
+ token=access;$('request').hidden=true;$('change').hidden=false;status('Bağlantı doğrulandı. Yeni şifreni belirleyebilirsin.');$('password').focus();
 }
 function submit(id,fn){
  const form=$(id);form.addEventListener('submit',async e=>{
@@ -60,13 +59,6 @@ submit('linkForm',async()=>{
  if(!recovered?.access_token)throw Error('Yenileme oturumu kurulamadı.');
  await accept(recovered.access_token);
 });
-submit('directForm',async()=>{
- if(!readiedHash)throw Error('Bu bağlantı geçersiz.');
- const recovered=await call('/auth/v1/verify',{method:'POST',data:{token_hash:readiedHash,type:'recovery'}});
- if(!recovered?.access_token)throw Error('Yenileme oturumu kurulamadı.');
- readiedHash=null;
- await accept(recovered.access_token);
-});
 submit('changeForm',async()=>{
  if(!token)throw Error('Yeni bir yenileme bağlantısı iste.');
  const password=$('password').value;
@@ -80,10 +72,9 @@ submit('changeForm',async()=>{
 });
 (async()=>{
  const fragment=new URLSearchParams(location.hash.slice(1));
- const access=fragment.get('access_token'),type=fragment.get('type'),hash=fragment.get('token_hash');
- if(fragment.has('access_token')||fragment.has('token_hash')||fragment.has('error'))history.replaceState(null,'',location.pathname);
+ const access=fragment.get('access_token'),type=fragment.get('type');
+ if(fragment.has('access_token')||fragment.has('error'))history.replaceState(null,'',location.pathname);
  if(fragment.has('error')){status('Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste.',true);return;}
- if(hash&&type==='recovery'){readiedHash=hash;$('request').hidden=true;$('direct').hidden=false;return;}
  if(access&&type==='recovery'){try{await accept(access)}catch(e){status(e.message,true)}}
 })();
 </script></body></html>
