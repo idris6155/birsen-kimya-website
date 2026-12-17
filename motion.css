@@ -30,9 +30,9 @@ html body .screen[data-corp-page].v3-enter .corp-main :is(.corp-btn,.bk-view,.bk
 html body .screen[data-corp-page] .corp-main :is(.corp-btn:hover,.corp-btn:focus-visible,.bk-category:hover .bk-view,.bk-category:focus-visible .bk-view){background-color:#b99d68!important;border-color:#b99d68!important;color:white!important;scale:1.055!important}
 .screen .menu .drop a:hover:after,.screen .corp-main a.corp-btn:hover:after{translate:3px}
 html body .screen :is(.bk-category:hover .bk-category-icon,.bk-why-item:hover .bk-why-icon,.bk-stat:hover .bk-stat-icon,.social a:hover),body .bk-chat:hover{scale:1.13!important}
-html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img,.pic img,.frame img,.corp-home-photo){transition:scale .4s ease,clip-path .4s ease!important;clip-path:inset(0 round var(--edge,0))}
+html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img,.pic img,.frame img){transition:scale .4s ease,clip-path .4s ease!important;clip-path:inset(0 round var(--edge,0))}
 .bk-factory-photo{--edge:22px}.bk-circle img{--edge:50%}
-html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img,.pic:hover img,.frame:hover img,.bk-slide:hover .corp-home-photo){scale:1.06!important;clip-path:inset(2.831% round var(--edge,0))}
+html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img,.pic:hover img,.frame:hover img){scale:1.06!important;clip-path:inset(2.831% round var(--edge,0))}
 .bk-global.inview:not(.stopped) .bk-pulse:before,.bk-global.inview:not(.stopped) .bk-pulse:after{animation:ripple 2.2s infinite}
 .bk-global.inview:not(.stopped) .bk-pulse:after{animation-delay:1.1s}
 .bk-global.inview:not(.stopped) .bk-pulse{animation:travel 8.8s steps(1) infinite}
