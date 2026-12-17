@@ -45,6 +45,9 @@ let cycle,heroObserver
 function extras(page){
  const top=page.querySelector('.contact-top')
  if(top&&!top.parentElement.querySelector('.bk-location')){
+ const photo=top.querySelector('img[data-corp-asset="phone"]')
+ if(photo&&photo.src.endsWith('corporate-factory.webp'))photo.alt=trLabel(page,['Birsen Kimya üretim tesisi','Birsen Kimya production facility','منشأة إنتاج بيرسن كيميا'])
+ 
  const a=top.querySelector('a.corp-btn')
  if(a?.href.includes('/maps/search/'))a.href=mapURL
  const map=el('iframe','bk-location')
@@ -126,9 +129,12 @@ function setup(){
  if(!video){
  video=el('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.ariaHidden='true';map.append(video)
  const pin=el('i','bk-pulse');pin.ariaHidden='true';map.append(pin)
- const h=map.querySelector('h2');h.dataset.local={tr:'TÜM TÜRKİYE’YE ULAŞAN',en:'REACHING ALL OF TÜRKİYE',ar:'نصل إلى جميع أنحاء تركيا'}[lang]
+
  const pause=el('button','bk-pause','Ⅱ');pause.ariaLabel='Duraklat / Oynat';pause.onclick=()=>{const stop=map.classList.toggle('stopped');pause.textContent=stop?'▶':'Ⅱ';stop?video.pause():video.play().catch(()=>{})};map.append(pause)}
  const movie=video
+ const heading=map.querySelector('h2')
+ // A single heading prevents two overlaid texts. The existing animated map remains.
+ heading?.removeAttribute('data-local')
  observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting:on})=>{
  if(t===map){map.classList.toggle('inview',on);if(on&&!map.classList.contains('stopped')){if(!movie.src)movie.src='assets/routes.mp4';movie.play().catch(()=>{})}else movie.pause();return}
  if(!on||document.body.classList.contains('bk-tools'))return

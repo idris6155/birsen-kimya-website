@@ -82,3 +82,35 @@ html body .bk-media .bk-close:hover,html body #corp-viewer [data-viewer-close]:h
  html body .screen .head .menu.open{animation:bk-nav-open .22s ease-out!important}
  @keyframes bk-nav-open{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0}}
 }
+
+
+/* Consistent brand, full product silhouettes and uncluttered statistics. */
+:root{--bk-original-blue:#082b65}
+html body .screen .bk-global{background-color:#082755!important;min-height:clamp(180px,19vw,340px);display:grid;place-items:center}
+html body .screen .bk-global .corp-shell{width:min(94%,1250px)}
+html body .screen .bk-global h2{animation:none!important;position:relative;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:0 2px 8px #041831!important;overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(21px,3.1vw,50px)!important}
+html body .screen .bk-global h2::after{content:none!important;display:none!important}
+html body .screen .bk-global video{opacity:.55}
+html body .screen .bk-stats{background-color:#f8faff;background-size:cover!important;background-blend-mode:normal!important;padding:clamp(44px,6vw,96px) 0}
+html body .screen .bk-stats-grid{gap:clamp(12px,2vw,25px);align-items:stretch}
+html body .screen .bk-stat{color:#082b65;background:rgba(255,255,255,.73);border:1px solid #d3dfef;border-radius:14px;padding:20px 9px;gap:10px;justify-content:center;box-shadow:0 5px 22px #133b6b08}
+html body .screen .bk-stat-icon,html body .screen .bk-why-icon{aspect-ratio:1!important;border-radius:50%!important;overflow:hidden!important;clip-path:circle(50%);flex-shrink:0!important}
+html body .screen .bk-stat-icon{background:#254d8b!important}
+html body .screen .bk-stat-icon img,html body .screen .bk-why-icon img{background:transparent!important;border-radius:0!important;clip-path:none!important;object-fit:contain}
+html body .screen .bk-stat strong{font-size:clamp(20px,2.6vw,44px);line-height:1.2}
+html body .screen .card .pic,html body .screen .pack .frame{background:linear-gradient(150deg,#eef4fa 0%,#e5edf7 100%)!important;overflow:hidden!important;padding:clamp(14px,2vw,28px)!important;display:grid!important;place-items:center}
+html body .screen .card .pic>a,html body .screen .pack .frame>a{width:100%;height:100%;display:grid;place-items:center;min-width:0;min-height:0}
+html body .screen .card .pic img,html body .screen .pack .frame img{width:100%!important;height:100%!important;object-fit:contain!important;transform:none!important;scale:1!important;clip-path:none!important;mix-blend-mode:multiply;max-height:100%!important;max-width:100%!important}
+html body .screen .career-hero{background:linear-gradient(115deg,#0a2d64,#3874ae)!important;color:#fff}
+html body .screen .contact-top>img[data-corp-asset="phone"]{width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:1.35;object-fit:cover;border-radius:12px;background:#eaf1f9}
+html body .bk-media .bk-close,html body #corp-viewer [data-viewer-close]{position:sticky!important;top:7px!important;z-index:10;display:block!important;margin:8px 8px 8px auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important;transform:none!important;font-size:0!important;width:42px!important;height:42px!important;box-sizing:border-box!important}
+html body .bk-media .bk-close::before,html body #corp-viewer [data-viewer-close]::before{position:absolute!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:18px!important;height:18px!important;content:'';margin:0!important;background:linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#fff 45% 55%,transparent 55%)!important}
+html body .screen .corp-press-card{height:100%;display:flex;flex-direction:column;overflow:hidden}
+html body .screen .corp-press-card>img{width:100%;aspect-ratio:16/9;object-fit:cover}
+html body .screen .corp-press-card>div{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+html body .screen .corp-press-card .corp-btn{margin-top:auto}
+@media(max-width:520px){html body .screen .bk-stat{padding:16px 5px}html body .screen .bk-stats-grid{gap:10px}}
+@media(prefers-reduced-motion:no-preference){
+ html body:not(.bk-tools) .screen[data-corp-page]:target .corp-main .contact-top>img[data-corp-asset="phone"]{animation:bk-contact-reveal 900ms cubic-bezier(.16,1,.3,1) both!important}
+ @keyframes bk-contact-reveal{from{opacity:0;transform:translateY(16px) scale(.94);clip-path:inset(12% 9% 12% 9% round 24px)}to{opacity:1;transform:none;clip-path:inset(0 round 12px)}}
+}

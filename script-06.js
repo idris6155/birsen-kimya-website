@@ -42,7 +42,7 @@ function refreshVisibleAssets(){const p=document.querySelector('.screen:target')
 const labels={tr:{find:'Ürün ara',placeholder:'Ürün adı ile ara…',count:'ürün',empty:'Sonuç bulunamadı'},en:{find:'Find a product',placeholder:'Search product names…',count:'products',empty:'No results'},ar:{find:'البحث عن منتج',placeholder:'ابحث باسم المنتج…',count:'منتج',empty:'لا توجد نتائج'}};
 function enhancePage(p){if(!p)return;const lg=p.lang||'tr';$$('.langs a',p).forEach((a,i)=>{const l=['tr','en','ar'][i];if(!a.querySelector('.v3-lang-text')){const s=document.createElement('span');s.className='v3-lang-text';s.textContent=['TR','EN','AR'][i];a.append(s)}a.setAttribute('aria-current',lg===l?'page':'false');if([products.tr,products.en,products.ar].includes(p.id))a.href='#'+products[l];});if(categories.some(c=>c[lg]===p.id)&&!$('.v3-filter',p)){const hero=$('main>.hero',p);const box=document.createElement('div');box.className='v3-filter';const label=document.createElement('label');label.textContent=labels[lg].find;const input=document.createElement('input');input.type='search';input.placeholder=labels[lg].placeholder;input.id='find-'+p.id;label.htmlFor=input.id;const output=document.createElement('output');box.append(label,input,output);hero?.after(box);const run=()=>{const q=input.value.trim().toLocaleLowerCase(lg==='tr'?'tr':'en');let n=0;for(const c of $$('.card',p)){const yes=!q||c.textContent.toLocaleLowerCase(lg==='tr'?'tr':'en').includes(q);c.classList.toggle('v3-filter-hide',!yes);if(yes&&!c.classList.contains('v3-archived'))n++}for(const g of $$('.seo-group',p))g.classList.toggle('v3-filter-hide',!$$('.card',g).some(c=>!c.classList.contains('v3-filter-hide')&&!c.classList.contains('v3-archived')));output.textContent=n?`${n} ${labels[lg].count}`:labels[lg].empty;};input.addEventListener('input',run);box._run=run;run();}else $('.v3-filter',p)?._run?.();}
 function animatePage(p){$$('.screen.v3-enter').forEach(el=>el.classList.remove('v3-enter'));if(!p)return;p.classList.add('v3-enter');}
-const navs=[['dashboard','Genel Bakış','dashboard'],['products','Ürün Yönetimi','products'],['pages','Kurumsal Sayfalar','pages'],['media','Görsel ve Belgeler','media'],['catalog','Katalog Yönetimi','book'],['inbox','Gelen Mesajlar','pages'],['settings','Ayarlar ve Yedek','settings']];
+const navs=[['dashboard','Genel Bakış','dashboard'],['products','Ürün Yönetimi','products'],['pages','Kurumsal Sayfalar','pages'],['media','Görsel ve Belgeler','media'],['catalog','Katalog Yönetimi','book'],['inbox','Gelen Mesajlar','pages'],['history','Sürüm Geçmişi','pages'],['settings','Ayarlar ve Yedek','settings']];
 $('#ad-navs').innerHTML=navs.map(([k,n,i])=>`<button class="ad-nav" data-tab="${k}">${icon(i)}<span>${n}</span></button>`).join('');
 function header(title,sub,actions=''){return `<div class="ad-heading"><div><h1>${esc(title)}</h1><p class="ad-muted">${esc(sub)}</p></div><div class="ad-quick">${actions}</div></div>`;}
 function kpi(name,num,sub,c,i){return `<article class="ad-kpi" style="--accent:${c}"><div class="ad-kpi-label"><span>${esc(name)}</span><span class="ad-icon">${icon(i)}</span></div><strong data-count="${num}">${num}</strong><small>${esc(sub)}</small></article>`;}
@@ -73,7 +73,30 @@ async function inbox(offset=0){
  for(const step of [-50,50])if(step<0?offset:rows.length===50){const b=document.createElement('button');b.textContent=step<0?'Önceki':'Sonraki';b.onclick=()=>inbox(offset+step);box.append(b)}
  }catch{box.textContent='Mesajlar alınamadı. Oturumunuzu kontrol edin.'}
 }
-function render(){if(cloudMode&&!cloudAuthorized){cloudGate();return;}selected=null;pendingImage=null;$$('.ad-nav',admin).forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')overview();else if(tab==='products')renderList(true);else if(tab==='pages')renderList(false);else if(tab==='media')media();else if(tab==='catalog')media(true);else if(tab==='inbox')inbox();else settings();cloudActions();window.scrollTo(0,0);}
+async function versionHistory(offset=0){
+ view.innerHTML=header('Sürüm Geçmişi','Önceki yayınlanan içerikleri geri yükleyebilirsin. Her geri yükleme yeni bir sürüm olarak kaydedilir.');
+ const panel=document.createElement('section');panel.className='ad-card';view.append(panel);panel.textContent='Yükleniyor…';
+ try{
+  const rows=await BK_CLOUD.versions(offset);
+  panel.textContent='';
+  const note=document.createElement('p');note.className='ad-muted';note.textContent='Yayındaki sürüm: '+cloudRevision;panel.append(note);
+  if(!rows.some(r=>r.revision<cloudRevision)&&offset===0){const empty=document.createElement('p');empty.textContent='Henüz daha eski bir yayın yok. Sonraki yayınlarından itibaren burada görünecek.';panel.append(empty);}
+  for(const row of rows){
+   const line=document.createElement('div');line.style='display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e0e8f1;flex-wrap:wrap';
+   const title=document.createElement('span');title.textContent='Sürüm '+row.revision+' · '+new Date(row.archived_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
+   const button=document.createElement('button');button.className='ad-btn';button.textContent=row.revision===cloudRevision?'Yayında':'Geri yükle';button.disabled=row.revision>=cloudRevision;
+   button.onclick=async()=>{
+    if(cloudBusy||!cloudAuthorized||!confirm('Sürüm '+row.revision+' yeniden yayınlansın mı? Mevcut yayın arşivde kalacak.'+(dirty?' Kaydedilmemiş taslak değişikliklerin kaybolacak.':'')))return;
+    cloudBusy=true;panel.inert=true;
+    try{await BK_CLOUD.restoreVersion(row.revision,cloudRevision);location.reload()}
+    catch(e){toast(e.message||'Geri yükleme yapılamadı.');panel.inert=false;cloudBusy=false}
+   };
+   line.append(title,button);panel.append(line);
+  }
+  for(const [enabled,delta,label] of [[offset>0,-50,'Önceki'],[rows.length===50,50,'Sonraki']])if(enabled){const b=document.createElement('button');b.className='ad-btn';b.textContent=label;b.onclick=()=>versionHistory(offset+delta);panel.append(b)}
+ }catch(e){panel.textContent='Sürüm geçmişi alınamadı. '+(e.message||'Oturumunu kontrol et.')}
+}
+function render(){if(cloudMode&&!cloudAuthorized){cloudGate();return;}selected=null;pendingImage=null;$$('.ad-nav',admin).forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')overview();else if(tab==='products')renderList(true);else if(tab==='pages')renderList(false);else if(tab==='media')media();else if(tab==='catalog')media(true);else if(tab==='inbox')inbox();else if(tab==='history')versionHistory();else settings();cloudActions();window.scrollTo(0,0);}
 function openTab(t){if(cloudMode&&!cloudAuthorized)return;if(!navs.some(n=>n[0]===t))return;tab=t;search='';pageNo=1;listLang='tr';listCat='all';side.classList.remove('open');render();}
 function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true)}
 function readImage(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>1572864){reject(new Error('PNG, JPEG veya WebP seç. En fazla 1,5 MB.'));return;}const fr=new FileReader();fr.onload=()=>{if(!validImage(fr.result))reject(new Error('Görsel biçimi geçersiz.'));else{const img=new Image();img.onload=()=>resolve(fr.result);img.onerror=()=>reject(new Error('Görsel açılamadı.'));img.src=fr.result;}};fr.onerror=()=>reject(new Error('Dosya okunamadı.'));fr.readAsDataURL(file);});}
