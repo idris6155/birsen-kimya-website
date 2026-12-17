@@ -43,6 +43,8 @@ function setup(){
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  if(location.hash==='#site-yonetim')return
  const page=activePage(),lang=page.lang
+ const legalNote=page.querySelector('.corp-block:has(.legal-grid) .corp-note')
+ if(legalNote&&lang!=='tr')legalNote.textContent=lang==='ar'?'تفتح الوثائق القانونية باللغة التركية الأصلية.':'Legal documents open in the original Turkish.'
  page.querySelectorAll('.social a').forEach((a,i)=>{a.ariaLabel=['Facebook','Instagram','LinkedIn','YouTube'][i];a.target='_blank';a.rel='noopener noreferrer'})
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
  const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
