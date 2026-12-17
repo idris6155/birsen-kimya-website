@@ -85,7 +85,7 @@ admin.addEventListener('submit',e=>{if(cloudMode&&!cloudAuthorized)return;if(e.t
 /* V4 publication integration inside the existing editor's closure. */
 const cloudMode=location.protocol==='https:'||location.protocol==='http:';
 let cloudReady=false, cloudAuthorized=false, cloudRevision=0, cloudBusy=false, dirty=false;
-function cleanCloud(raw){const next=fresh();if(!raw||raw.version!==1||!Array.isArray(raw.newProducts)||!raw.edits||!raw.assets)return next;next.visual=cleanVisual(raw.visual);const seen=new Set();for(const x of raw.newProducts){if(validNew(x)&&!seen.has(x.key)&&next.newProducts.length<400){seen.add(x.key);next.newProducts.push({key:x.key,cat:x.cat,names:Object.fromEntries(['tr','en','ar'].map(l=>[l,x.names[l]])),descs:Object.fromEntries(['tr','en','ar'].map(l=>[l,x.descs[l]])),image:validImage(x.image)?x.image:null})}}const ids=new Set([...basePages.map(p=>p.id),...next.newProducts.flatMap(x=>['tr','en','ar'].map(l=>`sayfa-local-${x.key}--${l}`))]);for(const [id,e] of Object.entries(raw.edits)){if(!ids.has(id)||!e||typeof e!=='object')continue;const f={};for(const [i,v] of Object.entries(e.fields||{}))if(/^\d{1,4}$/.test(i)&&typeof v==='string'&&v.length<=12000&&v.trim())f[i]=v;next.edits[id]={fields:f,hidden:!!e.hidden,image:validImage(e.image)?e.image:null};if(typeof e.title==='string')next.edits[id].title=e.title.slice(0,200)}for(const [k,v] of Object.entries(raw.assets))if(Object.hasOwn(originalAssets,k)&&validImage(v))next.assets[k]=v;return next;}
+function cleanCloud(raw){const next=fresh();if(!raw||raw.version!==1||!Array.isArray(raw.newProducts)||!raw.edits||!raw.assets)return next;next.slogan=Number.isInteger(raw.slogan)&&slogans[raw.slogan]?raw.slogan:0;next.visual=cleanVisual(raw.visual);const seen=new Set();for(const x of raw.newProducts){if(validNew(x)&&!seen.has(x.key)&&next.newProducts.length<400){seen.add(x.key);next.newProducts.push({key:x.key,cat:x.cat,names:Object.fromEntries(['tr','en','ar'].map(l=>[l,x.names[l]])),descs:Object.fromEntries(['tr','en','ar'].map(l=>[l,x.descs[l]])),image:validImage(x.image)?x.image:null})}}const ids=new Set([...basePages.map(p=>p.id),...next.newProducts.flatMap(x=>['tr','en','ar'].map(l=>`sayfa-local-${x.key}--${l}`))]);for(const [id,e] of Object.entries(raw.edits)){if(!ids.has(id)||!e||typeof e!=='object')continue;const f={};for(const [i,v] of Object.entries(e.fields||{}))if(/^\d{1,4}$/.test(i)&&typeof v==='string'&&v.length<=12000&&v.trim())f[i]=v;next.edits[id]={fields:f,hidden:!!e.hidden,image:validImage(e.image)?e.image:null};if(typeof e.title==='string')next.edits[id].title=e.title.slice(0,200)}for(const [k,v] of Object.entries(raw.assets))if(Object.hasOwn(originalAssets,k)&&validImage(v))next.assets[k]=v;return next;}
 function cloudStatus(){const n=$('#ad-store-status');if(!n)return;n.textContent=cloudMode?(cloudReady?(cloudAuthorized?(dirty?'Yayınlanmamış taslak':'Supabase · Sürüm '+cloudRevision):'Supabase · Okuma'):'Bağlantı bekleniyor'):(durable?'Yerel ön izleme':'Oturum belleği');}
 function cloudGate(){admin.classList.add('v4-cloud-off');view.innerHTML=`<section class="v4-auth"><div class="ad-brand" style="color:#103564;background:transparent;padding:0"><div class="ad-logo">B</div><div><strong>BİRSEN KİMYA</strong><small>Yetkili içerik yönetimi</small></div></div><h1 style="margin:22px 0 6px;font-size:24px">Site yönetimine giriş</h1><p>Yalnızca yetkilendirilmiş şirket hesabıyla giriş yapabilirsin. Değişiklikler onaylanarak yayınlanır.</p><form id="v4-login"><label>Kurumsal e-posta<input type="email" name="email" autocomplete="username" required></label><label>Parola<input type="password" name="password" autocomplete="current-password" required></label><button type="submit" class="ad-btn primary" ${cloudReady?'':'disabled'}>Giriş yap</button><p style="margin:12px 0"><a href="sifre-yenile.html" style="color:#164a85;font-weight:600">Şifremi unuttum</a></p><output role="status">${cloudReady?'':'Veritabanı bağlantısı kurulamadı. Sayfayı yenile.'}</output></form></section>`;cloudStatus();}
 function cloudActions(){if(!cloudMode||!cloudAuthorized)return;admin.classList.remove('v4-cloud-off');if(view.querySelector('.v4-cloud-actions'))return;const n=document.createElement('div');n.className='v4-cloud-actions';n.innerHTML=`<button class="ad-btn primary" data-cloud="publish">${dirty?'Taslağı yayınla':'Yayınla'}</button><button class="ad-btn" data-cloud="reload">Yayındaki sürümü yükle</button><button class="ad-btn" data-cloud="logout">Çıkış yap</button><span class="ad-muted">${dirty?'Taslak yalnızca bu oturumda; yayınlamadan kapatma.':'Yayınlanan içerik tüm ziyaretçilere görünür.'}</span>`;view.prepend(n);cloudStatus();}
@@ -244,7 +244,7 @@ function clearHover(){hovered?.removeAttribute('data-bk-hover');hovered=null}
 function editing(){return (!cloudMode||cloudAuthorized)&&location.hash!=='#site-yonetim'&&!cloudBusy}
 function syncBar(route=false){if(!cloudMode||cloudAuthorized)bkAll();
  const page=activePage(),visible=(!cloudMode||cloudAuthorized)&&location.hash!=='#site-yonetim';
- if(route){clearHover();box.close();paint(page);if(visible)lastPage=page.id}
+ if(route){clearHover();box.close();paint(page);renderMotto(page);if(visible)lastPage=page.id}
  bar.hidden=!visible;
  document.body.classList.toggle('bk-tools',visible);
  document.body.classList.toggle('bk-pick',visible&&picking);
@@ -297,6 +297,7 @@ window.addEventListener('pointerover',e=>{
 });
 window.addEventListener('click',e=>{
  if(!picking||!editing()||box.open||e.target===visualUI||e.altKey)return;
+ if(e.target.closest('.bk-motto')){e.preventDefault();e.stopImmediatePropagation();clearHover();choice.querySelectorAll('input')[state.slogan??0].checked=true;choice.showModal();return}
  const el=pick(e.target);if(!el)return;
  e.preventDefault();e.stopImmediatePropagation();clearHover();openVisual(el);
 },true);
@@ -440,6 +441,61 @@ function openVisual(el){
   log('Sayfada düzenlendi · '+getTitle(page));const ok=persist();box.close();paint(page);inform(ok?'Taslağa uygulandı':'Depolama alanı dolu');
  };
 }
+
+const slogans=[
+ ['Her Formülde Uzmanlık','Expertise in Every Formula','خبرة في كل تركيبة'],
+ ['Her Gramda Hassasiyet','Precision in Every Gram','دقة في كل غرام'],
+ ['Performansın Arkasındaki Bilim','Science Behind Performance','العلم وراء الأداء'],
+ ['Daha İyi Beslenme. Daha İyi Sonuçlar.','Better Nutrition. Better Results.','تغذية أفضل. نتائج أفضل.'],
+ ['Performans İçin Formüle Edildi','Formulated for Performance','تركيبة مصممة للأداء'],
+ ['Beslenmeyi Biliyoruz','We Know Nutrition','نحن نفهم التغذية'],
+ ['Beslenmenin Bilimi','The Science of Nutrition','علم التغذية'],
+ ['Sadece Biz Yaparız','Only We Do It','نحن وحدنا نفعلها']
+];
+const brandStyle=document.createElement('style');
+brandStyle.textContent=`
+html body .screen .head .brand.bk-wordmark{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content;align-content:center!important;justify-items:center}
+.bk-wordmark>img{grid-area:1/1;clip-path:inset(0 0 28% 0)}
+html body .screen .head .bk-wordmark>.bk-motto{grid-area:1/1;align-self:end;display:flex;align-items:center;justify-content:center;height:28%;width:100%;position:relative;white-space:nowrap;color:#545563!important;font:500 clamp(9px,.81vw,13px)/1 Arial,sans-serif!important;letter-spacing:.02em;text-transform:uppercase}
+.bk-wordmark>.bk-motto:lang(ar){font-size:13px!important;letter-spacing:0}
+body.bk-pick .bk-wordmark>.bk-motto:hover{outline:2px dashed #b99d68;cursor:pointer}
+#bk-choice{margin:auto;border:0;border-radius:14px;padding:22px;width:min(450px,94vw);max-height:90dvh;color:#143665;background:white;font:15px/1.4 Arial,sans-serif}
+#bk-choice::backdrop{background:#0a2047a6}
+#bk-choice label{display:flex;align-items:center;gap:12px;border:1px solid #dae1ea;border-radius:8px;margin:6px 0;padding:8px;cursor:pointer}
+#bk-choice label:has(:checked){background:#edf5ff;border-color:#18569b}
+#bk-choice small{display:block;color:#526781}
+#bk-choice input{accent-color:#17447e}
+#bk-choice button{cursor:pointer;border:none;border-radius:6px;padding:10px 15px;color:#143665;background:#eef3f9}
+#bk-choice button:last-child{background:#143665;color:white}
+#bk-choice div{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+`;
+document.head.append(brandStyle);
+const choice=document.createElement('dialog');choice.id='bk-choice';choice.setAttribute('aria-label','Slogan seç');
+choice.innerHTML='<h2>Slogan seç</h2><p>Seçim üç dilde tüm sayfalara uygulanır.</p>'+slogans.map(([tr,en],i)=>'<label><input type="radio" name="motto" value="'+i+'"><span>'+tr+'<small>'+en+'</small></span></label>').join('')+'<div><button>Vazgeç</button><button>Taslağa uygula</button></div>';
+document.body.append(choice);
+function fitMotto(tag){
+ const text=tag.firstChild;if(!text||!tag.clientWidth)return;
+ text.style.transform='scale('+Math.min(1,tag.clientWidth/text.scrollWidth,tag.clientHeight/text.scrollHeight)+')';
+}
+const brandObserver=new ResizeObserver(entries=>entries.forEach(e=>fitMotto(e.target)));
+function renderMotto(page){
+ const brand=page?.querySelector('.head .brand');if(!brand)return;
+ let tag=brand.querySelector('.bk-motto');
+ if(!tag){
+ brand.classList.add('bk-wordmark');tag=document.createElement('span');tag.className='bk-motto';tag.append(document.createElement('span'));brand.append(tag);brandObserver.observe(tag)
+ }
+ tag.firstChild.textContent=slogans[state.slogan??0][({tr:0,en:1,ar:2})[page.lang]??0];
+ tag.title=editing()?'Slogan seç':tag.firstChild.textContent;
+ fitMotto(tag)
+}
+choice.querySelector('button').onclick=()=>choice.close();
+choice.querySelector('button:last-child').onclick=()=>{
+ if(!editing())return;
+ const before=state.slogan??0,after=Number(choice.querySelector('input:checked').value),wasDirty=dirty;
+ choice.close();if(before===after)return;
+ undoList.push(()=>{state.slogan=before;renderMotto(activePage());return wasDirty});
+ state.slogan=after;renderMotto(activePage());persist();inform('Slogan taslağa eklendi. Kaydetmek için yayınla.')
+};
 
 window.addEventListener('hashchange',showRoute);cloudInit();
 })();
