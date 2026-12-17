@@ -5,3 +5,15 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#sayfa-
 document.addEventListener('click',event=>{const b=event.target.closest('.mob');if(b){b.setAttribute('aria-expanded',String(activePage().querySelector('.menu').classList.toggle('open')))}for(const d of activePage().querySelectorAll('details[open]'))if(!d.contains(event.target))d.open=false;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=activePage();p.querySelectorAll('details').forEach(d=>d.open=false);p.querySelector('.menu').classList.remove('open');p.querySelector('.mob').setAttribute('aria-expanded','false')}});
 
+/* Corporate reference slider: no automatic timing, no animation. */
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-bk-step]');if(!button)return;
+ const carousel=button.closest('[data-bk-carousel]');if(!carousel)return;
+ const slides=Array.from(carousel.querySelectorAll('[data-bk-slide]'));if(!slides.length)return;
+ const current=slides.findIndex(s=>!s.hidden);const next=(Math.max(0,current)+Number(button.dataset.bkStep)+slides.length)%slides.length;
+ slides.forEach((s,i)=>{s.hidden=i!==next;});
+});
+document.addEventListener('toggle',e=>{
+ const d=e.target;if(!d.matches?.('.screen .menu details')||!d.open)return;
+ const menu=d.closest('.menu');menu?.querySelectorAll('details[open]').forEach(x=>{if(x!==d&&!x.contains(d)&&!d.contains(x))x.open=false;});
+},true);
