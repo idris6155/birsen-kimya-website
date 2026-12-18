@@ -118,7 +118,7 @@ function setup(){
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
  const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
  page.querySelectorAll('.corp-press-card').forEach(c=>{
- const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn'),id=films[im.dataset.corpAsset.slice(6)]
+ const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn');if(!im?.dataset.corpAsset||!btn)return;const id=films[im.dataset.corpAsset.slice(6)]
  if(!id||!btn)return
  if(btn.href.includes('@BirsenKimya')){btn.href=url(id);btn.textContent=({tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'})[lang]}
  if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}
