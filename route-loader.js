@@ -18,28 +18,74 @@ function bkExperience(node){
 }
 function bkRevPhoto(img,src,alt){if(!img)return;img.src=src;img.alt=alt;img.removeAttribute('data-img');img.classList.remove('bottle-placeholder');img.style.setProperty('content','normal','important');}
 
-/* Desktop disclosure: hover follows the whole trigger/dropdown, never a stale click focus. */
+/* Shared header disclosure, independent of native details/summary hover behaviour.
+   The pointer target is checked on every move, including lateral and diagonal entry. */
+const bkDesktopNav=()=>matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches;
+let bkPointerHost=null,bkEscapeHost=null;
+function bkDisclosureFor(host){return host?.matches('.bk-disclosure')?host:host?.querySelector(':scope > .bk-disclosure')}
+function bkSetDisclosure(host,open){
+ if(!host||host.dataset.bkOpen===(open?'1':'0'))return;
+ const panel=bkDisclosureFor(host);if(!panel)return;
+ const button=panel.querySelector(':scope > button'),drop=panel.querySelector(':scope > .drop');
+ if(!button||!drop)return;
+ if(open)for(const other of host.closest('.menu').querySelectorAll('[data-bk-menu-host][data-bk-open="1"]'))if(other!==host)bkSetDisclosure(other,false);
+ host.dataset.bkOpen=open?'1':'0';button.setAttribute('aria-expanded',String(open));drop.hidden=!open;
+}
+function bkCloseDisclosures(){
+ document.querySelectorAll('[data-bk-menu-host][data-bk-open="1"]').forEach(host=>bkSetDisclosure(host,false));
+ bkPointerHost=null;bkEscapeHost=null;
+}
+function bkMenuPointer(e){
+ if(!bkDesktopNav()||e.pointerType==='touch')return;
+ const host=e.target.closest?.('[data-bk-menu-host]')||null;
+ if(bkEscapeHost&&host!==bkEscapeHost)bkEscapeHost=null;
+ if(bkPointerHost&&bkPointerHost!==host)bkSetDisclosure(bkPointerHost,false);
+ bkPointerHost=host;
+ // The actual event target, not :hover or persistent focus, is authoritative.
+ if(host&&host!==bkEscapeHost)bkSetDisclosure(host,true);
+}
+document.addEventListener('pointerover',bkMenuPointer,{passive:true});
+document.addEventListener('pointermove',bkMenuPointer,{passive:true});
+document.addEventListener('pointerout',e=>{
+ if(!bkDesktopNav()||e.pointerType==='touch')return;
+ const next=e.relatedTarget?.closest?.('[data-bk-menu-host]')||null;
+ if(bkPointerHost&&bkPointerHost!==next){bkSetDisclosure(bkPointerHost,false);bkPointerHost=null;bkEscapeHost=null}
+},{passive:true});
+document.addEventListener('click',e=>{
+ const target=e.target;
+ if(target.closest?.('a,.mob')||!target.closest?.('[data-bk-menu-host]'))bkCloseDisclosures();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return;
+ const host=bkPointerHost||document.activeElement?.closest?.('[data-bk-menu-host]');
+ if(host&&host.dataset.bkOpen==='1'){bkSetDisclosure(host,false);bkEscapeHost=host;
+  if(host.querySelector('.drop')?.contains(document.activeElement))bkDisclosureFor(host)?.querySelector('button')?.focus();
+ }
+ document.querySelectorAll('[data-bk-menu-host][data-bk-open="1"]').forEach(h=>bkSetDisclosure(h,false));
+});
+window.addEventListener('blur',bkCloseDisclosures);
+window.addEventListener('hashchange',bkCloseDisclosures);
+window.addEventListener('resize',bkCloseDisclosures,{passive:true});
 function bkBindHoverDisclosure(host,details){
- if(!host||!details||details.dataset.bkHoverBound)return;
- details.dataset.bkHoverBound='1';
+ if(!host||!details)return;
  const summary=details.querySelector(':scope > summary'),drop=details.querySelector(':scope > .drop');
- const desktop=()=>matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches;
- let closeTimer=0;
- const cancel=()=>{clearTimeout(closeTimer);closeTimer=0};
- const show=e=>{if(!desktop()||e?.pointerType==='touch')return;cancel();details.open=true};
- const hide=e=>{if(!desktop()||e?.pointerType==='touch')return;cancel();closeTimer=setTimeout(()=>{
-  if(!host.matches(':hover')&&!drop?.matches(':hover'))details.open=false;
- },150)};
- host.addEventListener('pointerenter',show);
- host.addEventListener('pointerleave',hide);
- // An absolutely-positioned dropdown is still part of the menu.
- drop?.addEventListener('pointerenter',show);
- drop?.addEventListener('pointerleave',e=>{if(!host.contains(e.relatedTarget))hide(e)});
- // Pointer clicks shouldn't toggle a menu closed while the pointer is on the trigger.
- // Native summary click behaviour remains available on touch and keyboard.
- summary?.addEventListener('click',e=>{if(desktop()&&e.detail>0&&host.matches(':hover')){e.preventDefault();show()}});
- host.addEventListener('focusout',e=>{if(desktop()&&!host.contains(e.relatedTarget)&&!host.matches(':hover')){cancel();details.open=false}});
- details.addEventListener('toggle',()=>{if(!details.open)cancel()});
+ if(!summary||!drop)return;
+ const panel=document.createElement('div');panel.className='bk-disclosure';
+ const button=document.createElement('button');button.type='button';
+ for(const attr of summary.attributes)if(attr.name!=='role')button.setAttribute(attr.name,attr.value);
+ button.classList.add('bk-disclosure-button');button.append(...summary.childNodes);
+ drop.id ||= details.closest('.screen').id+'-corporate-menu';
+ button.setAttribute('aria-controls',drop.id);button.setAttribute('aria-expanded','false');
+ drop.hidden=true;panel.append(button,drop);details.replaceWith(panel);
+ if(host===details)host=panel;
+ host.dataset.bkMenuHost='1';host.dataset.bkOpen='0';
+ button.addEventListener('click',e=>{
+  if(bkDesktopNav()&&e.detail>0&&bkPointerHost===host){bkEscapeHost=null;bkSetDisclosure(host,true)}
+  else bkSetDisclosure(host,host.dataset.bkOpen!=='1');
+ });
+ host.addEventListener('focusout',e=>{
+  if(!host.contains(e.relatedTarget)&&bkPointerHost!==host)bkSetDisclosure(host,false);
+ });
 }
 
 function bkDecorateHeader(node){
