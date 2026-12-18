@@ -149,3 +149,8 @@ html body .screen .head .menu .bk-product-menu>details>.drop{min-width:245px!imp
  html body .screen .head .menu .bk-product-menu>details>.drop{min-width:0!important;width:100%!important;max-width:100%!important;position:static!important;margin-top:3px!important}
 }
 @media(prefers-reduced-motion:reduce){.bk-product-caret{transition:none}}
+
+
+/* Current ISO certificates: document dates remain visible even before opening the full-size scan. */
+html body .screen .corp-cert-grid .cert-card .bk-cert-dates{display:block;width:100%;padding:7px 3px 4px;font-size:clamp(11px,1.1vw,14px);line-height:1.5;color:#173865;text-align:center;white-space:pre-line;direction:inherit;unicode-bidi:isolate;font-weight:600}
+html body .screen .corp-cert-grid .cert-card img{object-fit:contain!important;object-position:center!important}
