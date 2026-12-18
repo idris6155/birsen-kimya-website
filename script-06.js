@@ -22,7 +22,14 @@ function getTitle(el){return $('h1',el)?.textContent.trim()||el.id;}
 function getFields(el){const main=$('main',el);if(!main)return [];const product=!!$('.detail',el);let list=product?$$('.detail .copy h3,.detail .copy h4,.detail .copy p',el):$$('main h1,main h2,main h3,main p',el).filter(x=>!x.closest('.corp-form,.corp-book,.corp-note,.form-status,.consent,.bk-catalog-qr,.bk-search-box')&&!x.querySelector('a,button,input,select')&&x.textContent.trim());return list.filter(x=>!x.querySelector('a,button,input,select')&&x.textContent.trim());}
 function allRecords(){return $$('.screen').filter(x=>$('.detail',x)).map(el=>({id:el.id,el,lang:el.lang,cat:byLangCategory(el),title:getTitle(el),hidden:!!state.edits[el.id]?.hidden}));}
 function corporateRecords(){return $$('.screen').filter(x=>$('.corp-main',x)).map(el=>({id:el.id,el,lang:el.lang,title:getTitle(el)}));}
-function toast(text){const e=$('#ad-toast');e.textContent=text;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),3700);}
+function toast(text,type='info'){
+ const e=U('#editor-notice'),detail=U('#editor-notice-text');
+ const meta={success:['✓','İşlem başarılı'],info:['i','Bilgilendirme'],warning:['!','Dikkat'],error:['!','İşlem tamamlanamadı']}[type];
+ e.dataset.type=type;U('#editor-notice-icon').textContent=meta[0];U('#editor-notice-title').textContent=meta[1];detail.textContent=String(text);
+ clearTimeout(toastTimer);e.hidden=false;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');
+ if(type!=='error'&&type!=='warning')toastTimer=setTimeout(dismissNotice,5500);
+}
+function dismissNotice(){clearTimeout(toastTimer);const e=U('#editor-notice');e.classList.remove('show');e.hidden=true;}
 function persist(){if(cloudMode){if(location.hash==='#site-yonetim')undoList=[];dirty=true;saveDraft();cloudStatus();return true;}try{localStorage.setItem(storageKey,JSON.stringify(state));durable=true;}catch(e){durable=false;}cloudStatus();return durable;}
 function log(text){state.logs.unshift({text:tr(text).slice(0,250),at:new Date().toISOString()});state.logs=state.logs.slice(0,30);}
 function validImage(s){return typeof s==='string'&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)&&s.length<2800000;}
@@ -88,7 +95,7 @@ async function versionHistory(offset=0){
     if(cloudBusy||!cloudAuthorized||!confirm('Sürüm '+row.revision+' yeniden yayınlansın mı? Mevcut yayın arşivde kalacak.'+(dirty?' Kaydedilmemiş taslak değişikliklerin kaybolacak.':'')))return;
     cloudBusy=true;panel.inert=true;
     try{if(dirty&&!confirm('Yayınlanmamış taslak silinsin ve eski sürüm yüklensin mi?'))return;await BK_CLOUD.restoreVersion(row.revision,cloudRevision);await clearDraft();try{sessionStorage.setItem('bk-draft-skip-recovery','1')}catch{}location.reload()}
-    catch(e){toast(e.message||'Geri yükleme yapılamadı.');panel.inert=false;cloudBusy=false}
+    catch(e){toast(e.message||'Geri yükleme yapılamadı.','error');panel.inert=false;cloudBusy=false}
    };
    line.append(title,button);panel.append(line);
   }
@@ -102,7 +109,7 @@ function readImage(file){return new Promise((resolve,reject)=>{if(!file||!['imag
 shortcut.addEventListener('click',()=>location.hash='site-yonetim');$('#ad-mobile-menu').addEventListener('click',()=>side.classList.toggle('open'));
 admin.addEventListener('click',e=>{if(cloudMode&&!cloudAuthorized)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){openTab(b.dataset.tab);return;}if(b.dataset.visit){picking=true;location.hash=b.dataset.visit;return;}if(b.dataset.edit){editor(b.dataset.edit);window.scrollTo(0,0);return;}const a=b.dataset.action;if(a==='new'){newForm();window.scrollTo(0,0)}else if(a==='back-list'){render()}else if(a==='prev-list'){pageNo--;updateList(tab==='products')}else if(a==='next-list'){pageNo++;updateList(tab==='products')}else if(a==='drafts'){downloadDeviceDrafts()}else if(a==='export'){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Birsen_Kimya_V4_Taslak_Yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Yedek dosyası hazırlandı.');}else if(a==='reset'&&confirm('Bu tarayıcıdaki tüm V3 düzenlemeleri sıfırlansın mı?')){try{localStorage.removeItem(storageKey)}catch{}location.reload();}});
 admin.addEventListener('input',e=>{if(e.target.id==='ad-search'){search=e.target.value;pageNo=1;updateList(tab==='products')}});
-admin.addEventListener('change',async e=>{const t=e.target;if(t.id==='ad-lang'||t.id==='ad-cat'){if(t.id==='ad-lang')listLang=t.value;else listCat=t.value;pageNo=1;updateList(tab==='products');return;}if(t.id==='ad-edit-image'){const activeSelected=selected;try{const data=await readImage(t.files[0]);if(activeSelected!==selected||!t.isConnected)return;pendingImage=data;const im=$('#ad-image-preview');if(im){im.src=pendingImage;im.hidden=false;}toast('Görsel hazır. Kaydettiğinde uygulanacak.');}catch(err){toast(err.message);t.value='';}return;}if(t.dataset.asset){try{const data=await readImage(t.files[0]);const k=t.dataset.asset;if(!Object.hasOwn(originalAssets,k))return;state.assets[k]=data;corpAssets[k]=data;log('Görsel değiştirildi: '+(assetNames[k]||k));const ok=persist();const art=t.closest('article');$('img',art).src=data;toast(ok?'Görsel kaydedildi.':'Bellek dolu; oturumda uygulandı. JSON yedeğini indir.');}catch(err){toast(err.message);t.value='';}return;}if(t.id==='ad-import'){try{const file=t.files[0];if(!file||file.size>12*1024*1024)throw Error('Yedek çok büyük veya geçersiz.');let obj=JSON.parse(await file.text());if(Array.isArray(obj)){if(obj.length!==1)throw Error('Kurtarma dosyasında birden fazla taslak var. İçinden geri yüklemek istediğin content kaydını ayrı JSON olarak kaydet.');obj=obj[0]?.content}if(obj?.version!==1||!obj.edits||!obj.assets||!Array.isArray(obj.newProducts)||obj.newProducts.length>400||!obj.newProducts.every(validNew))throw Error('Geçerli bir site yedeği değil.');const next=cleanCloud(obj);next.logs=(Array.isArray(obj.logs)?obj.logs:[]).filter(x=>x&&typeof x.text==='string'&&typeof x.at==='string').slice(0,30).map(x=>({text:x.text.slice(0,250),at:x.at.slice(0,40)}));if(!confirm('Mevcut yerel değişiklikler bu yedekle değiştirilsin mi?'))return;const old=state;state=next;log('JSON yedeği içe aktarıldı');if(persist()){await draftQueue;location.reload()}else{state=old;throw Error('Tarayıcı depolama alanı yeterli değil. Yedek yüklenmedi.');}}catch(err){toast(err.message||'Yedek okunamadı.');}finally{t.value='';}}});
+admin.addEventListener('change',async e=>{const t=e.target;if(t.id==='ad-lang'||t.id==='ad-cat'){if(t.id==='ad-lang')listLang=t.value;else listCat=t.value;pageNo=1;updateList(tab==='products');return;}if(t.id==='ad-edit-image'){const activeSelected=selected;try{const data=await readImage(t.files[0]);if(activeSelected!==selected||!t.isConnected)return;pendingImage=data;const im=$('#ad-image-preview');if(im){im.src=pendingImage;im.hidden=false;}toast('Görsel hazır. Kaydettiğinde uygulanacak.');}catch(err){toast(err.message,'error');t.value='';}return;}if(t.dataset.asset){try{const data=await readImage(t.files[0]);const k=t.dataset.asset;if(!Object.hasOwn(originalAssets,k))return;state.assets[k]=data;corpAssets[k]=data;log('Görsel değiştirildi: '+(assetNames[k]||k));const ok=persist();const art=t.closest('article');$('img',art).src=data;toast(ok?'Görsel kaydedildi.':'Bellek dolu; oturumda uygulandı. JSON yedeğini indir.');}catch(err){toast(err.message,'error');t.value='';}return;}if(t.id==='ad-import'){try{const file=t.files[0];if(!file||file.size>12*1024*1024)throw Error('Yedek çok büyük veya geçersiz.');let obj=JSON.parse(await file.text());if(Array.isArray(obj)){if(obj.length!==1)throw Error('Kurtarma dosyasında birden fazla taslak var. İçinden geri yüklemek istediğin content kaydını ayrı JSON olarak kaydet.');obj=obj[0]?.content}if(obj?.version!==1||!obj.edits||!obj.assets||!Array.isArray(obj.newProducts)||obj.newProducts.length>400||!obj.newProducts.every(validNew))throw Error('Geçerli bir site yedeği değil.');const next=cleanCloud(obj);next.logs=(Array.isArray(obj.logs)?obj.logs:[]).filter(x=>x&&typeof x.text==='string'&&typeof x.at==='string').slice(0,30).map(x=>({text:x.text.slice(0,250),at:x.at.slice(0,40)}));if(!confirm('Mevcut yerel değişiklikler bu yedekle değiştirilsin mi?'))return;const old=state;state=next;log('JSON yedeği içe aktarıldı');if(persist()){await draftQueue;location.reload()}else{state=old;throw Error('Tarayıcı depolama alanı yeterli değil. Yedek yüklenmedi.');}}catch(err){toast(err.message||'Yedek okunamadı.','error');}finally{t.value='';}}});
 admin.addEventListener('submit',e=>{if(cloudMode&&!cloudAuthorized)return;if(e.target.id==='ad-edit-form'){e.preventDefault();const el=pageId(selected), old=state.edits[selected]||{}, fields=getFields(el), next={...old,fields:{...old.fields}};for(const inp of $$('[data-field]',e.target)){const i=Number(inp.dataset.field), val=inp.value.trim();if(val&&val!==fields[i]?.textContent.trim())next.fields[i]=val;}const title=$('#ad-title');if(title)next.title=title.value.trim();if($('#ad-hidden'))next.hidden=$('#ad-hidden').checked;if(pendingImage)next.image=pendingImage;state.edits[selected]=next;applyEdit(selected);log('Düzenlendi: '+getTitle(el)+' · '+el.lang.toUpperCase());const ok=persist();render();toast(ok?'Taslak kaydedildi. Yayınlamak için Yayınla butonunu kullan.':'Bellek dolu; oturumda uygulandı. JSON yedeğini indir.');}else if(e.target.id==='ad-new-form'){e.preventDefault();const fd=new FormData(e.target), key='bk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7), x={key,cat:Number($('#ad-new-cat').value),names:{},descs:{},image:pendingImage};for(const l of ['tr','en','ar']){x.names[l]=tr(fd.get('name-'+l)).trim();x.descs[l]=tr(fd.get('desc-'+l)).trim();}if(!validNew(x)){toast('Üç dilde geçerli ürün adı ve açıklaması gir.');return;}state.newProducts.push(x);buildNew(x);log('Yeni ürün eklendi: '+x.names.tr);const ok=persist();render();toast(ok?'Yeni ürün üç dilde taslağa eklendi.':'Oturumda eklendi. JSON yedeğini indir.');}});
 /* V4 publication integration inside the existing editor's closure. */
 const cloudMode=location.protocol==='https:'||location.protocol==='http:';
@@ -113,7 +120,7 @@ let draftTab;try{draftTab=sessionStorage.getItem('bk-site-draft-tab')||crypto.ra
 const draftKey=()=>{draftUser=BK_CLOUD.userId()||draftUser;return draftUser?'bk-site-draft-v1:'+draftUser+':'+draftTab:null};
 function openDraftDB(){if(!draftDB)draftDB=new Promise((resolve,reject)=>{const r=indexedDB.open('bk-site-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Taslak veritabanı kullanılamıyor.'))});return draftDB}
 async function draftIO(mode,key,value){const db=await openDraftDB();return new Promise((resolve,reject)=>{const tx=db.transaction('drafts',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('drafts'),r=mode==='get'?store.get(key):mode==='put'?store.put(value,key):store.delete(key);tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-function saveDraft(){const k=draftKey();if(!k)return;const record={revision:cloudRevision,at:Date.now(),content:cleanCloud(state)};let local=false;try{localStorage.setItem(k,JSON.stringify(record));local=true}catch{}draftQueue=draftQueue.catch(()=>{}).then(()=>draftIO('put',k,record)).catch(()=>{if(!local){inform('Taslak cihazda saklanamadı. Yayınlamadan önce JSON yedeği indir.');toast('Taslak yedeği yazılamadı.')}});}
+function saveDraft(){const k=draftKey();if(!k)return;const record={revision:cloudRevision,at:Date.now(),content:cleanCloud(state)};let local=false;try{localStorage.setItem(k,JSON.stringify(record));local=true}catch{}draftQueue=draftQueue.catch(()=>{}).then(()=>draftIO('put',k,record)).catch(()=>{if(!local){inform('Taslak cihazda saklanamadı. Yayınlamadan önce JSON yedeği indir.','warning')}});}
 async function clearDraft(){const k=draftKey();if(!k)return;try{localStorage.removeItem(k)}catch{}await draftQueue.catch(()=>{});try{await draftIO('delete',k)}catch{}}
 function comparable(x){return Array.isArray(x)?'['+x.map(comparable).join(',')+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+comparable(x[k])).join(',')+'}':JSON.stringify(x)}
 function rotateDraftKey(){try{draftTab=crypto.randomUUID()}catch{draftTab=Date.now()+'-'+Math.random()}try{sessionStorage.setItem('bk-site-draft-tab',draftTab)}catch{}}
@@ -145,7 +152,7 @@ async function loadPublication(){const row=await BK_CLOUD.read();cloudRevision=N
 async function cloudInit(){if(!cloudMode){await bkEnsureAll();applyAll();persist();showRoute();return;}state=fresh();shortcut.hidden=true;shortcut.style.display='none';showRoute();try{await loadPublication();cloudAuthorized=await BK_CLOUD.restore();if(cloudAuthorized){await bkEnsureAll();await recoverDraft();applyAll()}}catch(e){cloudReady=false;console.warn('Website publication unavailable:',e.message)}if(cloudAuthorized&&location.hash==='#site-yonetim')location.hash=lastPage;showRoute();}
 admin.addEventListener('submit',async e=>{if(e.target.id!=='v4-login')return;e.preventDefault();e.stopImmediatePropagation();if(!cloudReady||cloudBusy)return;cloudBusy=true;const fd=new FormData(e.target),out=e.target.querySelector('output'),button=e.target.querySelector('button');button.disabled=true;out.textContent='Giriş kontrol ediliyor…';try{await BK_CLOUD.login(String(fd.get('email')).trim().toLowerCase(),String(fd.get('password')));await loadPublication();await bkEnsureAll();applyAll();cloudAuthorized=true;await recoverDraft();admin.classList.remove('v4-cloud-off');e.target.reset();render();cloudStatus();location.hash=lastPage}catch(err){out.textContent=/invalid login credentials/i.test(err.message)?'E-posta veya şifre hatalı. Şifreni unuttuysan yenileme bağlantısını kullan.':err.message;button.disabled=false}finally{cloudBusy=false}},true);
 admin.addEventListener('click',async e=>{const b=e.target.closest('[data-cloud]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();await cloudAction(b)},true);
-async function cloudAction(b){if(cloudBusy||!cloudAuthorized)return;cloudBusy=true;b.disabled=true;syncBar();admin.inert=true;try{if(b.dataset.cloud==='logout'){if(dirty&&!confirm('Yayınlanmamış taslak bu cihazda kalacak. Çıkış yapılsın mı?'))return;await draftQueue;await BK_CLOUD.logout();location.reload()}else if(b.dataset.cloud==='reload'){if(!dirty||confirm('Taslak kurtarma yedeğinde saklanıp güncel yayın açılsın mı?')){await archiveDraft();location.reload()}}else if(b.dataset.cloud==='publish'){if(!confirm('Onaylanan içerikler herkese açık sitede yayınlanacak. Devam edilsin mi?'))return;const payload=cleanCloud(state);delete payload.logs;const row=await BK_CLOUD.publish(payload,cloudRevision);cloudRevision=Number(row.revision);state=cleanCloud(row.content);dirty=false;await clearDraft();undoList=[];applyAll();paint(activePage());renderMotto(activePage());cloudStatus();if(location.hash==='#site-yonetim')render();else inform('Yayınlandı · Sürüm '+cloudRevision);toast('İçerik yayınlandı · Sürüm '+cloudRevision)}}catch(err){toast(err.message);inform(err.message)}finally{cloudBusy=false;admin.inert=false;b.disabled=false;syncBar()}}
+async function cloudAction(b){if(cloudBusy||!cloudAuthorized)return;cloudBusy=true;b.disabled=true;syncBar();admin.inert=true;try{if(b.dataset.cloud==='logout'){if(dirty&&!confirm('Yayınlanmamış taslak bu cihazda kalacak. Çıkış yapılsın mı?'))return;await draftQueue;await BK_CLOUD.logout();location.reload()}else if(b.dataset.cloud==='reload'){if(!dirty||confirm('Taslak kurtarma yedeğinde saklanıp güncel yayın açılsın mı?')){await archiveDraft();location.reload()}}else if(b.dataset.cloud==='publish'){if(!await confirmPublication())return;const payload=cleanCloud(state);delete payload.logs;const row=await BK_CLOUD.publish(payload,cloudRevision);cloudRevision=Number(row.revision);state=cleanCloud(row.content);dirty=false;await clearDraft();undoList=[];applyAll();paint(activePage());renderMotto(activePage());cloudStatus();if(location.hash==='#site-yonetim')render();inform('Yayınlandı · Sürüm '+cloudRevision,'success')}}catch(err){inform(err.message||'İşlem tamamlanamadı.','error')}finally{cloudBusy=false;admin.inert=false;b.disabled=false;syncBar()}}
 
 // Page editor. Only plain values cross the publication boundary.
 const visualUI=document.createElement('div');
@@ -171,14 +178,52 @@ label{display:block;font-size:13px;font-weight:600;margin:10px 0}.pair{display:g
 textarea{resize:vertical}img{width:100%;height:155px;object-fit:contain;background:#f3f6fa;border-radius:10px}
 footer{display:flex;justify-content:end;gap:8px;margin-top:16px}output{display:block;color:#ab3422}nav select{max-width:170px}#language{max-width:74px}label select{max-width:none}
 @media(max-width:690px){nav{font-size:12px;padding:5px;gap:4px}nav button,nav select{padding:9px 7px}nav select{max-width:120px}dialog{margin:auto auto 8px}nav span{max-width:90vw}}
+#editor-notice{position:fixed;z-index:2147483610;top:max(24px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 32px));background:#fff;color:#153b61;border:1px solid #d7e4ef;border-radius:18px;box-shadow:0 14px 45px #102f5230;overflow:hidden;padding:16px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:4px solid #174d81;text-align:left}
+#editor-notice.show{animation:bkNoticeIn .24s ease-out both}
+#editor-notice-icon,.publish-mark{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eaf2f9;color:#174d81;font-size:23px;font-weight:750;line-height:1}
+#editor-notice[data-type="success"] #editor-notice-icon{background:#e5f5ec;color:#237549}
+#editor-notice[data-type="error"] #editor-notice-icon{background:#fce7e7;color:#ac2c32}
+#editor-notice[data-type="warning"] #editor-notice-icon{background:#fcf1db;color:#946016}
+#editor-notice-title{font-size:14px;font-weight:750;line-height:1.35;display:block;margin-bottom:3px}
+#editor-notice-text{font-size:13px;line-height:1.5;color:#44617b;display:block;overflow-wrap:anywhere}
+#editor-notice-close{padding:8px 12px;color:#174d81;border:1px solid #d7e4ef;font-size:12px;border-radius:9px;background:#f6f9fc}
+@keyframes bkNoticeIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+#publish-confirm{width:min(440px,calc(100vw - 32px));margin:auto;padding:26px;border:1px solid #dbe5ed;border-radius:22px;background:#fff;color:#153b61;box-shadow:0 22px 75px #091e4860;text-align:left}
+#publish-confirm::backdrop{background:#0e294c66;backdrop-filter:blur(3px)}
+#publish-confirm[open]{animation:bkConfirmIn .2s ease-out both}
+#publish-confirm .publish-mark{width:52px;height:52px;font-size:26px;margin-bottom:17px}
+#publish-confirm h2{font-size:22px;line-height:1.3;margin:0 0 8px}
+#publish-confirm p{margin:0;color:#48637d;font-size:14px;line-height:1.6}
+#publish-confirm footer{margin-top:23px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#publish-confirm button{padding:12px 16px;border-radius:11px;font-size:14px}
+#publish-confirm button[value="cancel"]{background:#f3f7fb;border-color:#dce6ef}
+#publish-confirm button[value="publish"]{background:#174d81;border-color:#174d81;color:white}
+#publish-confirm button:focus-visible,#editor-notice-close:focus-visible{outline:2px solid #2672aa;outline-offset:3px}
+@keyframes bkConfirmIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:480px){#editor-notice{padding:12px;gap:9px;grid-template-columns:36px minmax(0,1fr) auto;top:max(12px,env(safe-area-inset-top))}#editor-notice-icon{width:36px;height:36px;font-size:20px}#editor-notice-close{padding:8px}#publish-confirm{padding:21px}}
+@media(prefers-reduced-motion:reduce){#editor-notice.show,#publish-confirm[open]{animation:none}}
 </style>
 <nav hidden><button id="edit" title="Metne, butona veya görsele tıklayarak düzenle">Düzenle</button><button id="mode" title="Bağlantıları ve site işlevlerini normal kullan">Gezin</button><select id="language" aria-label="Site dili"><option value="tr">TR</option><option value="en">EN</option><option value="ar">AR</option></select><select id="pages" aria-label="Sayfaya git"></select><button id="undo">Geri al</button><button id="panel">Panel</button><button class="go" data-cloud="publish" id="publish">Yayınla</button><span role="status"></span></nav>
-<dialog><form><h2></h2><p></p><div></div><output role="alert"></output><footer><button type="button" id="cancel">Vazgeç</button><button class="save" type="submit">Taslağa uygula</button></footer></form></dialog>`;
+<dialog><form><h2></h2><p></p><div></div><output role="alert"></output><footer><button type="button" id="cancel">Vazgeç</button><button class="save" type="submit">Taslağa uygula</button></footer></form></dialog>
+<section id="editor-notice" hidden><span id="editor-notice-icon" aria-hidden="true"></span><div role="status" aria-live="polite" aria-atomic="true"><strong id="editor-notice-title"></strong><span id="editor-notice-text"></span></div><button type="button" id="editor-notice-close" aria-label="Bildirimi kapat">Tamam</button></section>
+<dialog id="publish-confirm" aria-labelledby="publish-confirm-title" aria-describedby="publish-confirm-copy"><form method="dialog"><span class="publish-mark" aria-hidden="true">↑</span><h2 id="publish-confirm-title">Değişiklikler yayınlansın mı?</h2><p id="publish-confirm-copy">Taslağındaki onaylanan değişiklikler herkese açık sitede yayınlanacak.</p><footer><button value="cancel" autofocus>Vazgeç</button><button value="publish">Yayınla</button></footer></form></dialog>`;
 const U=q=>ui.querySelector(q),bar=U('nav'),box=U('dialog'),area=U('dialog div');
+U('#editor-notice-close').onclick=dismissNotice;
+function confirmPublication(){
+ const dialog=U('#publish-confirm');
+ dismissNotice();
+ // Reset returnValue so Escape and Cancel never re-use a previous approval.
+ dialog.returnValue='cancel';
+ return new Promise((resolve,reject)=>{
+  const closed=()=>resolve(dialog.returnValue==='publish');
+  dialog.addEventListener('close',closed,{once:true});
+  try{dialog.showModal()}catch(err){dialog.removeEventListener('close',closed);reject(err)}
+ });
+}
 const focusStyle=document.createElement('style');
 focusStyle.textContent='.bk-pick [data-bk-hover],.bk-pick [data-bk-selected]{outline:2px solid #009cce!important;outline-offset:3px!important;cursor:pointer!important}.bk-pick .screen .book-page{pointer-events:auto!important}body.bk-tools{padding-bottom:115px!important}';
 document.head.append(focusStyle);
-let picking=true,hovered,undoList=[],lastPage=home.tr,notice='',noticeTimer;
+let picking=true,hovered,undoList=[],lastPage=home.tr;
 function safeLink(v){
  if(typeof v!=='string'||v.length>1500||/[\s\\\u0000-\u001f]/.test(v))return false;
  if(/^#sayfa-[\w-]+$/.test(v))return true;
@@ -316,13 +361,13 @@ function syncBar(route=false){if(!cloudMode||cloudAuthorized)bkAll();
  U('#mode').setAttribute('aria-pressed',String(!picking));
  U('#undo').disabled=!undoList.length||cloudBusy;
  U('#publish').hidden=!cloudMode;U('#publish').disabled=!dirty||cloudBusy;
- U('nav span').textContent=notice||(cloudBusy?'Yayınlanıyor…':dirty?'Yayınlanmamış taslak':picking?'Yayın sürümü '+cloudRevision+' · Düzenlemek için tıkla':'Yayın sürümü '+cloudRevision+' · Ön izleme');
+ U('nav span').textContent=cloudBusy?'İşlem devam ediyor…':dirty?'Yayınlanmamış taslak':picking?'Yayın sürümü '+cloudRevision+' · Düzenlemek için tıkla':'Yayın sürümü '+cloudRevision+' · Ön izleme';
 }
-function inform(msg){notice=msg;syncBar();clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice='';syncBar()},5000)}
+function inform(msg,type='info'){syncBar();toast(msg,type)}
 U('#pages').onchange=e=>{if(e.target.value)location.hash=e.target.value;e.target.selectedIndex=0};
 U('#language').onchange=e=>{const l=e.target.value,p=activePage(),i=['tr','en','ar'].indexOf(l);const hash=$$('.langs a',p)[i]?.getAttribute('href');location.hash=hash?.startsWith('#sayfa-')&&pageId(hash.slice(1))?hash:home[l]};
 U('#panel').onclick=()=>location.hash='site-yonetim';
-U('#edit').onclick=U('#mode').onclick=e=>{picking=e.target.id==='edit';clearHover();notice='';syncBar()};
+U('#edit').onclick=U('#mode').onclick=e=>{picking=e.target.id==='edit';clearHover();dismissNotice();syncBar()};
 U('#cancel').onclick=()=>box.close();
 U('#publish').onclick=()=>{if(editing()&&dirty)cloudAction(U('#publish'))};
 U('#undo').onclick=()=>{if(!editing())return;const undo=undoList.pop();if(undo){const wasDirty=undo();persist();dirty=wasDirty;if(!dirty)clearDraft();else saveDraft();cloudStatus();paint(activePage());inform('Son değişiklik geri alındı')}};
@@ -559,7 +604,7 @@ function openVisual(el){
    state.logs.shift();return wasDirty;
   });
   if(undoList.length>15)undoList.shift();
-  log('Sayfada düzenlendi · '+getTitle(page));const ok=persist();box.close();paint(page);inform(ok?'Taslağa uygulandı':'Depolama alanı dolu');
+  log('Sayfada düzenlendi · '+getTitle(page));const ok=persist();box.close();paint(page);inform(ok?'Taslağa uygulandı. Yayınlamak için Yayınla butonunu kullan.':'Depolama alanı dolu. Taslak yalnızca oturumda uygulandı.',ok?'info':'warning');
  };
 }
 
@@ -627,7 +672,7 @@ async function checkPublishedRevision(force=false){
   const row=await BK_CLOUD.read();const latest=Number(row.revision);
   if(!Number.isFinite(latest)||latest<=cloudRevision)return;
   if(dirty||cloudBusy||box.open||choice.open){
-   if(newerRevisionNotice!==latest){newerRevisionNotice=latest;inform('Yeni yayın bulundu. Taslağın korunuyor; güncel sürümü Panel → Yayındaki sürümü yükle ile açabilirsin.');}
+   if(newerRevisionNotice!==latest){newerRevisionNotice=latest;inform('Yeni yayın bulundu. Taslağın korunuyor; güncel sürümü Panel → Yayındaki sürümü yükle ile açabilirsin.','warning');}
    return;
   }
   // Reload the base DOM, so removed/replaced styles and images are also reset.

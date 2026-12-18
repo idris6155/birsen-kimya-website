@@ -64,8 +64,8 @@ async function pageFor(ctx,hash='sayfa-giris'){
   if((i+1)%25===0)console.log('EDIT',i+1,'ok',successful.length,'fail',failed.length);
  }
  console.log('EDIT END',successful.length,failed.length,JSON.stringify(failed));
- await p.locator('#publish').click();
- await p.waitForFunction(()=>Array.from(document.querySelectorAll('div')).map(e=>e.shadowRoot?.querySelector('nav span')?.textContent||'').some(t=>t.includes('Yayınlandı')),{},{timeout:25000});
+ await p.locator('#publish').click();await p.locator('#publish-confirm button[value=publish]').click();
+ await p.waitForFunction(()=>Array.from(document.querySelectorAll('div')).map(e=>e.shadowRoot?.querySelector('#editor-notice-text')?.textContent||'').some(t=>t.includes('Yayınlandı')),{},{timeout:25000});
  console.log('PUBLICATION',publication.revision,Object.keys(publication.content.edits).length,Object.keys(publication.content.visual).length,patches);
  const guest=await b.newContext({serviceWorkers:'block'});await wire(guest,false);const g=await pageFor(guest);
  await g.waitForFunction(()=>document.querySelector('#sayfa-giris main h1')?.textContent.includes('BKTEST'),{},{timeout:20000});
