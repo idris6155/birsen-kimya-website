@@ -143,3 +143,89 @@ function setup(){
 }
 window.addEventListener('hashchange',setup);setup()
 })()
+
+
+/* Product quotation: one reusable, accessible dialog for every localized catalogue page. */
+(()=>{
+ const strings={
+ tr:{title:'Teklif Al',name:'Adınız Soyadınız',email:'E-posta adresiniz',phone:'Telefon numaranız',message:'Mesajınız',send:'Teklif talebini gönder',close:'Kapat',subject:'Teklif talebi',product:'Ürün',link:'Ürün bağlantısı',sending:'Gönderiliyor…',success:'Teklif talebiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.',error:'Talep doğrulanamadı. Bilgilerinizi kontrol edip 20 saniye sonra yeniden deneyin.',privacy:'Bilgileriniz teklif talebinize dönüş yapmak için kullanılır.'},
+ en:{title:'Request a Quote',name:'Full name',email:'Email address',phone:'Phone number',message:'Your message',send:'Send quote request',close:'Close',subject:'Quote request',product:'Product',link:'Product link',sending:'Sending…',success:'Your quote request has been received. We will contact you soon.',error:'Could not confirm the request. Check your details and try again in 20 seconds.',privacy:'Your details will be used to respond to your quote request.'},
+ ar:{title:'طلب عرض سعر',name:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',message:'رسالتك',send:'إرسال طلب عرض السعر',close:'إغلاق',subject:'طلب عرض سعر',product:'المنتج',link:'رابط المنتج',sending:'جارٍ الإرسال…',success:'تم استلام طلب عرض السعر. سنتواصل معك قريبًا.',error:'تعذر تأكيد الطلب. تحقق من بياناتك وحاول مرة أخرى بعد 20 ثانية.',privacy:'ستُستخدم بياناتك للرد على طلب عرض السعر.'}
+ };
+ const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
+ const style=make('style');style.textContent=`
+ #bk-quote-dialog{position:fixed;box-sizing:border-box;inset:0;margin:auto;width:min(840px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:0;border:0;border-radius:18px;background:#fff;color:#192b43;box-shadow:0 24px 90px #06132955;overflow:auto;font-family:inherit}
+ #bk-quote-dialog::backdrop{background:rgba(6,16,30,.72)}
+ #bk-quote-dialog *{box-sizing:border-box}
+ #bk-quote-dialog .bkq-shell{padding:32px;position:relative}
+ #bk-quote-dialog .bkq-header{margin:0 0 24px;padding-inline-end:40px;font-size:clamp(23px,3vw,31px);font-weight:750;color:#103d78}
+ #bk-quote-dialog .bkq-close{position:absolute;inset-block-start:15px;inset-inline-end:15px;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#f0f4f8;color:#163b66;font-size:26px;cursor:pointer;line-height:1}
+ #bk-quote-dialog .bkq-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);gap:30px;align-items:start}
+ #bk-quote-dialog .bkq-product{display:grid;justify-items:center;gap:14px;background:#f6f8fb;border:1px solid #e5ebf3;border-radius:12px;padding:18px;text-align:center}
+ #bk-quote-dialog .bkq-photo{display:block;width:100%;height:clamp(130px,25vw,280px);object-fit:contain;object-position:center;content:normal!important}
+ #bk-quote-dialog .bkq-name{font-size:18px;line-height:1.35;color:#103d78;font-weight:750;overflow-wrap:anywhere}
+ #bk-quote-dialog form{display:grid;gap:13px;margin:0;width:100%}
+ #bk-quote-dialog label{display:grid;gap:6px;font-size:14px;font-weight:650;color:#29425f}
+ #bk-quote-dialog input,#bk-quote-dialog textarea{display:block;width:100%;min-width:0;padding:12px 14px;border:1px solid #d6dee8;border-radius:8px;background:#fff;color:#172c45;font:inherit;font-weight:400;min-height:46px;outline-offset:2px}
+ #bk-quote-dialog textarea{min-height:94px;resize:vertical}
+ #bk-quote-dialog input:focus,#bk-quote-dialog textarea:focus{border-color:#103d78;outline:2px solid #103d7833}
+ #bk-quote-dialog .bkq-submit{border:0;border-radius:8px;background:#103d78;color:white;min-height:48px;padding:12px;font:inherit;font-weight:750;cursor:pointer}
+ #bk-quote-dialog .bkq-submit:disabled{opacity:.65;cursor:wait}
+ #bk-quote-dialog .bkq-status{margin:0;font-size:14px;line-height:1.45;color:#10643e;font-weight:650}
+ #bk-quote-dialog .bkq-status[data-error="true"]{color:#b42318}
+ #bk-quote-dialog .bkq-status:empty{display:none}
+ #bk-quote-dialog .bkq-privacy{font-size:12px;color:#596b80;margin:0;line-height:1.4}
+ @media(max-width:600px){#bk-quote-dialog .bkq-shell{padding:22px 18px}#bk-quote-dialog .bkq-layout{grid-template-columns:1fr;gap:18px}#bk-quote-dialog .bkq-product{grid-template-columns:100px 1fr;align-items:center;text-align:start;padding:10px 14px}#bk-quote-dialog .bkq-photo{height:105px}#bk-quote-dialog .bkq-header{margin-bottom:16px}}
+ `;document.head.append(style);
+ const dialog=make('dialog');dialog.id='bk-quote-dialog';dialog.setAttribute('aria-labelledby','bkq-title');document.body.append(dialog);
+ let opener=null,pending=false;
+ const close=()=>{if(!pending&&dialog.open)dialog.close()};
+ dialog.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)close()});
+ dialog.addEventListener('close',()=>{dialog.replaceChildren();if(opener?.isConnected)opener.focus();opener=null});
+ function imageSource(img){
+  if(!img)return '';
+  const c=getComputedStyle(img).content,match=c?.match(/^url\(["']?(.*?)["']?\)$/);
+  if(match?.[1])return match[1];
+  const key=img.dataset.img;
+  return (key&&typeof restoredPackageImages==='object'&&restoredPackageImages[key])||img.currentSrc||img.src||'';
+ }
+ function openQuote(trigger,page){
+  if(dialog.open)return;
+  const lang=page.lang in strings?page.lang:'tr',t=strings[lang];
+  const product=(page.querySelector('.pack h2')?.textContent||page.querySelector('main h1')?.textContent||'').trim();
+  const url=new URL(location.href);url.hash=page.id;
+  const photo=imageSource(page.querySelector('.pack .frame img'));
+  opener=trigger;dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';
+  const shell=make('div','bkq-shell'),title=make('h2','bkq-header',t.title);title.id='bkq-title';
+  const x=make('button','bkq-close','×');x.type='button';x.setAttribute('aria-label',t.close);x.onclick=close;
+  const layout=make('div','bkq-layout'),item=make('div','bkq-product');
+  if(photo){const img=make('img','bkq-photo');img.src=photo;img.alt=product;img.addEventListener('error',()=>img.remove(),{once:true});item.append(img)}
+  item.append(make('strong','bkq-name',product));
+  const form=make('form');const field=(key,label,type,max,required=true)=>{
+   const l=make('label','',label),i=make(type==='textarea'?'textarea':'input');i.name=key;i.maxLength=max;i.required=required;if(type!=='textarea')i.type=type;
+   if(key==='phone'){i.autocomplete='tel';i.dir='ltr'}if(key==='name')i.autocomplete='name';if(key==='email'){i.autocomplete='email';i.dir='ltr'}
+   l.append(i);form.append(l);return i
+  };
+  const name=field('name',t.name,'text',180),email=field('email',t.email,'email',254),phone=field('phone',t.phone,'tel',80),message=field('message',t.message,'textarea',3000,false);
+  const send=make('button','bkq-submit',t.send);send.type='submit';
+  const out=make('p','bkq-status');out.setAttribute('role','status');out.setAttribute('aria-live','polite');form.append(make('p','bkq-privacy',t.privacy),send,out);
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();if(pending)return;
+   for(const input of [name,email,phone]){if(!input.value.trim()){input.focus();return}}
+   if(!form.reportValidity())return;
+   pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
+   const fields={name:name.value.trim(),phone:phone.value.trim(),subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n\n'+message.value.trim(),lang};
+   try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
+   catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
+   finally{pending=false;x.disabled=false}
+  });
+  layout.append(item,form);shell.append(x,title,layout);dialog.replaceChildren(shell);dialog.showModal();name.focus()
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest?.('.screen .pack .offer');if(!a||e.defaultPrevented||document.body.classList.contains('bk-pick')||document.body.classList.contains('bk-admin-mode'))return;
+  const page=a.closest('.screen');if(!page)return;
+  e.preventDefault();openQuote(a,page)
+ },true);
+ window.addEventListener('hashchange',()=>{if(dialog.open)close()});
+})();
