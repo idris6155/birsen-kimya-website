@@ -195,3 +195,19 @@ html body .screen.bk-liquid-list[lang="ar"] main .seo-group .card.liquid-card>di
  html body .screen.bk-liquid-list main .seo-group .card.liquid-card>div:last-child{padding:12px 14px!important;gap:12px!important}
  html body .screen.bk-liquid-list main .seo-group .card.liquid-card a.btn{font-size:13px!important;padding:10px 12px!important}
 }
+
+/* Clickable location and WhatsApp, aligned with the existing header. */
+html body .screen .top>a.bk-top-address,html body .screen .top>a.bk-top-whatsapp{display:flex!important;align-items:center!important;gap:7px!important;color:inherit!important;text-decoration:none!important;min-width:0;white-space:nowrap;cursor:pointer}
+html body .screen .top>a.bk-top-address{overflow:hidden;text-overflow:ellipsis}
+html body .screen .top .bk-top-address-full{display:inline!important;overflow:hidden;text-overflow:ellipsis}
+html body .screen .top .bk-top-address-short{display:none!important}
+html body .screen .top>a.bk-top-whatsapp{direction:ltr;unicode-bidi:isolate;flex-shrink:0}
+html body .screen .top .bk-top-whatsapp .bk-header-icon{color:#167c49!important}
+html body .screen .top>a.bk-top-address:hover,html body .screen .top>a.bk-top-whatsapp:hover{color:#0d477c!important;text-decoration:underline!important;text-underline-offset:3px}
+html body .screen .top>a.bk-top-address:focus-visible,html body .screen .top>a.bk-top-whatsapp:focus-visible{outline:2px solid #0d477c;outline-offset:1px}
+@media(max-width:680px){
+ html body .screen .top{justify-content:space-between!important;gap:7px!important;padding-inline:4%!important}
+ html body .screen .top .bk-top-address-full{display:none!important}
+ html body .screen .top .bk-top-address-short{display:inline!important}
+ html body .screen .top>a.bk-top-address,html body .screen .top>a.bk-top-whatsapp{gap:4px!important;font-size:10px!important}
+}

@@ -67,10 +67,19 @@ function bkDecorateHeader(node){
  decorate(products,'products',node.id===bkProductOverview[lang]||/^(category--|sivi-yeni--|kanatli-yem-katki--|balik-yem-katki--|buyukbas-kucukbas-yem-katki--|diger-yem-katki--|ham-maddeler--|raw-materials--)/.test(local));
  const rest=links.filter(a=>a!==home&&a!==products);
  ['press','career','contact'].forEach((name,i)=>decorate(rest[i],name,rest[i]?.hash.slice(1)===node.id));
- for(const [el,name,pattern] of [[node.querySelector('.top > span'),'pin',/^\s*⚲\s*/],[node.querySelector('.top > a[href^="tel:"]'),'phone',/^\s*☎\s*/]]){
-  if(!el)continue;
-  const value=el.textContent.replace(pattern,'').trim();
-  el.replaceChildren(make(name),document.createTextNode(value));
+ // The header address is a map link; the messaging number matches the existing WhatsApp widget.
+ const top=node.querySelector('.top'),address=top?.querySelector(':scope > span'),phone=top?.querySelector(':scope > a[href^="tel:"]');
+ const topLocale={tr:{location:'Konum',map:'Google Haritalar’da aç'},en:{location:'Location',map:'Open in Google Maps'},ar:{location:'الموقع',map:'افتح في خرائط Google'}}[lang];
+ if(address){
+  const value=address.textContent.replace(/^\s*⚲\s*/,'').trim(),a=document.createElement('a');
+  a.className='bk-top-address';a.href='https://www.google.com/maps/place/Birsen+Kimya/@40.217356,32.6982307,17z/data=!3m1!4b1!4m6!3m5!1s0x40827031ba296f69:0x3a3c50f2fa92f071!8m2!3d40.217356!4d32.700811!16s%2Fg%2F11bwl3l1y4?entry=ttu';
+  a.target='_blank';a.rel='noopener noreferrer';a.title=topLocale.map;a.setAttribute('aria-label',value+' — '+topLocale.map);
+  const full=document.createElement('span'),short=document.createElement('span');full.className='bk-top-address-full';full.textContent=value;short.className='bk-top-address-short';short.textContent=topLocale.location;short.setAttribute('aria-hidden','true');
+  a.append(make('pin'),full,short);address.replaceWith(a);
+ }
+ if(phone){
+  phone.classList.add('bk-top-whatsapp');phone.href='https://wa.me/905396110188';phone.target='_blank';phone.rel='noopener noreferrer';phone.title='WhatsApp +90 539 611 01 88';phone.setAttribute('aria-label',phone.title);
+  phone.replaceChildren(make('phone'),document.createTextNode('WhatsApp +90 539 611 01 88'));
  }
 }
 
