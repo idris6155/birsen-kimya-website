@@ -32,7 +32,7 @@ function bkDecorateHeader(node){
   el.prepend(make(name));
   if(el.tagName==='A'&&el.hash.slice(1)===node.id)el.setAttribute('aria-current','page');
  };
- const links=[...menu.querySelectorAll(':scope > a')];
+ const links=[...menu.querySelectorAll(':scope > a, :scope > .bk-product-menu > a')];
  const home=links.find(a=>a.hasAttribute('aria-label'));
  decorate(home,'home',home?.hash.slice(1)===node.id);
  const corporate=menu.querySelector(':scope > details > summary');
@@ -52,9 +52,21 @@ function bkRevisePage(node){
  if(!node?.querySelector('main')||node.dataset.bkRevisionApplied==='1')return;
  node.dataset.bkRevisionApplied='1';
  const lang=node.lang||'tr',prefix=bkLangPrefix(lang),liquid=bkLiquidId(lang),isLiquid=node.id===liquid,raw=node.id===bkRawId(lang);
- // Products is a direct navigation link, not a dropdown containing another Products link.
- const all=node.querySelector('.menu .all-products-link'),group=all?.closest('.group')||all?.closest('details');
- if(all&&group){const a=all.cloneNode(true);a.removeAttribute('class');a.href='#'+bkProductOverview[lang];group.replaceWith(a);}
+ // Split the catalogue link and category disclosure; no redundant catalogue item in the list.
+ const all=node.querySelector('.menu .all-products-link'),group=all?.closest('.group'),details=all?.closest('details');
+ if(all&&group&&details){
+  const a=all.cloneNode(true);a.removeAttribute('class');a.href='#'+bkProductOverview[lang];all.remove();
+  group.classList.add('bk-product-menu');group.prepend(a);
+  const summary=details.querySelector('summary'),drop=details.querySelector('.drop');
+  if(summary&&drop){
+   const toggleLabel={tr:'Ürün kategorilerini aç veya kapat',en:'Toggle product categories',ar:'فتح أو إغلاق فئات المنتجات'}[lang];
+   summary.replaceChildren();summary.setAttribute('aria-label',toggleLabel);summary.setAttribute('title',toggleLabel);
+   const caret=document.createElement('i');caret.className='bk-product-caret';caret.setAttribute('aria-hidden','true');summary.append(caret);
+   drop.id=node.id+'-product-categories';summary.setAttribute('aria-controls',drop.id);
+   group.addEventListener('pointerenter',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches)details.open=true});
+   group.addEventListener('pointerleave',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches&&!details.contains(document.activeElement))details.open=false});
+  }
+ }
  bkDecorateHeader(node);
  bkExperience(node);
  // Keep the main Birtox pack and the one canonical liquid Birvit Amino record.

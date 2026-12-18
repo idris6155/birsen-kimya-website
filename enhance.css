@@ -127,3 +127,25 @@ html body .screen .head .menu .langs img{width:25px!important;height:25px!import
  html body .screen .top>span,html body .screen .top>a[href^="tel:"]{gap:5px}
 }
 @media(max-width:680px){html body .screen .top>span{display:none!important}}
+
+
+/* Split Products menu: the title opens the catalogue; the chevron only discloses categories. */
+html body .screen .head .menu .bk-product-menu{position:relative!important;display:flex!important;align-items:center;gap:2px;flex:none!important}
+html body .screen .head .menu .bk-product-menu>a{display:flex!important;align-items:center!important;min-height:44px!important;line-height:1.25!important;color:#fff!important;text-decoration:none!important;white-space:nowrap;position:relative;z-index:1}
+html body .screen .head .menu .bk-product-menu>a[data-bk-active="1"]{color:#d9bd84!important}
+html body .screen .head .menu .bk-product-menu>a:hover,html body .screen .head .menu .bk-product-menu>a:focus-visible{color:#f4dba1!important}
+html body .screen .head .menu .bk-product-menu>details{position:static!important;flex:none!important;width:auto}
+html body .screen .head .menu .bk-product-menu>details>summary{display:flex!important;align-items:center;justify-content:center;min-height:44px!important;width:24px;padding:0!important;color:inherit;cursor:pointer;list-style:none}
+html body .screen .head .menu .bk-product-menu>details>summary:focus-visible{outline:2px solid #f4dba1;outline-offset:-3px;border-radius:3px}
+.bk-product-caret{display:block;width:0;height:0;border-inline:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s}
+.bk-product-menu>details[open] .bk-product-caret{transform:rotate(180deg);color:#f4dba1}
+html body .screen .head .menu .bk-product-menu>details>.drop{min-width:245px!important;inset-inline-start:0!important;inset-inline-end:auto!important}
+@media(min-width:1041px) and (max-width:1399px){html body .screen .head .menu .bk-product-menu>details>summary{width:20px}}
+@media(max-width:1040px){
+ html body .screen .head .menu .bk-product-menu{display:block!important;width:100%!important}
+ html body .screen .head .menu .bk-product-menu>a{position:absolute;inset-inline-start:0;inset-block-start:0;width:calc(100% - 48px);min-height:44px!important;gap:11px!important}
+ html body .screen .head .menu .bk-product-menu>details{width:100%!important;display:block!important}
+ html body .screen .head .menu .bk-product-menu>details>summary{width:44px;margin-inline-start:auto;border-radius:4px}
+ html body .screen .head .menu .bk-product-menu>details>.drop{min-width:0!important;width:100%!important;max-width:100%!important;position:static!important;margin-top:3px!important}
+}
+@media(prefers-reduced-motion:reduce){.bk-product-caret{transition:none}}
