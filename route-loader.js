@@ -7,9 +7,12 @@ const bkProductOverview={tr:'sayfa-urunler',en:'sayfa-en--products',ar:'sayfa-ar
 const bkLangPrefix=lang=>'sayfa-'+(lang==='tr'?'':lang+'--');
 const bkLiquidId=lang=>bkLangPrefix(lang)+'category--liquid';
 const bkRawId=lang=>bkLangPrefix(lang)+'category--'+(lang==='tr'?'ham-maddeler':'raw-materials');
-const bkRetiredProduct=id=>/--(?:birtox-3|birvit-amino-4)$/.test(id||'');
+const bkRawKeep=['vitamin-a','vitamin-c','vitamin-d','vitamin-e'];
+const bkRawProduct=id=>/^sayfa-(?:(?:en|ar)--)?ham-maddeler--[a-z0-9-]+$/.test(id||'');
+const bkRetiredRaw=id=>bkRawProduct(id)&&!bkRawKeep.includes(id.split('--').at(-1));
+const bkRetiredProduct=id=>/--(?:birtox-3|birvit-amino-4)$/.test(id||'')||bkRetiredRaw(id);
 const bkBirvitProduct=id=>/--birvit-[a-z0-9-]+$/.test(id||'');
-const bkCanonicalProduct=id=>id.replace(/--birtox-3$/,'--birtox').replace(/diger-yem-katki--birvit-amino-4$/,'sivi-yeni--birvit-amino-5');
+const bkCanonicalProduct=id=>bkRetiredRaw(id)?bkRawId(id.startsWith('sayfa-en--')?'en':id.startsWith('sayfa-ar--')?'ar':'tr'):id.replace(/--birtox-3$/,'--birtox').replace(/diger-yem-katki--birvit-amino-4$/,'sivi-yeni--birvit-amino-5');
 const bkAminoPhoto='assets/97c783381acd7df671b5.webp';
 function bkExperience(node){
  for(const icon of node.querySelectorAll('[data-corp-asset="stat-experience"]')){
@@ -196,15 +199,19 @@ function bkRevisePage(node){
  if(node.id.endsWith('--salcatch'))bkRevPhoto(node.querySelector('.pack .frame img'),'assets/9ec943bf670ca9b789e2.webp','SALCATCH');
  const rawIndex=bkRawAtlasIndex(node.id),rawFrame=node.querySelector('.pack .frame');
  if(rawIndex>=0&&rawFrame){rawFrame.replaceChildren(bkRawSwatch(rawIndex,node.querySelector('.pack h2')?.textContent.trim()||''));}
- // No fake photographs: the old raw-material cards use generic product boxes.
- // An approved material image can be supplied via the editor; do not display stock boxes.
+ // Four public raw materials, with the same card components as the rest of the catalogue.
  if(raw){
-  node.classList.add('bk-raw-photo-only');
-  let gallery=node.querySelector('.bk-raw-gallery');
-  if(!gallery){gallery=document.createElement('div');gallery.className='bk-raw-gallery';node.querySelector('main').append(gallery);}
-  const refresh=()=>bkRenderRawGallery(node,gallery);
-  if(!node._bkRawObserver){node._bkRawObserver=new MutationObserver(records=>{if(records.some(r=>r.target.closest?.('.seo-group')))refresh();});node._bkRawObserver.observe(node.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['src','data-img']});}
-  refresh();
+  node.classList.add('bk-raw-cards');
+  const groups=[...node.querySelectorAll('main .seo-group')],section=groups[0],list=section?.querySelector('.cards');
+  if(list){
+   const cards=new Map(groups.flatMap(g=>[...g.querySelectorAll('.card')]).map(card=>[card.querySelector('a[href^="#sayfa-"]')?.hash.split('--').at(-1),card]));
+   list.replaceChildren(...bkRawKeep.map(slug=>cards.get(slug)).filter(Boolean));
+   section.querySelector('h2')?.remove();
+   groups.slice(1).forEach(g=>g.remove());
+   const note=document.createElement('p');note.className='bk-raw-pending';
+   note.textContent={tr:'Toz görselleri temsilîdir.',en:'Powder images are illustrative.',ar:'صور المساحيق توضيحية.'}[lang];
+   section.after(note);
+  }
  }
  for(const section of node.querySelectorAll('.seo-group'))if(!section.querySelector('.card'))section.hidden=true;
  bkApplyLiquidCatalogue(node);
@@ -290,7 +297,7 @@ document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sa
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20260612','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=26'],['public-enhance.js?v=28'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20260612','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=26'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
