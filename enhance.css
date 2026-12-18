@@ -64,3 +64,19 @@ html body .screen main .detail .pack{overflow:visible!important;min-width:0!impo
 .bk-raw-gallery img{display:block;width:100%;height:clamp(160px,22vw,320px);object-fit:contain;border:0;box-shadow:none;background:transparent}
 .bk-raw-pending{grid-column:1/-1;color:#526678;text-align:center;margin:24px 0}
 .screen main .seo-group[hidden],.screen main .related[hidden]{display:none!important}
+
+/* Liquid catalogue and image-only raw material gallery, 2025 source brochure. */
+.bk-raw-gallery{grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:28px 18px}
+.bk-raw-gallery figure{margin:0;min-width:0;text-align:center}
+.bk-raw-gallery .bk-raw-swatch{width:100%;aspect-ratio:1;background-image:url("assets/raw-material-atlas.webp");background-size:500% 500%;background-repeat:no-repeat;border:0;box-shadow:none}
+.bk-raw-gallery figure img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.bk-raw-gallery figcaption{margin-top:8px;font-size:clamp(14px,1.3vw,18px);color:#173e6b;font-weight:600;overflow-wrap:anywhere}
+.bk-raw-gallery .bk-raw-pending{font-size:13px;margin:16px 0 0}
+.bk-product-certs{order:3;width:min(1180px,92%);margin:10px auto 50px;text-align:center;color:#173e6b}
+.bk-product-certs h2{font-size:clamp(20px,2vw,28px)}
+.bk-product-cert-links{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.bk-product-cert-links a{display:grid;gap:8px;width:145px;color:inherit;font-weight:700;justify-items:center}
+.bk-product-cert-links img{width:140px;height:180px;object-fit:contain}
+.bk-product-certs p,.bk-catalog-source{font-size:12px;color:#526678}
+.bk-catalog-verification{border-inline-start:3px solid #cf9b43;padding-inline-start:10px;color:#835a19;font-size:14px}
+@media(max-width:520px){.bk-raw-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}

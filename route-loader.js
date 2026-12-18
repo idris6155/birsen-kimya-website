@@ -56,19 +56,13 @@ function bkRevisePage(node){
   node.classList.add('bk-raw-photo-only');
   let gallery=node.querySelector('.bk-raw-gallery');
   if(!gallery){gallery=document.createElement('div');gallery.className='bk-raw-gallery';node.querySelector('main').append(gallery);}
-  const refresh=()=>{
-   const images=[];
-   for(const c of node.querySelectorAll('.seo-group .card')){
-    const im=c.querySelector('.pic img');if(!im||im.hasAttribute('data-img')||im.classList.contains('bottle-placeholder'))continue;
-    const src=im.getAttribute('src');if(!src||src.includes('ef1955ae757c8b966c83.gif')||src.startsWith('data:image/svg+xml'))continue;
-    const photo=document.createElement('img');photo.src=src;photo.alt=c.querySelector('h3')?.textContent.trim()||'';photo.loading='lazy';photo.decoding='async';images.push(photo);
-   }
-   gallery.replaceChildren(...images);if(!images.length){const pending=document.createElement('p');pending.className='bk-raw-pending';pending.textContent={tr:'Hammadde görselleri hazırlanıyor.',en:'Raw material photographs are being prepared.',ar:'يجري إعداد صور المواد الخام.'}[lang];gallery.append(pending);}
-  };
+  const refresh=()=>bkRenderRawGallery(node,gallery);
   if(!node._bkRawObserver){node._bkRawObserver=new MutationObserver(records=>{if(records.some(r=>r.target.closest?.('.seo-group')))refresh();});node._bkRawObserver.observe(node.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['src','data-img']});}
   refresh();
  }
  for(const section of node.querySelectorAll('.seo-group'))if(!section.querySelector('.card'))section.hidden=true;
+ bkApplyLiquidCatalogue(node);
+ bkProductCertificates(node);
  const related=node.querySelector('.related');if(related&&!related.querySelector('.card'))related.hidden=true;
 }
 
@@ -142,7 +136,7 @@ document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sa
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=18p','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=26','birsen-v3-admin'],['motion.js?v=23'],['public-enhance.js?v=27'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=18p','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=26','birsen-v3-admin'],['motion.js?v=23'],['public-enhance.js?v=28'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
