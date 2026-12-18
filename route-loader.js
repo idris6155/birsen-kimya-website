@@ -18,6 +18,30 @@ function bkExperience(node){
 }
 function bkRevPhoto(img,src,alt){if(!img)return;img.src=src;img.alt=alt;img.removeAttribute('data-img');img.classList.remove('bottle-placeholder');img.style.setProperty('content','normal','important');}
 
+/* Desktop disclosure: hover follows the whole trigger/dropdown, never a stale click focus. */
+function bkBindHoverDisclosure(host,details){
+ if(!host||!details||details.dataset.bkHoverBound)return;
+ details.dataset.bkHoverBound='1';
+ const summary=details.querySelector(':scope > summary'),drop=details.querySelector(':scope > .drop');
+ const desktop=()=>matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches;
+ let closeTimer=0;
+ const cancel=()=>{clearTimeout(closeTimer);closeTimer=0};
+ const show=e=>{if(!desktop()||e?.pointerType==='touch')return;cancel();details.open=true};
+ const hide=e=>{if(!desktop()||e?.pointerType==='touch')return;cancel();closeTimer=setTimeout(()=>{
+  if(!host.matches(':hover')&&!drop?.matches(':hover'))details.open=false;
+ },150)};
+ host.addEventListener('pointerenter',show);
+ host.addEventListener('pointerleave',hide);
+ // An absolutely-positioned dropdown is still part of the menu.
+ drop?.addEventListener('pointerenter',show);
+ drop?.addEventListener('pointerleave',e=>{if(!host.contains(e.relatedTarget))hide(e)});
+ // Pointer clicks shouldn't toggle a menu closed while the pointer is on the trigger.
+ // Native summary click behaviour remains available on touch and keyboard.
+ summary?.addEventListener('click',e=>{if(desktop()&&e.detail>0&&host.matches(':hover')){e.preventDefault();show()}});
+ host.addEventListener('focusout',e=>{if(desktop()&&!host.contains(e.relatedTarget)&&!host.matches(':hover')){cancel();details.open=false}});
+ details.addEventListener('toggle',()=>{if(!details.open)cancel()});
+}
+
 function bkDecorateHeader(node){
  const menu=node.querySelector('.head .menu');
  if(!menu||menu.dataset.bkHeaderIcons)return;
@@ -38,15 +62,7 @@ function bkDecorateHeader(node){
  const corporate=menu.querySelector(':scope > details > summary');
  decorate(corporate,'corporate',!!corporate?.parentElement.querySelector('a[href="#'+node.id+'"]'));
 
- if(corporate){
-  const details=corporate.parentElement,drop=details.querySelector('.drop');
-  let hoverOpened=false;
-  const desktopHover=()=>matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches;
-  corporate.addEventListener('pointerenter',()=>{if(desktopHover()&&!details.open){details.open=true;hoverOpened=true}});
-  corporate.addEventListener('click',e=>{if(desktopHover()&&e.detail>0&&hoverOpened&&details.open){e.preventDefault();hoverOpened=false}});
-  details.addEventListener('pointerleave',()=>{if(desktopHover()&&!drop?.contains(document.activeElement)){details.open=false;hoverOpened=false}});
-  details.addEventListener('toggle',()=>{if(!details.open)hoverOpened=false});
- }
+ if(corporate)bkBindHoverDisclosure(corporate.parentElement,corporate.parentElement);
  const products=links.find(a=>a.hash.slice(1)===bkProductOverview[lang]);
  decorate(products,'products',node.id===bkProductOverview[lang]||/^(category--|sivi-yeni--|kanatli-yem-katki--|balik-yem-katki--|buyukbas-kucukbas-yem-katki--|diger-yem-katki--|ham-maddeler--|raw-materials--)/.test(local));
  const rest=links.filter(a=>a!==home&&a!==products);
@@ -88,8 +104,7 @@ function bkRevisePage(node){
    summary.replaceChildren();summary.setAttribute('aria-label',toggleLabel);summary.setAttribute('title',toggleLabel);
    const caret=document.createElement('i');caret.className='bk-product-caret';caret.setAttribute('aria-hidden','true');summary.append(caret);
    drop.id=node.id+'-product-categories';summary.setAttribute('aria-controls',drop.id);
-   a.addEventListener('pointerenter',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches)details.open=true});
-   group.addEventListener('pointerleave',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches&&!details.contains(document.activeElement))details.open=false});
+   bkBindHoverDisclosure(group,details);
   }
  }
  bkDecorateHeader(node);
@@ -104,6 +119,7 @@ function bkRevisePage(node){
   if(rawIndex>=0){const link=card.querySelector('.pic a');if(link){link.replaceChildren(bkRawSwatch(rawIndex,card.querySelector('h3')?.textContent.trim()||''));}}
  }
  if(isLiquid){
+  node.classList.add('bk-liquid-list');
   const adek=prefix+'diger-yem-katki--birvit-adek-2',list=node.querySelector('.seo-group .cards');
   if(list&&!list.querySelector('a[href="#'+adek+'"]')){
    const card=document.createElement('article');card.className='card liquid-card';card.dataset.theme='molecule';
@@ -194,6 +210,7 @@ function bkLoading(show){
 let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='';
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(!bkBooted&&a){e.preventDefault();e.stopImmediatePropagation();bkPendingHash=a.hash;bkLoad(a.hash.slice(1)).catch(()=>{})}},true);
 window.addEventListener('hashchange',e=>{
+ document.querySelectorAll('.screen .menu details[open]').forEach(d=>{d.open=false});
  const id=bkTarget(),canonical=bkCanonicalProduct(id);if(canonical!==id){e.stopImmediatePropagation();location.replace('#'+canonical);return;}
  const node=document.getElementById(id),ticket=++bkNavigation;
  if(!node||node.querySelector('main')||!id.startsWith('sayfa-')){if(node?.querySelector('main'))bkLastPage=id;bkLoading(false);return}
