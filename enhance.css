@@ -211,3 +211,7 @@ html body .screen .top>a.bk-top-address:focus-visible,html body .screen .top>a.b
  html body .screen .top .bk-top-address-short{display:inline!important}
  html body .screen .top>a.bk-top-address,html body .screen .top>a.bk-top-whatsapp{gap:4px!important;font-size:10px!important}
 }
+
+/* Quote requests use a real button with the existing product action styling. */
+html body .screen main .pack button.offer{font-family:inherit;cursor:pointer;display:inline-flex!important;align-items:center;justify-content:center;text-align:center;background:#103e76!important;color:white!important;border:1px solid #103e76!important;font-size:inherit;}
+html body .screen main .pack button.offer:hover,html body .screen main .pack button.offer:focus-visible{background:#245891!important;border-color:#245891!important;}

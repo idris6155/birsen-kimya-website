@@ -142,7 +142,7 @@ function setup(){
  observer.observe(map)
 }
 window.addEventListener('hashchange',setup);setup()
-})()
+})();
 
 
 /* Product quotation: one reusable, accessible dialog for every localized catalogue page. */
