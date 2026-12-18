@@ -1,5 +1,5 @@
 // Scope-specific, versioned public asset cache. HTML and authenticated/API traffic remain network-only.
-const NAME='birsen-public-assets-28',PREFIX='birsen-public-assets-';
+const NAME='birsen-public-assets-29',PREFIX='birsen-public-assets-';
 const base=new URL(self.registration.scope).pathname;
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==NAME)await caches.delete(k);await self.clients.claim()})()));

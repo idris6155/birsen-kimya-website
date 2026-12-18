@@ -80,3 +80,50 @@ html body .screen main .detail .pack{overflow:visible!important;min-width:0!impo
 .bk-product-certs p,.bk-catalog-source{font-size:12px;color:#526678}
 .bk-catalog-verification{border-inline-start:3px solid #cf9b43;padding-inline-start:10px;color:#835a19;font-size:14px}
 @media(max-width:520px){.bk-raw-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+
+
+/* Shared visual header: the original diagonal logo panel with a full, icon-led menu. */
+.bk-icon-home{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M10%202%202%209h2v9h5v-5h3v5h5V9h2L10%202z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-corporate{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M3%202h12v15H3z%20M1%205h1v13h10v1H1z%20M6%206h6v1H6z%20M6%209h6v1H6z%20M6%2012h4v1H6z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-press{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1%203h18v14H1z%20M3%205v4h5V5z%20M10%205v1h7V5z%20M10%208v1h7V8z%20M3%2011v1h14v-1z%20M3%2014v1h14v-1z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-products{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1%202h3l1%203h14l-2%208H6L3%204H1z%20M8%2015a1.7%201.7%200%201%200%200%203.4A1.7%201.7%200%200%200%208%2015z%20M15%2015a1.7%201.7%200%201%200%200%203.4%201.7%201.7%200%200%200%200-3.4z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-career{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1%203h18v14H1z%20M3%205v10h6V5z%20M6%206.5a1.6%201.6%200%201%200%200%203.2%201.6%201.6%200%200%200%200-3.2z%20M3.7%2013.9h4.6v-1a2.3%202.3%200%200%200-4.6%200z%20M11%206h6v1h-6z%20M11%209h6v1h-6z%20M11%2012h5v1h-5z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-contact{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1%204h18v12H1z%20M2%205l8%206%208-6v2l-8%206-8-6z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-pin{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M10%201a7%207%200%200%200-7%207c0%205%207%2011%207%2011s7-6%207-11a7%207%200%200%200-7-7z%20M10%205a3%203%200%201%200%200%206%203%203%200%200%200%200-6z%22%2F%3E%3C%2Fsvg%3E")}
+.bk-icon-phone{--bk-header-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M4%201%201%204c0%207%208%2015%2015%2015l3-3-5-4-2%202a13%2013%200%200%201-6-6l2-2z%22%2F%3E%3C%2Fsvg%3E")}
+html body .screen .bk-header-icon{display:inline-block!important;flex:0 0 auto;width:1.1em;height:1.1em;background:currentColor;mask:var(--bk-header-mask) center/contain no-repeat;-webkit-mask:var(--bk-header-mask) center/contain no-repeat;vertical-align:middle}
+html body .screen .head .menu [data-bk-nav]{gap:7px!important;letter-spacing:.01em!important;font-weight:750!important;text-transform:uppercase!important}
+html body .screen[lang=ar] .head .menu [data-bk-nav]{letter-spacing:0!important}
+html body .screen .head .menu [data-bk-nav] .bk-header-icon{width:19px;height:19px}
+html body .screen .head .menu [data-bk-nav="home"] .bk-header-icon{width:22px;height:22px}
+html body .screen .head .menu [data-bk-active="1"]:not([data-bk-nav="home"]){color:#d9bd84!important}
+html body .screen .head .menu [data-bk-nav]:hover,html body .screen .head .menu [data-bk-nav]:focus-visible{color:#f4dba1!important}
+html body .screen .top>span,html body .screen .top>a[href^="tel:"]{display:flex;align-items:center;gap:9px}
+html body .screen .top .bk-header-icon{color:var(--bk-original-blue);width:18px;height:18px}
+html body .screen .head .menu .langs{height:40px!important;padding:3px 13px!important;gap:7px!important}
+html body .screen .head .menu .langs a{width:27px!important;min-width:27px!important}
+html body .screen .head .menu .langs img{width:25px!important;height:25px!important}
+@media(min-width:1400px){
+ :root{--bk-header-top:clamp(30px,1.9vw,37px);--bk-header-height:clamp(104px,7.6vw,132px)}
+ html body .screen .head .brand{width:34.3%!important}
+ html body .screen .head .brand img{width:clamp(185px,12.3vw,235px)!important;max-height:105px!important}
+ html body .screen .head .menu{width:69%!important;padding-inline:1.6% 8.6%!important;gap:clamp(9px,1.2vw,22px)!important;font-size:clamp(14px,1.13vw,19px)!important}
+ html body .screen .head .menu [data-bk-nav] .bk-header-icon{width:20px;height:20px}
+ html body .screen .top{padding-inline:4.5% 8.6%!important;font-size:clamp(12px,.95vw,16px)!important;gap:clamp(20px,3.5vw,62px)!important}
+}
+@media(min-width:1041px) and (max-width:1399px){
+ :root{--bk-header-top:30px;--bk-header-height:clamp(79px,7.45vw,104px)}
+ html body .screen .head .menu{width:73%!important;padding-inline:1% 2.5%!important;gap:clamp(6px,.85vw,12px)!important;font-size:clamp(11px,1.06vw,15px)!important}
+ html body .screen .head .menu [data-bk-nav]{gap:5px!important}
+ html body .screen .head .menu [data-bk-nav] .bk-header-icon{width:17px;height:17px}
+ html body .screen .head .menu .langs{padding:3px 9px!important;gap:4px!important}
+ html body .screen .head .menu .langs a{width:25px!important;min-width:25px!important}
+ html body .screen .head .brand img{width:clamp(140px,13vw,182px)!important;max-height:91px!important}
+}
+@media(max-width:1040px){
+ html body .screen .head .menu [data-bk-nav]{gap:11px!important;min-height:44px!important;justify-content:flex-start}
+ html body .screen .head .menu [data-bk-nav="home"]::after{content:attr(aria-label);font-size:14px!important;line-height:1.4}
+ html body .screen .top .bk-header-icon{width:13px;height:13px}
+ html body .screen .top>span,html body .screen .top>a[href^="tel:"]{gap:5px}
+}
+@media(max-width:680px){html body .screen .top>span{display:none!important}}

@@ -17,6 +17,37 @@ function bkExperience(node){
  }
 }
 function bkRevPhoto(img,src,alt){if(!img)return;img.src=src;img.alt=alt;img.removeAttribute('data-img');img.classList.remove('bottle-placeholder');img.style.setProperty('content','normal','important');}
+
+function bkDecorateHeader(node){
+ const menu=node.querySelector('.head .menu');
+ if(!menu||menu.dataset.bkHeaderIcons)return;
+ menu.dataset.bkHeaderIcons='1';
+ const lang=node.lang||'tr',prefix=bkLangPrefix(lang),local=node.id.slice(prefix.length);
+ const make=(name)=>{const icon=document.createElement('i');icon.className='bk-header-icon bk-icon-'+name;icon.setAttribute('aria-hidden','true');return icon};
+ const decorate=(el,name,active=false)=>{
+  if(!el)return;
+  el.dataset.bkNav=name;
+  if(active)el.dataset.bkActive='1';
+  if(name==='home')el.replaceChildren();
+  el.prepend(make(name));
+  if(el.tagName==='A'&&el.hash.slice(1)===node.id)el.setAttribute('aria-current','page');
+ };
+ const links=[...menu.querySelectorAll(':scope > a')];
+ const home=links.find(a=>a.hasAttribute('aria-label'));
+ decorate(home,'home',home?.hash.slice(1)===node.id);
+ const corporate=menu.querySelector(':scope > details > summary');
+ decorate(corporate,'corporate',!!corporate?.parentElement.querySelector('a[href="#'+node.id+'"]'));
+ const products=links.find(a=>a.hash.slice(1)===bkProductOverview[lang]);
+ decorate(products,'products',node.id===bkProductOverview[lang]||/^(category--|sivi-yeni--|kanatli-yem-katki--|balik-yem-katki--|buyukbas-kucukbas-yem-katki--|diger-yem-katki--|ham-maddeler--|raw-materials--)/.test(local));
+ const rest=links.filter(a=>a!==home&&a!==products);
+ ['press','career','contact'].forEach((name,i)=>decorate(rest[i],name,rest[i]?.hash.slice(1)===node.id));
+ for(const [el,name,pattern] of [[node.querySelector('.top > span'),'pin',/^\s*⚲\s*/],[node.querySelector('.top > a[href^="tel:"]'),'phone',/^\s*☎\s*/]]){
+  if(!el)continue;
+  const value=el.textContent.replace(pattern,'').trim();
+  el.replaceChildren(make(name),document.createTextNode(value));
+ }
+}
+
 function bkRevisePage(node){
  if(!node?.querySelector('main')||node.dataset.bkRevisionApplied==='1')return;
  node.dataset.bkRevisionApplied='1';
@@ -24,6 +55,7 @@ function bkRevisePage(node){
  // Products is a direct navigation link, not a dropdown containing another Products link.
  const all=node.querySelector('.menu .all-products-link'),group=all?.closest('.group')||all?.closest('details');
  if(all&&group){const a=all.cloneNode(true);a.removeAttribute('class');a.href='#'+bkProductOverview[lang];group.replaceWith(a);}
+ bkDecorateHeader(node);
  bkExperience(node);
  // Keep the main Birtox pack and the one canonical liquid Birvit Amino record.
  for(const card of node.querySelectorAll('main .card')){
