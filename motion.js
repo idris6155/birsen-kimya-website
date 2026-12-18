@@ -137,14 +137,9 @@ function setup(){
  heading?.removeAttribute('data-local')
  observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting:on})=>{
  if(t===map){map.classList.toggle('inview',on);if(on&&!map.classList.contains('stopped')){if(!movie.src)movie.src='assets/routes.mp4';movie.play().catch(()=>{})}else movie.pause();return}
- if(!on||document.body.classList.contains('bk-tools'))return
- observer.unobserve(t);const txt=t.textContent,m=txt.match(/[\d.,]+/);if(!m)return
- const n=Number(m[0].replace(/\D/g,'')),start=performance.now()
- function count(now){const f=Math.min(1,Math.max(0,(now-start)/1300));if(f>=1||page!==activePage()||document.body.classList.contains('bk-tools')){t.textContent=txt;return}
- t.textContent=txt.replace(m[0],Math.round(n*(1-(1-f)**3)).toLocaleString(lang==='tr'?'tr-TR':'en-US'));requestAnimationFrame(count)}
- requestAnimationFrame(count)
+
  }),{threshold:.12})
- observer.observe(map);page.querySelectorAll('.bk-stat strong').forEach(t=>observer.observe(t))
+ observer.observe(map)
 }
 window.addEventListener('hashchange',setup);setup()
 })()
