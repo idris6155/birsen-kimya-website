@@ -2,11 +2,83 @@
 const bkPages=Object.create(null),bkRouteRequests=new Map();
 let bkFullPromise=null;
 const bkRoot=new URL('./',document.baseURI);
+
+const bkProductOverview={tr:'sayfa-urunler',en:'sayfa-en--products',ar:'sayfa-ar--products'};
+const bkLangPrefix=lang=>'sayfa-'+(lang==='tr'?'':lang+'--');
+const bkLiquidId=lang=>bkLangPrefix(lang)+'category--liquid';
+const bkRawId=lang=>bkLangPrefix(lang)+'category--'+(lang==='tr'?'ham-maddeler':'raw-materials');
+const bkRetiredProduct=id=>/--(?:birtox-3|birvit-amino-4)$/.test(id||'');
+const bkBirvitProduct=id=>/--birvit-[a-z0-9-]+$/.test(id||'');
+const bkCanonicalProduct=id=>id.replace(/--birtox-3$/,'--birtox').replace(/diger-yem-katki--birvit-amino-4$/,'sivi-yeni--birvit-amino-5');
+const bkAminoPhoto='assets/97c783381acd7df671b5.webp';
+function bkExperience(node){
+ for(const icon of node.querySelectorAll('[data-corp-asset="stat-experience"]')){
+  const value=icon.closest('.bk-stat')?.querySelector('strong');if(value)value.textContent='30';
+ }
+}
+function bkRevPhoto(img,src,alt){if(!img)return;img.src=src;img.alt=alt;img.removeAttribute('data-img');img.classList.remove('bottle-placeholder');img.style.setProperty('content','normal','important');}
+function bkRevisePage(node){
+ if(!node?.querySelector('main')||node.dataset.bkRevisionApplied==='1')return;
+ node.dataset.bkRevisionApplied='1';
+ const lang=node.lang||'tr',prefix=bkLangPrefix(lang),liquid=bkLiquidId(lang),isLiquid=node.id===liquid,raw=node.id===bkRawId(lang);
+ // Products is a direct navigation link, not a dropdown containing another Products link.
+ const all=node.querySelector('.menu .all-products-link'),group=all?.closest('.group')||all?.closest('details');
+ if(all&&group){const a=all.cloneNode(true);a.removeAttribute('class');a.href='#'+bkProductOverview[lang];group.replaceWith(a);}
+ bkExperience(node);
+ // Keep the main Birtox pack and the one canonical liquid Birvit Amino record.
+ for(const card of node.querySelectorAll('main .card')){
+  const id=card.querySelector('a[href^="#sayfa-"]')?.hash.slice(1);
+  if(bkRetiredProduct(id)||(!isLiquid&&bkBirvitProduct(id))){card.remove();continue;}
+  if(id?.endsWith('--birvit-amino-5'))bkRevPhoto(card.querySelector('.pic img'),bkAminoPhoto,'BİRVİT AMINO');
+ }
+ if(isLiquid){
+  const adek=prefix+'diger-yem-katki--birvit-adek-2',list=node.querySelector('.seo-group .cards');
+  if(list&&!list.querySelector('a[href="#'+adek+'"]')){
+   const card=document.createElement('article');card.className='card liquid-card';card.dataset.theme='molecule';
+   const pic=document.createElement('div');pic.className='pic';const a=document.createElement('a');a.href='#'+adek;
+   const placeholder=list.querySelector('.bottle-placeholder');if(placeholder){const im=placeholder.cloneNode(true);im.alt='BİRVİT ADEK';a.append(im);}
+   pic.append(a);const info=document.createElement('div'),h=document.createElement('h3'),btn=document.createElement('a');
+   h.textContent='BİRVİT ADEK';btn.className='btn';btn.href='#'+adek;btn.textContent={tr:'Ürünü İncele',en:'View Product',ar:'عرض المنتج'}[lang];info.append(h,btn);card.append(pic,info);
+   const anchor=list.querySelector('a[href="#'+prefix+'sivi-yeni--birvit-ad3e"]')?.closest('.card');if(anchor)anchor.after(card);else list.append(card);
+  }
+ }
+ if(bkBirvitProduct(node.id)&&node.querySelector('.detail')){
+  const label={tr:'Sıvı Ürünler',en:'Liquid Products',ar:'المنتجات السائلة'}[lang];
+  const crumb=node.querySelector('.crumb a:last-of-type');if(crumb){crumb.href='#'+liquid;crumb.textContent=label;}
+  for(const h of node.querySelectorAll('.copy a[href*="category--"]')){if(h.hash.slice(1)!==liquid){h.href='#'+liquid;h.textContent=label;}}
+  if(node.id.endsWith('--birvit-amino-5'))bkRevPhoto(node.querySelector('.pack .frame img'),bkAminoPhoto,'BİRVİT AMINO');
+  if(node.id.endsWith('--birvit-adek-2')&&!node.querySelector('.pack .frame')){const f=document.createElement('div');f.className='frame';node.querySelector('.pack .offer')?.before(f);}
+  node.querySelector('.detail').classList.add('liquid-detail');
+ }
+ // No fake photographs: the old raw-material cards use generic product boxes.
+ // An approved material image can be supplied via the editor; do not display stock boxes.
+ if(raw){
+  node.classList.add('bk-raw-photo-only');
+  let gallery=node.querySelector('.bk-raw-gallery');
+  if(!gallery){gallery=document.createElement('div');gallery.className='bk-raw-gallery';node.querySelector('main').append(gallery);}
+  const refresh=()=>{
+   const images=[];
+   for(const c of node.querySelectorAll('.seo-group .card')){
+    const im=c.querySelector('.pic img');if(!im||im.hasAttribute('data-img')||im.classList.contains('bottle-placeholder'))continue;
+    const src=im.getAttribute('src');if(!src||src.includes('ef1955ae757c8b966c83.gif')||src.startsWith('data:image/svg+xml'))continue;
+    const photo=document.createElement('img');photo.src=src;photo.alt=c.querySelector('h3')?.textContent.trim()||'';photo.loading='lazy';photo.decoding='async';images.push(photo);
+   }
+   gallery.replaceChildren(...images);if(!images.length){const pending=document.createElement('p');pending.className='bk-raw-pending';pending.textContent={tr:'Hammadde görselleri hazırlanıyor.',en:'Raw material photographs are being prepared.',ar:'يجري إعداد صور المواد الخام.'}[lang];gallery.append(pending);}
+  };
+  if(!node._bkRawObserver){node._bkRawObserver=new MutationObserver(records=>{if(records.some(r=>r.target.closest?.('.seo-group')))refresh();});node._bkRawObserver.observe(node.querySelector('main'),{subtree:true,childList:true,attributes:true,attributeFilter:['src','data-img']});}
+  refresh();
+ }
+ for(const section of node.querySelectorAll('.seo-group'))if(!section.querySelector('.card'))section.hidden=true;
+ const related=node.querySelector('.related');if(related&&!related.querySelector('.card'))related.hidden=true;
+}
+
 function bkMount(id){
  const node=document.getElementById(id),row=bkPages[id];
- if(!node||node.querySelector('main')||!row)return;
+ if(!node||!row)return;
+ if(node.querySelector('main')){bkRevisePage(node);return;}
  const [h,links,body,f]=row;let i=0;
  node.innerHTML=bkShared[h].replaceAll('BKID-nav',id+'-nav').replace(/#BKLANG/g,()=>'#'+links[i++])+body+bkShared[f];
+ bkRevisePage(node);
  if(node.dataset.corpPage==='press'){
   const grid=node.querySelector('.corp-press-grid'),copy={
    tr:['8. Tavukçuluk ve Teknolojileri İhtisas Fuarı','Birsen Kimya fuar görüntüleri.'],
@@ -14,9 +86,10 @@ function bkMount(id){
    ar:['المعرض الثامن للدواجن وتقنياتها','لقطات من مشاركة بيرسن كيميا في المعرض.']
   }[node.lang];
   if(grid&&copy&&!grid.querySelector('.bk-fair-video')){
-   const article=document.createElement('article');article.className='corp-press-card bk-fair-video';
+   const article=grid.querySelector('[data-corp-asset="press-expo"]')?.closest('.corp-press-card')||document.createElement('article');article.classList.add('corp-press-card','bk-fair-video');
+   article.replaceChildren();
    const video=document.createElement('video');video.controls=true;video.preload='none';video.playsInline=true;video.poster='assets/fuar-8.webp';video.src='assets/fuar-8.mp4';video.setAttribute('aria-label',copy[0]);video.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;background:#10243a;display:block';
-   const info=document.createElement('div'),title=document.createElement('h2'),desc=document.createElement('p');title.textContent=copy[0];desc.textContent=copy[1];info.append(title,desc);article.append(video,info);grid.append(article);
+   const info=document.createElement('div'),title=document.createElement('h2'),desc=document.createElement('p');title.textContent=copy[0];desc.textContent=copy[1];info.append(title,desc);article.append(video,info);if(!article.isConnected)grid.append(article);
   }
  }
  // Retain raw text for public search, but don't create hidden page DOM until needed.
@@ -51,7 +124,8 @@ function bkLoading(show){
 let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='';
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(!bkBooted&&a){e.preventDefault();e.stopImmediatePropagation();bkPendingHash=a.hash;bkLoad(a.hash.slice(1)).catch(()=>{})}},true);
 window.addEventListener('hashchange',e=>{
- const id=bkTarget(),node=document.getElementById(id),ticket=++bkNavigation;
+ const id=bkTarget(),canonical=bkCanonicalProduct(id);if(canonical!==id){e.stopImmediatePropagation();location.replace('#'+canonical);return;}
+ const node=document.getElementById(id),ticket=++bkNavigation;
  if(!node||node.querySelector('main')||!id.startsWith('sayfa-')){if(node?.querySelector('main'))bkLastPage=id;bkLoading(false);return}
  if(bkPages[id]){bkMount(id);bkLastPage=id;bkLoading(false);return}
  e.stopImmediatePropagation();bkLoading(true);
@@ -66,7 +140,9 @@ document.addEventListener('pointerover',e=>{
 document.addEventListener('pointerout',()=>clearTimeout(bkIntent),{passive:true});
 document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(a&&!navigator.connection?.saveData)bkLoad(a.hash.slice(1)).catch(()=>{})});
 (async()=>{
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=18p','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=25','birsen-v3-admin'],['motion.js?v=23'],['public-enhance.js?v=19'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
+ for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
+ const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=18p','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=26','birsen-v3-admin'],['motion.js?v=23'],['public-enhance.js?v=26'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
