@@ -36,7 +36,10 @@ function bkAnalyticsInit(){
  function banner(){
   if(location.hash==='#site-yonetim'||document.body.classList.contains('bk-tools'))return;
   const p=activePage(),t=bkCopy[p.lang]||bkCopy.tr;document.querySelector('.bk-consent')?.remove();
-  const box=bkNode('aside',undefined,'bk-consent'),yes=bkNode('button',t.yes,'corp-btn'),no=bkNode('button',t.no,'corp-btn');box.append(bkNode('p',t.consent),yes,no);
+  const title=({tr:'Ziyaret istatistikleri',en:'Visit statistics',ar:'إحصاءات الزيارات'})[p.lang]||'Ziyaret istatistikleri';
+  const box=bkNode('aside',undefined,'bk-consent'),yes=bkNode('button',t.yes,'bk-consent-action'),no=bkNode('button',t.no,'bk-consent-action'),actions=bkNode('div',undefined,'bk-consent-actions');
+  box.lang=p.lang||'tr';box.dir=p.lang==='ar'?'rtl':'ltr';box.setAttribute('aria-label',title);yes.type=no.type='button';
+  actions.append(yes,no);box.append(bkNode('strong',title,'bk-consent-title'),bkNode('p',t.consent),actions);
   function choose(v){choice=v;try{localStorage.setItem(key,v)}catch{}box.remove();if(v==='yes')measure();else previous=''}
   yes.onclick=()=>choose('yes');no.onclick=()=>choose('no');document.body.append(box);
  }
