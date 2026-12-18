@@ -43,7 +43,11 @@ function bkApplyLiquidCatalogue(node){
 const bkRawAtlasSlugs=['vitamin-a','vitamin-d','vitamin-e','vitamin-k','vitamin-b1-thiamin','vitamin-b2-riboflavin','niasin','pantotenik-asit','vitamin-b6','biotin','folik-asit','vitamin-b12','vitamin-c','bakir-sulfat','cinko-oksit','demir-oksit','demir-sulfat','iyot','magnezyum-oksit','mangan-oksit','mangan-sulfat','selenyum'];
 function bkRawAtlasIndex(id){return bkRawAtlasSlugs.indexOf((id||'').split('--').at(-1))}
 function bkRawSwatch(i,name){
- const swatch=document.createElement('div');swatch.className='bk-raw-swatch';swatch.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%';swatch.setAttribute('role','img');swatch.setAttribute('aria-label',name);return swatch;
+ const swatch=document.createElement('div');swatch.className='bk-raw-swatch';
+ const highRes={'vitamin-a':'assets/raw-vitamin-a-hd.webp','vitamin-c':'assets/raw-vitamin-c-hd.webp','vitamin-d':'assets/raw-vitamin-d-hd.webp','vitamin-e':'assets/raw-vitamin-e-hd.webp'}[bkRawAtlasSlugs[i]];
+ if(highRes){swatch.classList.add('bk-raw-hd');swatch.style.backgroundImage='url("'+highRes+'")';swatch.style.backgroundSize='contain';swatch.style.backgroundPosition='center';}
+ else{swatch.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%';}
+ swatch.setAttribute('role','img');swatch.setAttribute('aria-label',name);return swatch;
 }
 function bkRenderRawGallery(node,gallery){
  const lang=node.lang||'tr',cards=[...node.querySelectorAll('.seo-group .card')];
