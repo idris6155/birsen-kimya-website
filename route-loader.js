@@ -63,7 +63,7 @@ function bkRevisePage(node){
    summary.replaceChildren();summary.setAttribute('aria-label',toggleLabel);summary.setAttribute('title',toggleLabel);
    const caret=document.createElement('i');caret.className='bk-product-caret';caret.setAttribute('aria-hidden','true');summary.append(caret);
    drop.id=node.id+'-product-categories';summary.setAttribute('aria-controls',drop.id);
-   group.addEventListener('pointerenter',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches)details.open=true});
+   a.addEventListener('pointerenter',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches)details.open=true});
    group.addEventListener('pointerleave',()=>{if(matchMedia('(min-width:1041px) and (hover:hover) and (pointer:fine)').matches&&!details.contains(document.activeElement))details.open=false});
   }
  }
