@@ -154,3 +154,22 @@ html body .screen .head .menu .bk-product-menu>details>.drop{min-width:245px!imp
 /* Current ISO certificates: document dates remain visible even before opening the full-size scan. */
 html body .screen .corp-cert-grid .cert-card .bk-cert-dates{display:block;width:100%;padding:7px 3px 4px;font-size:clamp(11px,1.1vw,14px);line-height:1.5;color:#173865;text-align:center;white-space:pre-line;direction:inherit;unicode-bidi:isolate;font-weight:600}
 html body .screen .corp-cert-grid .cert-card img{object-fit:contain!important;object-position:center!important}
+
+/* Original catalogue photographs: display only the complete bottle silhouette, with no background. */
+html body .screen main .card .pic img[src*="assets/liquid-"],html body .screen main .detail .pack .frame img[src*="assets/liquid-"],html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-"]{--bk-bottle-mask:polygon(59.12% 0.00%,83.24% 0.00%,85.29% 1.42%,85.44% 9.79%,84.85% 10.73%,84.41% 12.26%,86.62% 13.68%,88.82% 15.80%,90.74% 18.40%,91.91% 21.34%,92.65% 24.17%,93.24% 27.36%,93.24% 80.90%,92.94% 84.67%,92.35% 87.26%,90.74% 88.56%,87.50% 89.74%,83.24% 90.68%,76.76% 91.39%,67.50% 91.51%,60.15% 91.16%,55.00% 90.33%,51.62% 89.03%,50.15% 87.38%,49.56% 84.32%,49.56% 27.36%,50.15% 24.06%,50.88% 21.23%,52.35% 18.40%,54.26% 16.16%,56.32% 14.39%,58.82% 12.62%,58.09% 11.08%,57.50% 9.79%,57.50% 1.53%);width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:fill!important;object-position:center!important;clip-path:var(--bk-bottle-mask)!important;transform:translateX(-20.8%) scale(1.075)!important;filter:none!important;content:normal!important;transition:none!important}
+html body .screen main .card .pic img[src*="assets/liquid-stbir.webp"],html body .screen main .detail .pack .frame img[src*="assets/liquid-stbir.webp"],html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-stbir.webp"]{--bk-bottle-mask:polygon(57.94% 0.00%,82.06% 0.00%,84.12% 1.42%,84.26% 9.79%,83.68% 10.73%,83.24% 12.26%,85.44% 13.68%,87.65% 15.80%,89.56% 18.40%,90.74% 21.34%,91.47% 24.17%,92.06% 27.36%,92.06% 80.90%,91.76% 84.67%,91.18% 87.26%,89.56% 88.56%,86.32% 89.74%,82.06% 90.68%,75.59% 91.39%,66.32% 91.51%,58.97% 91.16%,53.82% 90.33%,50.44% 89.03%,48.97% 87.38%,48.38% 84.32%,48.38% 27.36%,48.97% 24.06%,49.71% 21.23%,51.18% 18.40%,53.09% 16.16%,55.15% 14.39%,57.65% 12.62%,56.91% 11.08%,56.32% 9.79%,56.32% 1.53%)}
+html body .screen main .card .pic:has(img[src*="assets/liquid-"]),html body .screen main .detail .pack .frame:has(img[src*="assets/liquid-"]){background:transparent!important;overflow:visible!important}
+html body .screen main .card .pic a:has(img[src*="assets/liquid-"]){height:100%!important;width:100%!important;display:grid!important;place-items:center!important;min-width:0;min-height:0}
+html body #bk-quote-dialog .bkq-product:has(img[src*="assets/liquid-"]){height:auto}
+html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-"]{height:clamp(130px,25vw,280px)!important;max-width:100%!important}
+@media(max-width:600px){html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-"]{height:105px!important}}
+.bk-raw-swatch{width:100%;aspect-ratio:1;background-image:url("assets/raw-material-atlas.webp");background-size:500% 500%;background-repeat:no-repeat;box-shadow:none;border:0}
+html body .screen .pack .frame .bk-raw-swatch{width:min(100%,430px);max-height:100%;aspect-ratio:1;align-self:center}
+html body .screen .card .pic .bk-raw-swatch{width:min(100%,220px)}
+html body .screen .card .pic a:has(.bk-raw-swatch){width:100%;display:grid;place-items:center}
+html body .bk-raw-gallery{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;align-items:start}
+html body .bk-raw-gallery figure a{display:block;color:inherit;text-decoration:none}
+html body .bk-raw-gallery figure a:focus-visible{outline:2px solid #103d78;outline-offset:5px}
+html body .bk-raw-gallery .bk-raw-pending{grid-column:1/-1;text-align:center}
+html body #bk-quote-dialog .bk-raw-swatch{max-width:250px}
+@media(max-width:700px){html body .bk-raw-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}

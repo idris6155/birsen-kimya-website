@@ -200,7 +200,8 @@ window.addEventListener('hashchange',setup);setup()
   const shell=make('div','bkq-shell'),title=make('h2','bkq-header',t.title);title.id='bkq-title';
   const x=make('button','bkq-close','×');x.type='button';x.setAttribute('aria-label',t.close);x.onclick=close;
   const layout=make('div','bkq-layout'),item=make('div','bkq-product');
-  if(photo){const img=make('img','bkq-photo');img.src=photo;img.alt=product;img.addEventListener('error',()=>img.remove(),{once:true});item.append(img)}
+  const rawSwatch=page.querySelector('.pack .frame .bk-raw-swatch');if(rawSwatch)item.append(rawSwatch.cloneNode(true));
+  else if(photo){const img=make('img','bkq-photo');img.src=photo;img.alt=product;img.addEventListener('error',()=>img.remove(),{once:true});item.append(img)}
   item.append(make('strong','bkq-name',product));
   const form=make('form');const field=(key,label,type,max,required=true)=>{
    const l=make('label','',label),i=make(type==='textarea'?'textarea':'input');i.name=key;i.maxLength=max;i.required=required;if(type!=='textarea')i.type=type;

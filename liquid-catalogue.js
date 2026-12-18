@@ -42,19 +42,22 @@ function bkApplyLiquidCatalogue(node){
 }
 const bkRawAtlasSlugs=['vitamin-a','vitamin-d','vitamin-e','vitamin-k','vitamin-b1-thiamin','vitamin-b2-riboflavin','niasin','pantotenik-asit','vitamin-b6','biotin','folik-asit','vitamin-b12','vitamin-c','bakir-sulfat','cinko-oksit','demir-oksit','demir-sulfat','iyot','magnezyum-oksit','mangan-oksit','mangan-sulfat','selenyum'];
 function bkRawAtlasIndex(id){return bkRawAtlasSlugs.indexOf((id||'').split('--').at(-1))}
+function bkRawSwatch(i,name){
+ const swatch=document.createElement('div');swatch.className='bk-raw-swatch';swatch.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%';swatch.setAttribute('role','img');swatch.setAttribute('aria-label',name);return swatch;
+}
 function bkRenderRawGallery(node,gallery){
  const lang=node.lang||'tr',cards=[...node.querySelectorAll('.seo-group .card')];
  const elements=[];
  for(const card of cards){
   const id=card.querySelector('a[href^="#sayfa-"]')?.hash.slice(1),i=bkRawAtlasIndex(id);if(i<0)continue;
-  const name=card.querySelector('h3')?.textContent.trim()||'',figure=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent=name;
+  const name=card.querySelector('h3')?.textContent.trim()||'',figure=document.createElement('figure'),caption=document.createElement('figcaption');caption.textContent=name;const link=document.createElement('a');link.href='#'+id;link.setAttribute('aria-label',name);
   const existing=card.querySelector('.pic img'),src=existing?.getAttribute('src');
   if(existing&&!existing.hasAttribute('data-img')&&src&&!src.startsWith('data:image/svg+xml')&&!src.includes('ef1955ae757c8b966c83.gif')){
-   const img=document.createElement('img');img.src=src;img.alt=name;img.loading='lazy';img.decoding='async';figure.append(img);
+   const img=document.createElement('img');img.src=src;img.alt=name;img.loading='lazy';img.decoding='async';link.append(img);
   }else{
-   const swatch=document.createElement('div');swatch.className='bk-raw-swatch';swatch.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%';swatch.setAttribute('role','img');swatch.setAttribute('aria-label',name);figure.append(swatch);
+   link.append(bkRawSwatch(i,name));
   }
-  figure.append(caption);elements.push(figure);
+  link.append(caption);figure.append(link);elements.push(figure);
  }
  const note=document.createElement('p');note.className='bk-raw-pending';note.textContent={tr:'Görseller temsilî olup hammaddenin fiilî görünümü formülasyona ve taşıyıcıya göre değişebilir.',en:'Illustrative images: actual material appearance may vary by grade, formulation and carrier.',ar:'صور توضيحية؛ قد يختلف المظهر الفعلي للمادة باختلاف الدرجة والتركيب والمادة الحاملة.'}[lang];
  gallery.replaceChildren(...elements,note);
