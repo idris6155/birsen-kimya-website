@@ -30,5 +30,17 @@ const content={version:1,edits:{'sayfa-giris':{fields:{0:'test'}}},assets:{},new
  const normalized=dctx.api.cleanCloud(bulk);assert.equal(Object.keys(normalized.edits).length,ids.length);assert.equal(Object.keys(normalized.visual).length,ids.length);assert.equal(normalized.slogan,1);
  dctx.state=bulk;dctx.api.saveDraft();assert.ok(ls.getItem(dctx.api.draftKey()));dctx.state=content;await dctx.api.recoverDraft();assert.equal(Object.keys(dctx.state.edits).length,ids.length);assert.equal(dctx.dirty,true);assert.equal((await dctx.api.getDeviceDrafts()).length,1);
  await dctx.api.clearDraft();assert.equal(ls.length,0);
+ // An old draft must remain an archive, not replace the published editor view.
+ dctx.cloudRevision=2;dctx.state={...content,visual:{'sayfa-giris:main.6.0.0.1':{text:'11 +'}}};dctx.api.saveDraft();const oldKey=dctx.api.draftKey();
+ dctx.cloudRevision=3;dctx.dirty=false;dctx.state={...content,visual:{'sayfa-giris:main.6.0.0.1':{text:'30 +'}}};
+ await dctx.api.recoverDraft();assert.equal(dctx.state.visual['sayfa-giris:main.6.0.0.1'].text,'30 +');assert.equal(dctx.dirty,false);assert.ok(ls.getItem(oldKey));assert.notEqual(oldKey,dctx.api.draftKey());
+ console.log('PASS: older 11+ draft archived; current published 30+ remains visible');
+ const sync=extract('let revisionCheckPending=',"window.addEventListener('focus'");
+ let reloads=0,alerts=0;const sx=vm.createContext({cloudMode:true,cloudReady:true,cloudAuthorized:true,cloudBusy:false,cloudRevision:2,dirty:false,document:{hidden:false},box:{open:false},choice:{open:false},BK_CLOUD:{read:async()=>({revision:3})},Date,Number,sessionStorage:ss,location:{reload(){reloads++}},inform(){alerts++},console});
+ vm.runInContext(sync+'\nglobalThis.check=checkPublishedRevision;',sx);
+ sx.dirty=true;await sx.check(true);assert.equal(reloads,0);assert.equal(alerts,1);
+ sx.dirty=false;sx.box.open=true;await sx.check(true);assert.equal(reloads,0);
+ sx.box.open=false;await sx.check(true);assert.equal(reloads,1);
+ console.log('PASS: stale idle editor refreshes; dirty or open editors do not reload');
  const raw=fs.readFileSync('pages-data.js','utf8'),prefix='const [bkShared,bkPages]=';const [,records]=JSON.parse(raw.slice(prefix.length,raw.indexOf(';\n\nfunction bkMount')));for(const id of ids.filter(x=>x!=='sayfa-giris')){assert.deepEqual(JSON.parse(fs.readFileSync('routes-v19/'+id+'.json','utf8')),records[id]);}console.log('PASS: '+ids.length+' page records and visual edits, matching route manifests, local draft backup/recovery, slogan preserved');
 })().catch(e=>{console.error(e);process.exit(1)});
