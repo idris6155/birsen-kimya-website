@@ -42,3 +42,5 @@
 .bk-analytics-row i{display:block;height:7px;grid-column:1/-1;background:#397bb1;border-radius:5px;max-width:100%}
 #bk-analytics #bk-span{padding:8px 12px;border:1px solid #ccddec;border-radius:8px;color:#103564;background:white}
 @media(max-width:510px){.bk-consent{max-width:calc(100vw - 40px);bottom:86px}}
+
+#bk-route-loading{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:#f6f9fc;color:#103564;font:600 16px system-ui}#bk-route-loading[hidden]{display:none!important}

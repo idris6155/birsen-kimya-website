@@ -1,3 +1,4 @@
+const bkCategoryDescriptions={"sayfa-category--kanatli-yem-katki":"Kanatlı hayvanların farklı beslenme dönemlerine yönelik Birsen Kimya yem katkıları, vitamin-mineral premiksleri ve ürün seçeneklerini inceleyin.","sayfa-category--balik-yem-katki":"Balık yetiştiriciliğinde kullanılan Birsen Kimya yem katkı ürünlerini ve balık yemi premikslerini ürün kataloğumuzda inceleyin.","sayfa-category--buyukbas-kucukbas-yem-katki":"Büyükbaş ve küçükbaş hayvanlar için Birsen Kimya yem katkıları ve premiks seçeneklerini keşfedin; ürün bilgilerine ulaşın.","sayfa-category--liquid":"Hayvan beslemede kullanılan Birsen Kimya sıvı yem katkı ürünlerini, ürün açıklamalarını ve uygulama bilgilerini inceleyin.","sayfa-category--diger-yem-katki":"Birsen Kimya hayvan besleme portföyündeki diğer yem katkı ürünlerini inceleyin ve ürün bilgileri hakkında iletişime geçin.","sayfa-category--ham-maddeler":"Birsen Kimya yem sektörüne yönelik hammadde seçeneklerini, vitamin ve mineral ürünlerini katalog üzerinden inceleyin.","sayfa-en--category--poultry-feed-additives":"Explore Birsen Kimya poultry feed additives and vitamin–mineral premixes for different poultry feeding stages. Find product information in our catalogue.","sayfa-en--category--fish-feed-additives":"Discover Birsen Kimya fish feed additives and premixes for aquaculture. Browse individual product information in our catalogue.","sayfa-en--category--ruminant-feed-additives":"Browse Birsen Kimya feed additives and premix options for cattle, sheep and goats, with individual product information in our catalogue.","sayfa-en--category--liquid":"Explore Birsen Kimya liquid feed additives for animal nutrition and browse product descriptions and application information.","sayfa-en--category--other-feed-additives":"Discover the other feed additives in the Birsen Kimya animal nutrition portfolio. Explore product information and request further details.","sayfa-en--category--raw-materials":"Browse Birsen Kimya raw materials for the feed sector, including vitamin and mineral product information in our catalogue.","sayfa-ar--category--poultry-feed-additives":"اكتشف إضافات أعلاف الدواجن والمخاليط المسبقة من الفيتامينات والمعادن من بيرسن كيميا لمراحل التغذية المختلفة، واطلع على معلومات المنتجات.","sayfa-ar--category--fish-feed-additives":"تعرّف على إضافات أعلاف الأسماك والمخاليط المسبقة من بيرسن كيميا للاستزراع المائي، واستعرض معلومات المنتجات في الكتالوج.","sayfa-ar--category--ruminant-feed-additives":"استعرض إضافات الأعلاف والمخاليط المسبقة من بيرسن كيميا للأبقار والأغنام والماعز، واطلع على معلومات كل منتج.","sayfa-ar--category--liquid":"اكتشف إضافات الأعلاف السائلة من بيرسن كيميا لتغذية الحيوانات، واستعرض أوصاف المنتجات ومعلومات الاستخدام.","sayfa-ar--category--other-feed-additives":"تعرّف على إضافات الأعلاف الأخرى ضمن مجموعة منتجات بيرسن كيميا لتغذية الحيوانات، واستعرض معلومات المنتجات.","sayfa-ar--category--raw-materials":"استعرض المواد الخام التي تقدمها بيرسن كيميا لقطاع الأعلاف، بما في ذلك معلومات منتجات الفيتامينات والمعادن."};
 // Public website enhancements. No admin account logic, tokens or database keys.
 const bkPublicProducts={},bkPublicLoads={},bkPublicTextCache={};
 function bkPublicSearchRegister(lang,items){bkPublicProducts[lang]=items}
@@ -10,7 +11,7 @@ function bkPublicFullText(id){
 }
 function bkPublicLoad(lang){
  if(bkPublicProducts[lang])return Promise.resolve();
- return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=18p';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
+ return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=19';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
 }
 // Public catalogue search, SEO metadata, consent-based usage measurements, and administrator audit.
 const bkCopy={
@@ -64,7 +65,7 @@ function bkSEO(page){
  const title=page.querySelector('h1')?.textContent.trim();if(!title)return;
  const category=page.querySelector('.detail')?page.querySelector('.crumb a:last-of-type')?.textContent.trim():'';
  document.title=[title,category,'Birsen Kimya'].filter(Boolean).join(' | ');
- const desc=page.querySelector('.word-description p,.seo-copy p,.copy p,main p')?.textContent.trim().replace(/\s+/g,' ')||title;
+ const desc=bkCategoryDescriptions[page.id]||page.querySelector('.word-description p,.seo-copy p,.copy p,main p')?.textContent.trim().replace(/\s+/g,' ')||title;
  const set=(selector,name,v,prop='name')=>{let e=document.head.querySelector(selector);if(!e){e=document.createElement('meta');e.setAttribute(prop,name);document.head.append(e)}e.content=v};
  set('meta[name=description]','description',desc.slice(0,158));set('meta[property="og:title"]','og:title',document.title,'property');set('meta[property="og:description"]','og:description',desc.slice(0,158),'property');
  set('meta[property="og:image"]','og:image',new URL('assets/factory-fast-desktop.webp',location.href).href,'property');
@@ -82,4 +83,5 @@ async function bkPublicRoute(){
  }
 }
 window.addEventListener('hashchange',bkPublicRoute);bkPublicRoute();
-window.addEventListener('load',()=>{if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('performance-sw.js').catch(()=>{}),2000)},{once:true});
+function bkRegisterWorker(){if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('performance-sw.js').catch(()=>{}),2000)}
+if(document.readyState==='complete')bkRegisterWorker();else window.addEventListener('load',bkRegisterWorker,{once:true});
