@@ -263,3 +263,6 @@ html body .screen.bk-raw-cards main .card .pic .bk-raw-swatch{width:min(100%,220
 /* Preserve the full team photograph and remove the empty side gutters. */
 html body .screen[data-corp-page="about"] .bk-team-photo{display:block;width:100%;background:transparent;overflow:hidden;padding:0}
 html body .screen[data-corp-page="about"] .bk-team-photo img{display:block;width:100%;max-width:none;height:auto;max-height:none;object-fit:contain;margin:0}
+
+/* High-resolution corporate wordmark; retain editable slogan and existing layout. */
+html body .screen .head .brand img[data-img="birsen-kimya"]{content:url("assets/birsen-kimya-logo-hd.webp")}
