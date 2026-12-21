@@ -135,9 +135,9 @@ function bkDecorateHeader(node){
 
 function bkCurrentQualityCertificates(node){
  if(node.dataset.corpPage!=='certificates')return;
- const locale={"tr":{"note":"Sertifikaların belge üzerinde belirtilen düzenlenme ve geçerlilik tarihleri aşağıda yer almaktadır.","issue":"Düzenlenme","expiry":"Geçerlilik sonu"},"en":{"note":"The issue and expiry dates shown on each certificate are listed below.","issue":"Issued","expiry":"Expires"},"ar":{"note":"ترد أدناه تواريخ الإصدار وانتهاء الصلاحية المبينة في كل شهادة.","issue":"تاريخ الإصدار","expiry":"انتهاء الصلاحية"}}[node.lang||'tr'];
+ const locale={"tr":{"issue":"Düzenlenme","expiry":"Geçerlilik sonu"},"en":{"issue":"Issued","expiry":"Expires"},"ar":{"issue":"تاريخ الإصدار","expiry":"انتهاء الصلاحية"}}[node.lang||'tr'];
  node.querySelectorAll('[data-photo-zoom="cert-gmp"]').forEach(el=>el.remove());
- const note=node.querySelector('.corp-note');if(note)note.textContent=locale.note;
+ node.querySelector('.corp-note')?.remove();
  const dates={"9001":"12.06.2027","22000":"12.06.2027","45001":"11.05.2027"};
  for(const [key,expiry] of Object.entries(dates)){
   const card=node.querySelector('[data-photo-zoom="cert-'+key+'"]');if(!card)continue;
@@ -297,7 +297,7 @@ document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sa
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20260612','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=26'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=26'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

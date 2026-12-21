@@ -259,3 +259,7 @@ html body .screen.bk-raw-cards main .card .pic{display:flex!important;align-item
 html body .screen.bk-raw-cards main .card .pic>a{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;flex:1 1 100%!important}
 html body .screen.bk-raw-cards main .card .pic .bk-raw-swatch{width:min(100%,220px)!important;aspect-ratio:1;max-height:none!important;flex:0 0 auto!important}
 @media(max-width:480px){html body .screen.bk-raw-cards main .card .pic .bk-raw-swatch{width:min(100%,136px)!important}}
+
+/* Preserve the full team photograph and remove the empty side gutters. */
+html body .screen[data-corp-page="about"] .bk-team-photo{display:block;width:100%;background:transparent;overflow:hidden;padding:0}
+html body .screen[data-corp-page="about"] .bk-team-photo img{display:block;width:100%;max-width:none;height:auto;max-height:none;object-fit:contain;margin:0}
