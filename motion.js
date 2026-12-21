@@ -4,7 +4,7 @@ const url=id=>'https://www.youtube.com/watch?v='+id
 const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e}
 const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=el('div','bk-content')
 close.ariaLabel='Kapat';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
-dialog.onclose=()=>content.replaceChildren()
+dialog.onclose=()=>{const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905396110188';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 539 611 01 88';document.body.append(wa)
 let legal
@@ -13,7 +13,10 @@ document.addEventListener('click',async e=>{
  const a=e.target.closest('.screen a')
  if(!a)return
  const id=new URL(a.href).searchParams.get('v')
- if(Object.values(films).includes(id)){
+ if(a.hasAttribute('data-bk-local-video')&&a.href===new URL('assets/fuar-8.mp4',document.baseURI).href){
+ e.preventDefault()
+ const v=el('video','bk-local-film');v.controls=true;v.playsInline=true;v.preload='metadata';v.poster='assets/fuar-8.webp';v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);dialog.showModal();v.play().catch(()=>{})
+ }else if(Object.values(films).includes(id)){
  e.preventDefault()
  const v=el('iframe'),link=el('a','bk-out','YouTube ↗')
  v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';v.allow='autoplay; fullscreen; picture-in-picture';v.allowFullscreen=true;v.title=a.querySelector('img')?.alt||a.textContent;v.referrerPolicy='strict-origin-when-cross-origin'
@@ -118,7 +121,9 @@ function setup(){
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
  const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
  page.querySelectorAll('.corp-press-card').forEach(c=>{
- const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn');if(!im?.dataset.corpAsset||!btn)return;const id=films[im.dataset.corpAsset.slice(6)]
+ const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn');if(!im||!btn)return;
+ if(btn.hasAttribute('data-bk-local-video')){if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}return;}
+ if(!im.dataset.corpAsset)return;const id=films[im.dataset.corpAsset.slice(6)]
  if(!id||!btn)return
  if(btn.href.includes('@BirsenKimya')){btn.href=url(id);btn.textContent=({tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'})[lang]}
  if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}

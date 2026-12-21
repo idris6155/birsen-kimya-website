@@ -242,8 +242,10 @@ function bkMount(id){
   if(grid&&copy&&!grid.querySelector('.bk-fair-video')){
    const article=grid.querySelector('[data-corp-asset="press-expo"]')?.closest('.corp-press-card')||document.createElement('article');article.classList.add('corp-press-card','bk-fair-video');
    article.replaceChildren();
-   const video=document.createElement('video');video.controls=true;video.preload='none';video.playsInline=true;video.poster='assets/fuar-8.webp';video.src='assets/fuar-8.mp4';video.setAttribute('aria-label',copy[0]);video.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;background:#10243a;display:block';
-   const info=document.createElement('div'),title=document.createElement('h2'),desc=document.createElement('p');title.textContent=copy[0];desc.textContent=copy[1];info.append(title,desc);article.append(video,info);if(!article.isConnected)grid.append(article);
+   const poster=document.createElement('img');poster.src='assets/fuar-8.webp';poster.alt=copy[0];poster.loading='lazy';poster.decoding='async';
+   const info=document.createElement('div'),title=document.createElement('h2'),desc=document.createElement('p'),btn=document.createElement('a');
+   title.textContent=copy[0];desc.textContent=copy[1];btn.className='corp-btn';btn.href='assets/fuar-8.mp4';btn.dataset.bkLocalVideo='1';btn.dataset.videoTitle=copy[0];btn.textContent={tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'}[node.lang]||'Videoyu izle';btn.setAttribute('aria-haspopup','dialog');btn.target='_blank';btn.rel='noopener noreferrer';
+   info.append(title,desc,btn);article.append(poster,info);if(!article.isConnected)grid.append(article);
   }
  }
  // Retain raw text for public search, but don't create hidden page DOM until needed.
@@ -297,7 +299,7 @@ document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sa
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221b','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=26'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221b','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=27'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
