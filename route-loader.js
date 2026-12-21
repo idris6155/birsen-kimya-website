@@ -256,7 +256,7 @@ function bkLoad(id){
  if(!/^sayfa-[a-z0-9-]+$/.test(id)||!document.getElementById(id))return Promise.resolve();
  if(bkPages[id]||document.getElementById(id)?.querySelector('main'))return Promise.resolve();
  if(!bkRouteRequests.has(id)){
-  const p=fetch(new URL('routes-v19/'+id+'.json',bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length!==4)throw Error('Invalid page');bkPages[id]=row}).finally(()=>bkRouteRequests.delete(id));
+  const p=fetch(new URL('routes-v19/'+id+'.json'+(/--katalog$|^sayfa-katalog$/.test(id)?'?v=20261221e':''),bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length!==4)throw Error('Invalid page');bkPages[id]=row}).finally(()=>bkRouteRequests.delete(id));
   bkRouteRequests.set(id,p)
  }
  return bkRouteRequests.get(id);
@@ -325,7 +325,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221d','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=28'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=28'],['public-enhance.js?v=30'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
