@@ -197,9 +197,9 @@ function bkRevisePage(node){
   node.querySelector('.detail').classList.add('liquid-detail');
  }
  if(node.id.endsWith('--salcatch'))bkRevPhoto(node.querySelector('.pack .frame img'),'assets/9ec943bf670ca9b789e2.webp','SALCATCH');
- const rawIndex=bkRawAtlasIndex(node.id),rawFrame=node.querySelector('.pack .frame');
- if(rawIndex>=0&&rawFrame){rawFrame.replaceChildren(bkRawSwatch(rawIndex,node.querySelector('.pack h2')?.textContent.trim()||''));}
- // Four public raw materials, with the same card components as the rest of the catalogue.
+ const rawIndex=bkRawAtlasIndex(node.id),rawPack=node.querySelector('.pack');
+ if(rawIndex>=0&&rawPack&&bkRawProduct(node.id)){let rawFrame=rawPack.querySelector('.frame');if(!rawFrame){rawFrame=document.createElement('div');rawFrame.className='frame';const offer=rawPack.querySelector('.offer');if(offer)offer.before(rawFrame);else rawPack.append(rawFrame);}rawFrame.replaceChildren(bkRawSwatch(rawIndex,rawPack.querySelector('h2')?.textContent.trim()||''));}
+ // Original raw materials, using the same card components as the rest of the catalogue.
  if(raw){
   node.classList.add('bk-raw-cards');
   const groups=[...node.querySelectorAll('main .seo-group')],section=groups[0],list=section?.querySelector('.cards');
