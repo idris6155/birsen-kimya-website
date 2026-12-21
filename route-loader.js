@@ -10,9 +10,9 @@ const bkRawId=lang=>bkLangPrefix(lang)+'category--'+(lang==='tr'?'ham-maddeler':
 const bkRawKeep=['vitamin-a','vitamin-c','vitamin-d','vitamin-e'];
 const bkRawProduct=id=>/^sayfa-(?:(?:en|ar)--)?ham-maddeler--[a-z0-9-]+$/.test(id||'');
 const bkRetiredRaw=id=>bkRawProduct(id)&&!bkRawKeep.includes(id.split('--').at(-1));
-const bkRetiredProduct=id=>/--(?:birtox-3|birvit-amino-4)$/.test(id||'')||bkRetiredRaw(id);
+const bkRetiredProduct=id=>/--(?:birtox-3|birvit-amino-4)$/.test(id||'')||/diger-yem-katki--st-bir$/.test(id||'')||bkRetiredRaw(id);
 const bkBirvitProduct=id=>/--birvit-[a-z0-9-]+$/.test(id||'');
-const bkCanonicalProduct=id=>bkRetiredRaw(id)?bkRawId(id.startsWith('sayfa-en--')?'en':id.startsWith('sayfa-ar--')?'ar':'tr'):id.replace(/--birtox-3$/,'--birtox').replace(/diger-yem-katki--birvit-amino-4$/,'sivi-yeni--birvit-amino-5');
+const bkCanonicalProduct=id=>bkRetiredRaw(id)?bkRawId(id.startsWith('sayfa-en--')?'en':id.startsWith('sayfa-ar--')?'ar':'tr'):id.replace(/--birtox-3$/,'--birtox').replace(/diger-yem-katki--st-bir$/,'sivi-yeni--stbir').replace(/diger-yem-katki--birvit-amino-4$/,'sivi-yeni--birvit-amino-5');
 const bkAminoPhoto='assets/97c783381acd7df671b5.webp';
 function bkExperience(node){
  for(const icon of node.querySelectorAll('[data-corp-asset="stat-experience"]')){
@@ -256,7 +256,7 @@ function bkLoad(id){
  if(!/^sayfa-[a-z0-9-]+$/.test(id)||!document.getElementById(id))return Promise.resolve();
  if(bkPages[id]||document.getElementById(id)?.querySelector('main'))return Promise.resolve();
  if(!bkRouteRequests.has(id)){
-  const p=fetch(new URL('routes-v19/'+id+'.json'+(/--katalog$|^sayfa-katalog$/.test(id)?'?v=20261221e':''),bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length!==4)throw Error('Invalid page');bkPages[id]=row}).finally(()=>bkRouteRequests.delete(id));
+  const p=fetch(new URL('routes-v19/'+id+'.json'+(/--katalog$|^sayfa-katalog$/.test(id)?'?v=20261221e':/category--(?:diger-yem-katki|other-feed-additives)$/.test(id)?'?v=20261221f':''),bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length!==4)throw Error('Invalid page');bkPages[id]=row}).finally(()=>bkRouteRequests.delete(id));
   bkRouteRequests.set(id,p)
  }
  return bkRouteRequests.get(id);
