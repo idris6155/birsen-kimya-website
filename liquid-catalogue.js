@@ -46,7 +46,7 @@ function bkRawSwatch(i,name){
  const swatch=document.createElement('div');swatch.className='bk-raw-swatch';
  const highRes={'vitamin-a':'assets/raw-vitamin-a-hd.webp','vitamin-c':'assets/raw-vitamin-c-hd.webp','vitamin-d':'assets/raw-vitamin-d-hd.webp','vitamin-e':'assets/raw-vitamin-e-hd.webp'}[bkRawAtlasSlugs[i]];
  if(highRes){swatch.classList.add('bk-raw-hd');swatch.style.backgroundImage='url("'+highRes+'")';swatch.style.backgroundSize='contain';swatch.style.backgroundPosition='center';}
- else{swatch.style.backgroundPosition=(i%5*25)+'% '+(Math.floor(i/5)*25)+'%';}
+ else{const mineral=i>=13,j=mineral?i-13:i-3;swatch.style.backgroundImage='url("assets/raw-'+(mineral?'minerals':'vitamins')+'-atlas-hd.webp")';swatch.style.backgroundSize='300% 300%';swatch.style.backgroundPosition=(j%3*50)+'% '+(Math.floor(j/3)*50)+'%';}
  swatch.setAttribute('role','img');swatch.setAttribute('aria-label',name);return swatch;
 }
 function bkRenderRawGallery(node,gallery){
