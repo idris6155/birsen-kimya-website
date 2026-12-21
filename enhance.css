@@ -266,3 +266,21 @@ html body .screen[data-corp-page="about"] .bk-team-photo img{display:block;width
 
 /* High-resolution corporate wordmark; retain editable slogan and existing layout. */
 html body .screen .head .brand img[data-img="birsen-kimya"]{content:url("assets/birsen-kimya-logo-hd.webp")}
+
+/* Keep the current page visible while a requested route loads. */
+html body:not(.bk-admin-mode) .screen.bk-route-hold{display:block!important}
+html body:has(.screen.bk-route-hold) .screen:target:not(.bk-route-hold){display:none!important}
+html body #bk-route-loading.bk-route-progress{inset:0 0 auto;height:4px;z-index:99990;display:block;overflow:hidden;background:#c5b48b44;pointer-events:none;font-size:0;color:transparent}
+html body #bk-route-loading.bk-route-progress::after{content:'';display:block;height:100%;width:38%;background:#b99855;animation:bk-route-progress 1s ease-in-out infinite}
+@keyframes bk-route-progress{from{transform:translateX(-105%)}to{transform:translateX(370%)}}
+/* Replace the old long fade/rotation with a short, decoded-page transition. */
+html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html body .screen.v3-enter main .detail,html body .screen:target .detail .frame img,html body .screen:target .detail .copy{animation:none!important}
+.book-stage{position:relative}
+[data-book][aria-busy="true"] .book-stage::after{content:'';position:absolute;inset:0 0 auto;height:3px;background:#b99855;transform-origin:left;animation:bk-book-loading .9s ease-in-out infinite;pointer-events:none}
+@keyframes bk-book-loading{0%{transform:scaleX(0);opacity:1}100%{transform:scaleX(1);opacity:.2}}
+.bk-video-stage{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:70dvh;background:#08162a;overflow:hidden}
+.bk-video-stage iframe{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.bk-video-cover{position:absolute;inset:0;display:grid;place-items:center;background:#08162a;pointer-events:none}
+.bk-video-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+.bk-video-wait{position:relative;padding:10px 18px;border-radius:30px;background:#0b2859e8;color:#fff;font-weight:600;font-size:14px;box-shadow:0 2px 12px #0003}
+@media(prefers-reduced-motion:reduce){#bk-route-loading.bk-route-progress::after,[data-book][aria-busy="true"] .book-stage::after{animation:none!important}}

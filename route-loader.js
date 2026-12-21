@@ -272,37 +272,63 @@ async function bkEnsureAll(){
  }).catch(e=>{bkFullPromise=null;throw e});
  await bkFullPromise;
 }
-function bkLoading(show){
+function bkLoading(show,hold=false){
  let el=document.getElementById('bk-route-loading');
  if(show&&!el){el=document.createElement('div');el.id='bk-route-loading';el.role='status';el.textContent='Yükleniyor · Loading · جار التحميل';document.body.append(el)}
- if(el)el.hidden=!show
+ if(el){el.hidden=!show;el.classList.toggle('bk-route-progress',hold)}
 }
-let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='';
-document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(!bkBooted&&a){e.preventDefault();e.stopImmediatePropagation();bkPendingHash=a.hash;bkLoad(a.hash.slice(1)).catch(()=>{})}},true);
+function bkReleaseRoute(){document.querySelectorAll('.bk-route-hold').forEach(n=>n.classList.remove('bk-route-hold'));bkLoading(false)}
+let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='',bkClickTicket=0;
+document.addEventListener('click',e=>{
+ const a=e.target.closest?.('a[href^="#sayfa-"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank'||document.body.classList.contains('bk-pick'))return;
+ const id=bkCanonicalProduct(a.hash.slice(1)),ticket=++bkClickTicket;
+ if(!bkBooted){e.preventDefault();e.stopImmediatePropagation();bkPendingHash='#'+id;bkLoad(id).catch(()=>{});return}
+ const node=document.getElementById(id);if(!node)return;
+ if(node.querySelector('main')){bkReleaseRoute();return}
+ e.preventDefault();
+ // Keep the current page interactive until the new route is ready.
+ bkLoading(true,true);
+ bkEnsure(id).then(()=>{if(ticket!==bkClickTicket)return;bkReleaseRoute();if(location.hash!=='#'+id)location.hash=id})
+ .catch(()=>{if(ticket===bkClickTicket){bkReleaseRoute();alert('Sayfa yüklenemedi. Lütfen tekrar deneyin. / Page unavailable. Please retry.')}});
+},true);
 window.addEventListener('hashchange',e=>{
+ ++bkClickTicket;
  document.querySelectorAll('.screen .menu details[open]').forEach(d=>{d.open=false});
  const id=bkTarget(),canonical=bkCanonicalProduct(id);if(canonical!==id){e.stopImmediatePropagation();location.replace('#'+canonical);return;}
  const node=document.getElementById(id),ticket=++bkNavigation;
- if(!node||node.querySelector('main')||!id.startsWith('sayfa-')){if(node?.querySelector('main'))bkLastPage=id;bkLoading(false);return}
- if(bkPages[id]){bkMount(id);bkLastPage=id;bkLoading(false);return}
- e.stopImmediatePropagation();bkLoading(true);
- bkEnsure(id).then(()=>{if(ticket===bkNavigation&&bkTarget()===id){bkLastPage=id;bkLoading(false);if(bkBooted)window.dispatchEvent(new HashChangeEvent('hashchange'))}}).catch(()=>{if(ticket===bkNavigation){bkLoading(false);location.hash=bkLastPage;alert('Sayfa yüklenemedi. Lütfen tekrar deneyin. / Page unavailable. Please retry.')}})
+ if(!node||node.querySelector('main')||!id.startsWith('sayfa-')){if(node?.querySelector('main'))bkLastPage=id;bkReleaseRoute();return}
+ if(bkPages[id]){bkMount(id);bkLastPage=id;bkReleaseRoute();return}
+ e.stopImmediatePropagation();
+ const previous=document.getElementById(bkLastPage);if(bkBooted&&previous?.querySelector('main'))previous.classList.add('bk-route-hold');
+ bkLoading(true,!!previous?.classList.contains('bk-route-hold'));
+ bkEnsure(id).then(()=>{if(ticket===bkNavigation&&bkTarget()===id){bkLastPage=id;bkReleaseRoute();if(bkBooted)window.dispatchEvent(new HashChangeEvent('hashchange'))}}).catch(()=>{if(ticket===bkNavigation){bkReleaseRoute();location.hash=bkLastPage;alert('Sayfa yüklenemedi. Lütfen tekrar deneyin. / Page unavailable. Please retry.')}})
 },true);
-// Warm a page only when the user clearly indicates navigation, not in bulk.
+// Warm only nearby/likely routes. Never fetch the entire catalogue in advance.
 let bkIntent;
+const bkCanWarm=()=>!navigator.connection?.saveData&&!/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||'');
 document.addEventListener('pointerover',e=>{
- const a=e.target.closest?.('a[href^="#sayfa-"]');if(!a||navigator.connection?.saveData)return;
- clearTimeout(bkIntent);const id=a.hash.slice(1);bkIntent=setTimeout(()=>bkLoad(id).catch(()=>{}),140)
+ const a=e.target.closest?.('a[href^="#sayfa-"]');if(!a||!bkCanWarm())return;
+ clearTimeout(bkIntent);const id=bkCanonicalProduct(a.hash.slice(1));bkIntent=setTimeout(()=>bkLoad(id).catch(()=>{}),55)
 },{passive:true});
 document.addEventListener('pointerout',()=>clearTimeout(bkIntent),{passive:true});
-document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(a&&!navigator.connection?.saveData)bkLoad(a.hash.slice(1)).catch(()=>{})});
+document.addEventListener('focusin',e=>{const a=e.target.closest?.('a[href^="#sayfa-"]');if(a&&bkCanWarm())bkLoad(bkCanonicalProduct(a.hash.slice(1))).catch(()=>{})});
+let warmGeneration=0;
+function bkWarmNav(){
+ const gen=++warmGeneration;if(!bkCanWarm())return;
+ const page=document.getElementById(bkTarget());if(!page)return;
+ const links=[...page.querySelectorAll('.menu a[href^="#sayfa-"]')].map(a=>bkCanonicalProduct(a.hash.slice(1))).filter(id=>id!==page.id&&!bkPages[id]&&!document.getElementById(id)?.querySelector('main')&&document.getElementById(id)?.lang===page.lang);
+ const candidates=[...new Set(links)].sort((a,b)=>Number(!/urunler$|products$|basinda-biz$|katalog$|iletisim$/.test(a))-Number(!/urunler$|products$|basinda-biz$|katalog$|iletisim$/.test(b))).slice(0,5);
+ const idle=f=>window.requestIdleCallback?window.requestIdleCallback(f):setTimeout(f,300);
+ const next=()=>{if(gen!==warmGeneration||!candidates.length||document.hidden)return;const id=candidates.shift();bkLoad(id).catch(()=>{}).finally(()=>idle(next))};idle(next);
+}
+window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17b'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221c','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=27'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221d','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=28'],['public-enhance.js?v=29'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
  const reqs=scripts.map(([src,id])=>new Promise((ok,fail)=>{const s=document.createElement('script');s.async=false;s.src=src;if(id)s.id=id;s.onload=ok;s.onerror=fail;document.head.append(s)}));
- try{await Promise.all(reqs);bkBooted=true;if(bkPendingHash&&location.hash!==bkPendingHash)location.hash=bkPendingHash}catch(e){console.warn('Website initialization incomplete',e)}
+ try{await Promise.all(reqs);bkBooted=true;bkWarmNav();if(bkPendingHash&&location.hash!==bkPendingHash)location.hash=bkPendingHash}catch(e){console.warn('Website initialization incomplete',e)}
 })();

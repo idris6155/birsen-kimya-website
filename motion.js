@@ -4,10 +4,27 @@ const url=id=>'https://www.youtube.com/watch?v='+id
 const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e}
 const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=el('div','bk-content')
 close.ariaLabel='Kapat';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
-dialog.onclose=()=>{const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
+dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905396110188';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 539 611 01 88';document.body.append(wa)
-let legal
+let legal,warmMedia=null,mediaTicket=0,videoConnectionReady=false;
+function warmVideoConnection(){
+ if(videoConnectionReady||navigator.connection?.saveData)return;videoConnectionReady=true;
+ for(const host of ['https://www.youtube-nocookie.com','https://www.youtube.com','https://i.ytimg.com','https://www.googlevideo.com']){
+  const link=el('link');link.rel='preconnect';link.href=host;link.crossOrigin='anonymous';document.head.append(link);
+ }
+}
+function warmLocalVideo(a){
+ if(navigator.connection?.saveData||warmMedia)return;
+ const v=el('video','bk-local-film');v.preload='metadata';v.playsInline=true;v.src=a.href;warmMedia=v;
+}
+function videoIntent(e){
+ const a=e.target.closest?.('.screen .corp-press-card a,.screen a.bk-film,.screen .corp-press-card img')?.closest('.corp-press-card')?.querySelector('a.corp-btn')||e.target.closest?.('.screen a.bk-film,.screen a[data-bk-local-video]');
+ if(!a)return;
+ if(a.hasAttribute('data-bk-local-video'))warmLocalVideo(a);else if(Object.values(films).includes(new URL(a.href).searchParams.get('v')))warmVideoConnection();
+}
+document.addEventListener('pointerover',videoIntent,{passive:true});
+document.addEventListener('focusin',videoIntent);
 document.addEventListener('click',async e=>{
  if(document.body.classList.contains('bk-pick')||e.defaultPrevented||e.ctrlKey||e.metaKey)return
  const a=e.target.closest('.screen a')
@@ -15,12 +32,18 @@ document.addEventListener('click',async e=>{
  const id=new URL(a.href).searchParams.get('v')
  if(a.hasAttribute('data-bk-local-video')&&a.href===new URL('assets/fuar-8.mp4',document.baseURI).href){
  e.preventDefault()
- const v=el('video','bk-local-film');v.controls=true;v.playsInline=true;v.preload='metadata';v.poster='assets/fuar-8.webp';v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);dialog.showModal();v.play().catch(()=>{})
+ const v=warmMedia||el('video','bk-local-film');warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster='assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
  }else if(Object.values(films).includes(id)){
  e.preventDefault()
- const v=el('iframe'),link=el('a','bk-out','YouTube ↗')
- v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';v.allow='autoplay; fullscreen; picture-in-picture';v.allowFullscreen=true;v.title=a.querySelector('img')?.alt||a.textContent;v.referrerPolicy='strict-origin-when-cross-origin'
- link.href=a.href;link.target='_blank';link.rel='noopener';content.replaceChildren(v,link);dialog.showModal()
+ warmVideoConnection();
+ const ticket=++mediaTicket,stage=el('div','bk-video-stage'),v=el('iframe'),link=el('a','bk-out','YouTube ↗'),cover=el('div','bk-video-cover'),poster=el('img'),message=el('span','bk-video-wait');
+ const label=trLabel(activePage(),['Video yükleniyor…','Loading video…','جارٍ تحميل الفيديو…']);
+ const photo=a.closest('.corp-press-card')?.querySelector('img');
+ poster.src=photo?.currentSrc||photo?.src||'assets/film-factory-cover.webp';poster.alt='';cover.setAttribute('role','status');message.textContent=label;cover.append(poster,message);
+ v.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';v.allowFullscreen=true;v.loading='eager';v.title=photo?.alt||a.textContent;v.referrerPolicy='strict-origin-when-cross-origin';
+ v.addEventListener('load',()=>{if(ticket===mediaTicket)cover.remove()},{once:true});
+ v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
+ link.href=a.href;link.target='_blank';link.rel='noopener';stage.append(v,cover);content.replaceChildren(stage,link);if(!dialog.open)dialog.showModal();
  }else if(a.hostname==='birsenkimya.com'&&/^\/(kvkk|calisan-adayi-.*-metni|gizlilik-ve-guvenlik|kullanim-sartlari-2|cerez-politikasi)\/$/.test(a.pathname)){
  e.preventDefault();const article=el('article'),body=el('div'),orig=el('a','bk-out','');orig.href=a.href;orig.target='_blank';orig.rel='noopener'
  article.append(el('h2','',a.textContent),body);content.replaceChildren(article);dialog.showModal();dialog.scrollTop=0;body.textContent='…'
@@ -106,7 +129,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('hashchange',()=>{
  document.querySelectorAll('.screen .menu.open').forEach(m=>dismissMenu(m.closest('.screen')))
- if(!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.6,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:230})
+ if(!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.9,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'})
 })
 
 function setup(){
@@ -114,6 +137,7 @@ function setup(){
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  if(location.hash==='#site-yonetim')return
  const page=activePage(),lang=page.lang
+ if(page.dataset.corpPage==='press')warmVideoConnection();
  extras(page)
  const legalNote=page.querySelector('.corp-block:has(.legal-grid) .corp-note')
  if(legalNote&&lang!=='tr')legalNote.textContent=lang==='ar'?'تفتح الوثائق القانونية باللغة التركية الأصلية.':'Legal documents open in the original Turkish.'
