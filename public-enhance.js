@@ -38,6 +38,7 @@ function bkSearch(page){
    return {id,target:id,rawIndex:raw?bkRawAtlasIndex(id):-1,title:name,cats,desc:detail?.querySelector('.copy')?.textContent||desc,image:raw?null:detail?.querySelector('.pack img')?.getAttribute('src')&&detail.querySelector('.pack img').getAttribute('src')!=='assets/ef1955ae757c8b966c83.gif'?detail.querySelector('.pack img').getAttribute('src'):image,hidden}
   });
   for(const p of document.querySelectorAll('.screen[id^="sayfa-local-"][lang="'+lang+'"]')){const catlink=p.querySelector('.crumb a'),i=bkPublicCategoryIds[lang].indexOf(catlink?.hash.slice(1));items.push({id:p.id,title:p.querySelector('h1')?.textContent||p.id,cats:i<0?[]:[i],desc:p.querySelector('.copy')?.textContent||'',image:p.querySelector('.pack img')?.getAttribute('src'),hidden:!!document.querySelector('.card.v3-archived a[href="#'+p.id+'"]')})}
+  for(const item of items)item.title=String(item.title||'').replaceAll('İ','I');
   const tokens=bkNorm(input.value.trim()).split(/\s+/).filter(Boolean);
   status.hidden=results.hidden=more.hidden=tokens.length===0;results.replaceChildren();if(!tokens.length)return;
   const list=items.filter(x=>!x.hidden&&(category.value==='all'||x.cats.includes(Number(category.value)))&&tokens.every(q=>bkNorm(x.title+' '+x.desc+' '+x.cats.map(i=>t.cats[i]).join(' ')+' '+bkPublicFullText(x.id)).includes(q)));
@@ -76,10 +77,16 @@ function bkSEO(page){
  const add=(rel,p,lg)=>{if(!p)return;const el=document.createElement('link');el.rel=rel;el.href=new URL(p,location.href);if(lg)el.hreflang=lg;el.dataset.bkSeo='';document.head.append(el)};
  if(path){add('canonical',path);set('meta[property="og:url"]','og:url',new URL(path,location.href).href,'property');[...page.querySelectorAll('.langs a')].forEach((a,i)=>{const lng=['tr','en','ar'][i];if(lng)add('alternate',bkCleanRoute(a.hash.slice(1),lng),lng)})}
 }
+/* English capital I in displayed product names only; translations and descriptions stay intact. */
+function bkNormalizeProductNames(page){
+ const fix=el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const t=walker.currentNode;if(t.nodeValue.includes('İ'))t.nodeValue=t.nodeValue.replaceAll('İ','I')}for(const child of [el,...el.querySelectorAll('[alt],[title],[aria-label]')])for(const key of ['alt','title','aria-label'])if(child.hasAttribute(key))child.setAttribute(key,child.getAttribute(key).replaceAll('İ','I'))};
+ if(page.querySelector('main .detail')){page.querySelectorAll('main>.hero h1,main .detail .pack h2,main .detail .copy>h2,main .detail .pack .frame img').forEach(fix);for(const crumb of page.querySelectorAll('main .crumb'))for(const t of crumb.childNodes)if(t.nodeType===Node.TEXT_NODE)t.nodeValue=t.nodeValue.replaceAll('İ','I')}
+ for(const card of page.querySelectorAll('main .card')){const a=card.querySelector('.pic a[href^="#sayfa-"],a[href^="#sayfa-"]');if(!a||!/--[^-]/.test(a.hash)||a.hash.includes('category--'))continue;card.querySelectorAll('h2,h3,.pic').forEach(fix)}
+}
 async function bkPublicRoute(){
  if(location.hash==='#site-yonetim')return;
  const p=activePage();if(!p)return;
- bkSEO(p);bkCatalogue(p);
+ bkNormalizeProductNames(p);bkSEO(p);bkCatalogue(p);
  if(['sayfa-urunler','sayfa-en--products','sayfa-ar--products'].includes(p.id)){
   bkSearch(p);try{await bkPublicLoad(p.lang);if(p===activePage())bkSearch(p)}catch(e){console.warn('Product index unavailable')}
  }
