@@ -173,3 +173,6 @@ html body .screen.bk-product-detail.v4-scene-page[data-theme] main>.hero:not(.co
 html body #bk-quote-dialog form label:has(input[type=email]){grid-column:1/-1}
 
 @media(max-width:1040px){html body .screen .bk-sticky-header>.head .brand{border-radius:0 0 52px 0 / 0 0 100% 0!important;background:#fff!important}}
+
+/* Aquaculture detail photo must override the legacy theme hero. */
+html body .screen.bk-product-detail.v4-scene-page[data-theme="fish"] main>.hero:not(.corp-home-hero){background-image:var(--bk-detail-photo,var(--v4-photo))!important;background-position:center 45%!important}
