@@ -284,3 +284,36 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
 .bk-video-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
 .bk-video-wait{position:relative;padding:10px 18px;border-radius:30px;background:#0b2859e8;color:#fff;font-weight:600;font-size:14px;box-shadow:0 2px 12px #0003}
 @media(prefers-reduced-motion:reduce){#bk-route-loading.bk-route-progress::after,[data-book][aria-busy="true"] .book-stage::after{animation:none!important}}
+
+/* Gentle image-only hover: one small zoom, no stacked transforms. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html body .screen main .card .pic img,
+ html body .screen main .detail .pack .frame img,
+ html body .screen main .card .pic img[src*="assets/liquid-"],
+ html body .screen main .detail .pack .frame img[src*="assets/liquid-"]{
+  scale:1!important;
+  transition:scale .85s cubic-bezier(.25,.55,.35,1),filter .85s ease!important;
+ }
+ html body .screen main .card .pic img:not([src*="assets/liquid-"]),
+ html body .screen main .detail .pack .frame img:not([src*="assets/liquid-"]){
+  transform:none!important;
+  clip-path:none!important;
+ }
+ html body .screen main .card:hover .pic img,
+ html body .screen main .card:focus-within .pic img,
+ html body .screen main .detail .pack .frame:hover img{
+  scale:1.025!important;
+ }
+ html body .screen main .cat>a:first-child img{
+  transform:none!important;
+  scale:1!important;
+  transition:scale .85s cubic-bezier(.25,.55,.35,1)!important;
+ }
+ html body .screen main .cat:hover>a:first-child img{scale:1.025!important}
+ html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img){
+  transition:scale .85s cubic-bezier(.25,.55,.35,1),clip-path .85s cubic-bezier(.25,.55,.35,1)!important;
+ }
+ html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img){
+  scale:1.025!important;clip-path:inset(1.22% round var(--edge,0))
+ }
+}
