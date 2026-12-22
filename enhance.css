@@ -292,7 +292,7 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
  html body .screen main .card .pic img[src*="assets/liquid-"],
  html body .screen main .detail .pack .frame img[src*="assets/liquid-"]{
   scale:1!important;
-  transition:scale .6s cubic-bezier(.25,.55,.35,1),filter .6s ease!important;
+  transition:scale .3s cubic-bezier(.25,.55,.35,1),filter .3s ease!important;
  }
  html body .screen main .card .pic img:not([src*="assets/liquid-"]),
  html body .screen main .detail .pack .frame img:not([src*="assets/liquid-"]){
@@ -307,11 +307,11 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
  html body .screen main .cat>a:first-child img{
   transform:none!important;
   scale:1!important;
-  transition:scale .6s cubic-bezier(.25,.55,.35,1)!important;
+  transition:scale .3s cubic-bezier(.25,.55,.35,1)!important;
  }
  html body .screen main .cat:hover>a:first-child img{transform:none!important;scale:1.025!important}
  html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img){
-  transition:scale .6s cubic-bezier(.25,.55,.35,1),clip-path .6s cubic-bezier(.25,.55,.35,1)!important;
+  transition:scale .3s cubic-bezier(.25,.55,.35,1),clip-path .3s cubic-bezier(.25,.55,.35,1)!important;
  }
  html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img){
   scale:1.025!important;clip-path:inset(1.22% round var(--edge,0))
@@ -320,8 +320,8 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
 
 /* Shared gentle hover for category backgrounds and controls. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- html body .screen .corp-category:before{transition-duration:.6s!important;transition-timing-function:ease-in-out!important}
+ html body .screen .corp-category:before{transition-duration:.3s!important;transition-timing-function:ease-in-out!important}
  html body .screen .corp-category:hover:before{transform:scale(1.03)!important}
- html body .screen :is(.btn,.more){transition-duration:.6s!important;transition-timing-function:ease-in-out!important}
+ html body .screen :is(.btn,.more){transition-duration:.3s!important;transition-timing-function:ease-in-out!important}
  html body .screen :is(.btn:hover,.more:hover,.btn:focus-visible,.more:focus-visible){transform:scale(1.03)!important}
 }
