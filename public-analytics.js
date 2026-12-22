@@ -36,17 +36,21 @@ function bkAnalyticsInit(){
  function banner(){
   if(location.hash==='#site-yonetim'||document.body.classList.contains('bk-tools'))return;
   const p=activePage(),t=bkCopy[p.lang]||bkCopy.tr;document.querySelector('.bk-consent')?.remove();
-  const title=({tr:'Ziyaret istatistikleri',en:'Visit statistics',ar:'إحصاءات الزيارات'})[p.lang]||'Ziyaret istatistikleri';
-  const box=bkNode('aside',undefined,'bk-consent'),yes=bkNode('button',t.yes,'bk-consent-action'),no=bkNode('button',t.no,'bk-consent-action'),actions=bkNode('div',undefined,'bk-consent-actions');
-  box.lang=p.lang||'tr';box.dir=p.lang==='ar'?'rtl':'ltr';box.setAttribute('aria-label',title);yes.type=no.type='button';
-  actions.append(yes,no);box.append(bkNode('strong',title,'bk-consent-title'),bkNode('p',t.consent),actions);
+  const copy=({
+ tr:{title:'Gizlilik ve ziyaret istatistikleri',description:'Web sitemizi geliştirmek için ziyaret istatistiklerini isteğe bağlı olarak topluyoruz.',detail:'İzin verirseniz görüntülenen sayfalar, site dili, cihaz türü ve tarayıcı bölge ayarı kaydedilir. Reddederseniz bu ölçümler yapılmaz; siteyi kullanmaya devam edebilirsiniz.',yes:'Kabul et',no:'Reddet',note:'Tercihinizi Yasal Bilgiler sayfasından her zaman değiştirebilirsiniz.'},
+ en:{title:'Privacy and visit statistics',description:'We optionally collect usage statistics to improve our website.',detail:'If you accept, we record pages viewed, site language, device type and browser region setting. If you decline, these measurements are disabled and you can continue using the site.',yes:'Accept',no:'Decline',note:'You can change your preference at any time on the Legal Information page.'},
+ ar:{title:'الخصوصية وإحصاءات الزيارات',description:'نجمع إحصاءات الاستخدام اختياريًا لتحسين موقعنا الإلكتروني.',detail:'عند الموافقة، نسجل الصفحات التي تمت زيارتها ولغة الموقع ونوع الجهاز وإعداد منطقة المتصفح. عند الرفض، لن تُسجل هذه القياسات ويمكنك متابعة استخدام الموقع.',yes:'قبول',no:'رفض',note:'يمكنك تغيير تفضيلك في أي وقت من صفحة المعلومات القانونية.'}
+ })[p.lang]||{title:'Privacy and visit statistics',description:t.consent,detail:'',yes:t.yes,no:t.no,note:''};const title=copy.title;
+  const box=bkNode('aside',undefined,'bk-consent'),yes=bkNode('button',copy.yes,'bk-consent-action'),no=bkNode('button',copy.no,'bk-consent-action'),actions=bkNode('div',undefined,'bk-consent-actions');
+  box.lang=p.lang||'tr';box.dir=p.lang==='ar'?'rtl':'ltr';box.setAttribute('aria-label',title);box.setAttribute('role','region');yes.type=no.type='button';
+  actions.append(yes,no);box.append(bkNode('strong',title,'bk-consent-title'),bkNode('p',copy.description,'bk-consent-intro'),bkNode('p',copy.detail,'bk-consent-detail'),actions,bkNode('p',copy.note,'bk-consent-note'));
   function choose(v){choice=v;try{localStorage.setItem(key,v)}catch{}box.remove();if(v==='yes')measure();else previous=''}
   yes.onclick=()=>choose('yes');no.onclick=()=>choose('no');document.body.append(box);
  }
  function route(){
   if(location.hash==='#site-yonetim'){document.querySelector('.bk-consent')?.remove();return}
-  const p=activePage(),t=bkCopy[p.lang]||bkCopy.tr,footer=p.querySelector('footer');if(footer&&!footer.querySelector('.bk-consent-link')){const b=bkNode('button',t.privacy,'bk-consent-link');b.onclick=banner;footer.append(b)}
-  clearTimeout(timer);document.querySelector('.bk-consent')?.remove();if(choice==='yes')timer=setTimeout(measure,1000);else if(!choice)timer=setTimeout(banner,7500);
+  const p=activePage(),t=bkCopy[p.lang]||bkCopy.tr;p.querySelector('footer .bk-consent-link')?.remove();if(p.dataset.corpPage==='legal'){const main=p.querySelector('main .corp-block')||p.querySelector('main');if(main&&!main.querySelector('.bk-consent-link')){const b=bkNode('button',t.privacy,'bk-consent-link');b.type='button';b.onclick=banner;main.append(b)}}
+  clearTimeout(timer);document.querySelector('.bk-consent')?.remove();if(choice==='yes')timer=setTimeout(measure,1000);else if(!choice)timer=setTimeout(banner,1000);
  }
  window.addEventListener('hashchange',route);route();
 }

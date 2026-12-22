@@ -127,8 +127,8 @@ function bkInternationalFields(form,country,phone,email,message,lang){
  const list=Object.entries(bkDialByRegion).map(([id,dial])=>({id,dial,name:labels.of(id)})).sort((a,b)=>a.name.localeCompare(b.name,lang));
  const option=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o};
  const select=document.createElement('select');select.name='country';select.required=true;select.autocomplete='country-name';select.className='bk-country-select';select.append(option('',t.choose));
- const dial=document.createElement('select');dial.required=true;dial.className='bk-dial-select';dial.dir='ltr';dial.setAttribute('aria-label',t.code);dial.append(option('','+'));
- for(const c of list){const o=option(c.name,c.name);o.dataset.region=c.id;select.append(o);dial.append(option(c.id,c.id+' '+c.dial));}
+ const dial=document.createElement('select');dial.required=true;dial.className='bk-dial-select';dial.dir='ltr';dial.setAttribute('aria-label',t.code);dial.append(option('',t.code));
+ for(const c of list){const o=option(c.name,c.name);o.dataset.region=c.id;select.append(o);dial.append(option(c.id,c.name+' ('+c.dial+')'));}
  country.replaceWith(select);
  const group=document.createElement('span');group.className='bk-phone-field';const full=document.createElement('input');full.type='hidden';full.name='phone';
  phone.removeAttribute('name');phone.required=true;phone.autocomplete='tel-national';phone.inputMode='tel';phone.placeholder='555 123 4567';phone.maxLength=30;phone.before(group);group.append(dial,phone,full);
@@ -560,7 +560,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=25']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

@@ -221,3 +221,30 @@ html body .screen footer .foot .bk-footer-whatsapp strong{font-weight:750;white-
 html[dir=rtl] .bk-foot-arrow,.screen[dir=rtl] .bk-foot-arrow{transform:scaleX(-1)}
 /* One category banner; subgroup headers are text only. */
 html body .screen:is(#sayfa-category--kanatli-yem-katki,#sayfa-en--category--poultry-feed-additives,#sayfa-ar--category--poultry-feed-additives) .seo-group[data-theme]>h2{background:none!important;background-image:none!important;min-height:0!important;height:auto!important;display:block!important;padding:0 0 12px!important;color:#153e6b!important;text-shadow:none!important;border:0!important;border-bottom:1px solid #c6d4e1!important;border-radius:0!important;text-align:start!important;margin:0 auto 18px!important;width:min(94%,1600px)!important}
+
+/* Match the white product menu style for the corporate submenu. */
+html body .screen .bk-sticky-header .head .menu>.bk-disclosure>.drop:not(.bk-mega-drop){background:#fff!important;color:#173d6a!important;border:0!important;border-top:3px solid #bda371!important;border-radius:0 0 9px 9px!important;padding:7px!important;box-shadow:0 14px 28px #102d5333!important;min-width:210px!important}
+html body .screen .bk-sticky-header .head .menu>.bk-disclosure>.drop:not(.bk-mega-drop) a{background:transparent!important;color:#173d6a!important;border-radius:5px!important;padding:11px 15px!important;white-space:normal!important}
+html body .screen .bk-sticky-header .head .menu>.bk-disclosure>.drop:not(.bk-mega-drop) a:hover,html body .screen .bk-sticky-header .head .menu>.bk-disclosure>.drop:not(.bk-mega-drop) a:focus-visible{background:#eaf3fb!important;color:#123b70!important}
+/* First-visit choice, without a floating or footer settings button. */
+html body .bk-consent,html body .bk-consent[dir=rtl]{position:fixed;inset:auto 0 22px!important;margin-inline:auto;width:min(620px,calc(100vw - 40px))!important;max-width:none!important;padding:24px 28px!important;border:1px solid #cedce9;border-top:5px solid #153e73;border-radius:15px;background:#fff!important;box-shadow:0 16px 48px #0a294c44}
+html body .bk-consent-title{font-size:23px!important;line-height:1.25!important;color:#153e73!important;margin:0 0 10px!important}
+html body .bk-consent p{font-size:14.5px!important;line-height:1.55!important;margin:0 0 12px!important}
+html body .bk-consent .bk-consent-detail{padding:12px 14px;background:#edf4fa;color:#2c4865;border-radius:7px}
+html body .bk-consent .bk-consent-actions{gap:12px!important}
+html body .bk-consent .bk-consent-action{min-height:48px!important;border:1px solid #153e73!important;border-radius:7px;background:#153e73!important;color:#fff!important;font-size:15px!important;font-weight:700}
+html body .bk-consent .bk-consent-action:hover,html body .bk-consent .bk-consent-action:focus-visible{background:#285a8f!important}
+html body .bk-consent .bk-consent-note{font-size:12px!important;color:#627387;margin:12px 0 0!important}
+html body .screen main .bk-consent-link{margin:15px 0!important;padding:10px 16px;border:1px solid #153e73!important;border-radius:6px;color:#153e73!important;background:#fff!important;font-size:14px!important;text-decoration:none!important}
+html body footer .bk-consent-link{display:none!important}
+@media(max-width:600px){html body .bk-consent,html body .bk-consent[dir=rtl]{inset:auto 0 14px!important;width:calc(100vw - 24px)!important;padding:18px!important}.bk-consent-title{font-size:20px!important}}
+/* Full country names and calling codes in every international phone form. */
+.bk-phone-field{grid-template-columns:minmax(112px,39%) minmax(0,1fr)!important}
+.bk-phone-field .bk-dial-select{padding-inline:7px!important;min-width:0!important}
+@media(max-width:400px){.bk-phone-field{grid-template-columns:minmax(100px,40%) minmax(0,1fr)!important}}
+/* Refine the original bottle cutout, including quote and zoom displays. */
+html body .screen main .card .pic img[src*="assets/liquid-"],html body .screen main .detail .pack .frame img[src*="assets/liquid-"],html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-"],html body .bk-pack-zoom img[src*="assets/liquid-"]{--bk-bottle-mask:polygon(59.82% 0.22%,82.57% 0.22%,84.50% 1.62%,84.64% 9.89%,84.08% 10.82%,83.67% 12.33%,85.75% 13.74%,87.83% 15.83%,89.64% 18.40%,90.74% 21.30%,91.44% 24.10%,92.00% 27.25%,92.00% 80.15%,91.71% 83.87%,91.16% 86.43%,89.64% 87.72%,86.58% 88.88%,82.57% 89.81%,76.45% 90.51%,67.72% 90.63%,60.79% 90.29%,55.93% 89.47%,52.75% 88.18%,51.36% 86.55%,50.80% 83.53%,50.80% 27.25%,51.36% 23.99%,52.05% 21.20%,53.44% 18.40%,55.24% 16.19%,57.18% 14.44%,59.54% 12.69%,58.85% 11.17%,58.29% 9.89%,58.29% 1.73%)}
+html body .screen main .card .pic img[src*="assets/liquid-stbir.webp"],html body .screen main .detail .pack .frame img[src*="assets/liquid-stbir.webp"],html body #bk-quote-dialog .bkq-product img[src*="assets/liquid-stbir.webp"],html body .bk-pack-zoom img[src*="assets/liquid-stbir.webp"]{--bk-bottle-mask:polygon(58.64% 0.22%,81.38% 0.22%,83.33% 1.62%,83.46% 9.89%,82.91% 10.82%,82.50% 12.33%,84.57% 13.74%,86.66% 15.83%,88.46% 18.40%,89.57% 21.30%,90.26% 24.10%,90.81% 27.25%,90.81% 80.15%,90.53% 83.87%,89.98% 86.43%,88.46% 87.72%,85.40% 88.88%,81.38% 89.81%,75.28% 90.51%,66.54% 90.63%,59.61% 90.29%,54.75% 89.47%,51.57% 88.18%,50.18% 86.55%,49.62% 83.53%,49.62% 27.25%,50.18% 23.99%,50.88% 21.20%,52.26% 18.40%,54.07% 16.19%,56.01% 14.44%,58.37% 12.69%,57.67% 11.17%,57.11% 9.89%,57.11% 1.73%)}
+/* Mild edge sharpening on original bag photos, preserving all printed graphics. */
+html body .screen.bk-product-detail:not([id*="ham-maddeler"]):not([id*="raw-materials"]):not([data-theme="mineral"]) .detail:not(.liquid-detail) .pack .frame img:not([src*="assets/liquid-"]),
+html body .screen[id*="category--"]:not(.bk-liquid-list):not([id*="ham-maddeler"]):not([id*="raw-materials"]) main .seo-group .card .pic img:not([src*="assets/liquid-"]){filter:brightness(1.025) contrast(1.045) url(#bk-original-sharpen)!important}
