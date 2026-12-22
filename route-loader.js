@@ -91,6 +91,95 @@ function bkBindHoverDisclosure(host,details){
  });
 }
 
+
+const bkFieldLabels={
+tr:{name:'Ad Soyad',company:'Şirket',country:'Ülke',phone:'Telefon',email:'E-posta',message:'Sorunuz / Yorumunuz',subject:'Web iletişim talebi',show:'Alt kategorileri göster',all:'Tüm ürünleri incele',groups:['Etlik Piliç','Yumurtacı Tavuk','Damızlık Kanatlı','Diğer Kanatlı Ürünleri'],ruminants:['Ruminant Premiksleri','Diğer Ruminant Yem Katkıları']},
+en:{name:'Full name',company:'Company',country:'Country',phone:'Phone',email:'Email',message:'Your question / comment',subject:'Website enquiry',show:'Show subcategories',all:'View all products',groups:['Broilers','Layers','Breeders','Other poultry products'],ruminants:['Ruminant premixes','Other ruminant feed additives']},
+ar:{name:'الاسم الكامل',company:'الشركة',country:'الدولة',phone:'الهاتف',email:'البريد الإلكتروني',message:'سؤالك / تعليقك',subject:'استفسار من الموقع',show:'عرض الفئات الفرعية',all:'عرض جميع المنتجات',groups:['دجاج التسمين','الدجاج البياض','الأمهات','منتجات الدواجن الأخرى'],ruminants:['خلطات المجترات','إضافات أعلاف المجترات الأخرى']}
+};
+const bkCardPhoto={bird:'poultry',fish:'fish',cow:'ruminant',drop:'liquid',mineral:'raw',molecule:'other'};
+function bkCategoryPhoto(id){
+ return /kanatli|poultry/.test(id)?'poultry':/balik|fish/.test(id)?'fish':/buyukbas|ruminant/.test(id)?'ruminant':/liquid/.test(id)?'liquid':/ham-maddeler|raw-materials/.test(id)?'raw':'other';
+}
+function bkModernForms(node){
+ const lang=node.lang||'tr',t=bkFieldLabels[lang];
+ for(const f of node.querySelectorAll('form[data-preview-form]')){
+  if(f.elements.position||f.dataset.bkModernForm)continue;
+  if(!f.querySelector('[name=message]')||!f.querySelector('[type=email]'))continue;
+  f.dataset.bkModernForm='1';f.classList.add('bk-modern-form');
+  const title=f.querySelector('h2'),consent=f.querySelector('.consent'),submit=f.querySelector('button[type=submit]'),status=f.querySelector('.form-status');
+  const formFields=[];
+  for(const [key,type,auto,max] of [['name','text','name',180],['company','text','organization',180],['country','text','country-name',120],['phone','tel','tel',80],['email','email','email',254],['message','textarea','off',3000]]){
+   const label=document.createElement('label');label.textContent=t[key];const input=document.createElement(type==='textarea'?'textarea':'input');
+   input.name=key;input.required=true;input.maxLength=max;input.autocomplete=auto;if(type!=='textarea')input.type=type;else{input.rows=4;label.className='full'}
+   if(type==='tel'||type==='email')input.dir='ltr';label.append(input);formFields.push(label);
+  }
+  const subj=document.createElement('input');subj.type='hidden';subj.name='subject';subj.value=t.subject;
+  f.replaceChildren(...[title,...formFields,subj,consent,submit,status].filter(Boolean));if(submit)submit.classList.add('full');if(status)status.classList.add('full');
+ }
+}
+let bkGroupIntent=null;
+function bkScrollSubgroup(){
+ if(!bkGroupIntent||location.hash.slice(1)!==bkGroupIntent.id)return;
+ const page=document.getElementById(bkGroupIntent.id),group=page?.querySelectorAll('main .seo-group')[bkGroupIntent.index];
+ if(!group)return;
+ bkGroupIntent=null;requestAnimationFrame(()=>requestAnimationFrame(()=>group.scrollIntoView({block:'start',behavior:'instant'})));
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest?.('a[data-bk-subgroup]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ bkGroupIntent={id:a.hash.slice(1),index:Number(a.dataset.bkSubgroup)};if(location.hash===a.hash)bkScrollSubgroup();
+},true);
+window.addEventListener('hashchange',()=>requestAnimationFrame(bkScrollSubgroup));
+function bkModernHeader(node,menu,top){
+ const lang=node.lang||'tr',t=bkFieldLabels[lang],head=menu.closest('.head');
+ const product=menu.querySelector('.bk-product-menu'),corporate=menu.querySelector(':scope > [data-bk-menu-host]:not(.bk-product-menu)');
+ const home=menu.querySelector('[data-bk-nav=home]');
+ if(product&&corporate)menu.insertBefore(product,corporate);
+ if(home&&product)menu.insertBefore(home,product);
+ const langs=menu.querySelector('.langs');
+ if(langs&&top){
+  langs.classList.add('bk-top-languages');
+  [...langs.querySelectorAll('a')].forEach((a,i)=>{a.setAttribute('aria-current',lang===['tr','en','ar'][i]?'page':'false');if(!a.querySelector('.v3-lang-text')){const label=document.createElement('span');label.className='v3-lang-text';label.textContent=['TR','EN','AR'][i];a.append(label)}});
+  top.append(langs);
+ }
+ if(top&&head){const wrapper=document.createElement('div');wrapper.className='bk-sticky-header';top.before(wrapper);wrapper.append(top,head)}
+ const corpButton=corporate?.querySelector('.bk-disclosure-button');if(corpButton){for(const n of [...corpButton.childNodes])if(n.nodeType===3)n.textContent=n.textContent.replace(/[▾▼⌄]/g,'').trim();const caret=document.createElement('i');caret.className='bk-product-caret';caret.setAttribute('aria-hidden','true');corpButton.append(caret)}
+ const drop=product?.querySelector('.drop');
+ if(!drop)return;
+ const links=[...drop.querySelectorAll(':scope>a')];
+ if(!links.length)return;
+ const mega=document.createElement('div');mega.className='bk-mega';const left=document.createElement('div');left.className='bk-mega-left';const right=document.createElement('div');right.className='bk-mega-right';
+ const makeSub=(href,label,i)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.dataset.bkSubgroup=i;return a};
+ let selected=-1;
+ const select=(index)=>{
+  if(selected===index)return;selected=index;
+  const a=links[index],key=bkCategoryPhoto(a.hash);
+  for(const [i,row] of [...left.children].entries())row.classList.toggle('bk-mega-active',i===index);
+  const img=document.createElement('img');img.loading='lazy';img.src='assets/category-card-'+key+'-v1.webp';img.alt='';img.decoding='async';
+  const title=document.createElement('h3');title.textContent=a.textContent.trim();
+  const all=document.createElement('a');all.href=a.getAttribute('href');all.textContent=t.all+' →';all.className='bk-mega-all';
+  const list=document.createElement('div');list.className='bk-mega-subs';
+  const names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
+  names.forEach((name,i)=>list.append(makeSub(a.getAttribute('href'),name,i)));
+  right.replaceChildren(img,title,list,all);
+ };
+ links.forEach((a,i)=>{const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>select(i));row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
+ mega.append(left,right);drop.replaceChildren(mega);drop.classList.add('bk-mega-drop');select(0);
+ // Keep product links available in the footer quick menu with no duplicate route.
+ const footer=[...node.querySelectorAll('footer .foot a')].find(a=>a.hash.slice(1)===bkProductOverview[lang]);
+ if(footer){const details=document.createElement('details');details.className='bk-footer-products';const summary=document.createElement('summary');summary.textContent=t.show;details.append(summary);
+ for(const a of links){const item=a.cloneNode(true);details.append(item);if(bkCategoryPhoto(a.hash)==='poultry'){const nested=document.createElement('details'),s=document.createElement('summary');s.textContent=t.show;nested.append(s);t.groups.forEach((g,i)=>nested.append(makeSub(a.getAttribute('href'),g,i)));details.append(nested)}}
+ footer.after(details)}
+}
+function bkModernCategoryCards(node){
+ const lang=node.lang||'tr';if(node.id!==bkProductOverview[lang])return;
+ for(const card of node.querySelectorAll('.homegrid .cat')){
+  const key=bkCardPhoto[card.dataset.v4Scene];if(!key)continue;
+  const a=card.querySelector(':scope>a'),img=a?.querySelector('img');if(!img)continue;
+  img.src='assets/category-card-'+key+'-v1.webp';img.removeAttribute('data-img');img.removeAttribute('data-shared-src');img.loading='lazy';img.decoding='async';img.style.setProperty('content','normal','important');card.classList.add('bk-photo-card');
+ }
+}
+
 function bkDecorateHeader(node){
  const menu=node.querySelector('.head .menu');
  if(!menu||menu.dataset.bkHeaderIcons)return;
@@ -130,6 +219,7 @@ function bkDecorateHeader(node){
   phone.classList.add('bk-top-whatsapp');phone.href='https://wa.me/905396110188';phone.target='_blank';phone.rel='noopener noreferrer';phone.title='WhatsApp +90 539 611 01 88';phone.setAttribute('aria-label',phone.title);
   phone.replaceChildren(make('phone'),document.createTextNode('WhatsApp +90 539 611 01 88'));
  }
+ bkModernHeader(node,menu,top);
 }
 
 
@@ -166,6 +256,8 @@ function bkRevisePage(node){
   }
  }
  bkDecorateHeader(node);
+ bkModernForms(node);
+ bkModernCategoryCards(node);
  bkExperience(node);
  // Keep the main Birtox pack and the one canonical liquid Birvit Amino record.
  for(const card of node.querySelectorAll('main .card')){
@@ -326,7 +418,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=28'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=29'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

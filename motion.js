@@ -55,6 +55,7 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(f.dataset.sending||document.body.classList.contains('bk-pick'))return
  const fields=Object.fromEntries(new FormData(f)),email=f.querySelector('[type=email]').value.trim(),kind=f.closest('.news')?'newsletter':f.elements.position?'career':'contact'
  delete fields.email;fields.lang=f.closest('.screen').lang
+ if(kind==='contact'&&f.dataset.bkModernForm){const labels={tr:['Şirket','Ülke','Telefon'],en:['Company','Country','Phone'],ar:['الشركة','الدولة','الهاتف']}[fields.lang];fields.message=labels.map((label,i)=>label+': '+String(fields[['company','country','phone'][i]]||'').trim()).join('\n')+'\n\n'+fields.message;}
  if(f.querySelector('[type=checkbox]'))fields.consent=true
  const b=f.querySelector('button'),out=f.querySelector('.form-status')||f.closest('.news').querySelector('.notice')
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
@@ -177,9 +178,9 @@ window.addEventListener('hashchange',setup);setup()
 /* Product quotation: one reusable, accessible dialog for every localized catalogue page. */
 (()=>{
  const strings={
- tr:{title:'Teklif Al',name:'Adınız Soyadınız',email:'E-posta adresiniz',phone:'Telefon numaranız',message:'Mesajınız',send:'Teklif talebini gönder',close:'Kapat',subject:'Teklif talebi',product:'Ürün',link:'Ürün bağlantısı',sending:'Gönderiliyor…',success:'Teklif talebiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.',error:'Talep doğrulanamadı. Bilgilerinizi kontrol edip 20 saniye sonra yeniden deneyin.',privacy:'Bilgileriniz teklif talebinize dönüş yapmak için kullanılır.'},
- en:{title:'Request a Quote',name:'Full name',email:'Email address',phone:'Phone number',message:'Your message',send:'Send quote request',close:'Close',subject:'Quote request',product:'Product',link:'Product link',sending:'Sending…',success:'Your quote request has been received. We will contact you soon.',error:'Could not confirm the request. Check your details and try again in 20 seconds.',privacy:'Your details will be used to respond to your quote request.'},
- ar:{title:'طلب عرض سعر',name:'الاسم الكامل',email:'البريد الإلكتروني',phone:'رقم الهاتف',message:'رسالتك',send:'إرسال طلب عرض السعر',close:'إغلاق',subject:'طلب عرض سعر',product:'المنتج',link:'رابط المنتج',sending:'جارٍ الإرسال…',success:'تم استلام طلب عرض السعر. سنتواصل معك قريبًا.',error:'تعذر تأكيد الطلب. تحقق من بياناتك وحاول مرة أخرى بعد 20 ثانية.',privacy:'ستُستخدم بياناتك للرد على طلب عرض السعر.'}
+ tr:{title:'Teklif Al',name:'Ad Soyad',company:'Şirket',country:'Ülke',email:'E-posta adresiniz',phone:'Telefon numaranız',message:'Sorunuz / Yorumunuz',send:'Teklif talebini gönder',close:'Kapat',subject:'Teklif talebi',product:'Ürün',link:'Ürün bağlantısı',sending:'Gönderiliyor…',success:'Teklif talebiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.',error:'Talep doğrulanamadı. Bilgilerinizi kontrol edip 20 saniye sonra yeniden deneyin.',privacy:'Bilgileriniz teklif talebinize dönüş yapmak için kullanılır.'},
+ en:{title:'Request a Quote',name:'Full name',company:'Company',country:'Country',email:'Email address',phone:'Phone number',message:'Your question / comment',send:'Send quote request',close:'Close',subject:'Quote request',product:'Product',link:'Product link',sending:'Sending…',success:'Your quote request has been received. We will contact you soon.',error:'Could not confirm the request. Check your details and try again in 20 seconds.',privacy:'Your details will be used to respond to your quote request.'},
+ ar:{title:'طلب عرض سعر',name:'الاسم الكامل',company:'الشركة',country:'الدولة',email:'البريد الإلكتروني',phone:'رقم الهاتف',message:'سؤالك / تعليقك',send:'إرسال طلب عرض السعر',close:'إغلاق',subject:'طلب عرض سعر',product:'المنتج',link:'رابط المنتج',sending:'جارٍ الإرسال…',success:'تم استلام طلب عرض السعر. سنتواصل معك قريبًا.',error:'تعذر تأكيد الطلب. تحقق من بياناتك وحاول مرة أخرى بعد 20 ثانية.',privacy:'ستُستخدم بياناتك للرد على طلب عرض السعر.'}
  };
  const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
  const style=make('style');style.textContent=`
@@ -234,18 +235,18 @@ window.addEventListener('hashchange',setup);setup()
   item.append(make('strong','bkq-name',product));
   const form=make('form');const field=(key,label,type,max,required=true)=>{
    const l=make('label','',label),i=make(type==='textarea'?'textarea':'input');i.name=key;i.maxLength=max;i.required=required;if(type!=='textarea')i.type=type;
-   if(key==='phone'){i.autocomplete='tel';i.dir='ltr'}if(key==='name')i.autocomplete='name';if(key==='email'){i.autocomplete='email';i.dir='ltr'}
+   if(key==='company')i.autocomplete='organization';if(key==='country')i.autocomplete='country-name';if(key==='phone'){i.autocomplete='tel';i.dir='ltr'}if(key==='name')i.autocomplete='name';if(key==='email'){i.autocomplete='email';i.dir='ltr'}
    l.append(i);form.append(l);return i
   };
-  const name=field('name',t.name,'text',180),email=field('email',t.email,'email',254),phone=field('phone',t.phone,'tel',80),message=field('message',t.message,'textarea',3000,false);
+  const name=field('name',t.name,'text',180),company=field('company',t.company,'text',180),country=field('country',t.country,'text',120),phone=field('phone',t.phone,'tel',80),email=field('email',t.email,'email',254),message=field('message',t.message,'textarea',3000,true);
   const send=make('button','bkq-submit',t.send);send.type='submit';
   const out=make('p','bkq-status');out.setAttribute('role','status');out.setAttribute('aria-live','polite');form.append(make('p','bkq-privacy',t.privacy),send,out);
   form.addEventListener('submit',async e=>{
    e.preventDefault();if(pending)return;
-   for(const input of [name,email,phone]){if(!input.value.trim()){input.focus();return}}
+   for(const input of [name,company,country,phone,email,message]){if(!input.value.trim()){input.focus();return}}
    if(!form.reportValidity())return;
    pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
-   const fields={name:name.value.trim(),phone:phone.value.trim(),subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n\n'+message.value.trim(),lang};
+   const fields={name:name.value.trim(),company:company.value.trim(),country:country.value.trim(),phone:phone.value.trim(),subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+phone.value.trim()+'\n\n'+message.value.trim(),lang};
    try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
    catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
    finally{pending=false;x.disabled=false}
