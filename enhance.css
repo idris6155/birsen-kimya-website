@@ -325,3 +325,10 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
  html body .screen :is(.btn,.more){transition-duration:.3s!important;transition-timing-function:ease-in-out!important}
  html body .screen :is(.btn:hover,.more:hover,.btn:focus-visible,.more:focus-visible){transform:scale(1.03)!important}
 }
+
+/* Homepage: match the approved product-image hover, without changing product pages. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html body .screen[data-corp-page="home"] .corp-main :is(.bk-category-icon,.bk-why-icon,.bk-stat-icon,.bk-view,.corp-btn,.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img){transition:scale .3s cubic-bezier(.25,.55,.35,1),clip-path .3s cubic-bezier(.25,.55,.35,1),background-color .24s,color .24s,border-color .24s!important}
+ html body .screen[data-corp-page="home"] .corp-main :is(.bk-category:hover .bk-category-icon,.bk-why-item:hover .bk-why-icon,.bk-stat:hover .bk-stat-icon,.bk-category:hover .bk-view,.bk-category:focus-visible .bk-view,.corp-btn:hover,.corp-btn:focus-visible,.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img){scale:1.025!important}
+ html body .screen[data-corp-page="home"] .corp-category:hover:before{transform:scale(1.025)!important}
+}
