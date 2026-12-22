@@ -207,7 +207,9 @@ function bkMoveHeaderContacts(node,top){
  const addr=top.querySelector('.bk-top-address'),wa=top.querySelector('.bk-top-whatsapp'),mail=node.querySelector('footer .foot a[href^="mailto:"]'),column=mail?.closest('section');
  if(!column)return;
  if(addr){const heading=column.querySelector('h3'),textNodes=[...column.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(textNodes.length)textNodes[0].replaceWith(addr);else heading?.after(addr);addr.className='bk-footer-map';}
- if(wa){wa.className='bk-footer-whatsapp';mail.after(wa)}
+ const whatsapp=wa||column.querySelector('a[href*="wa.me/"]')||document.createElement('a');
+ whatsapp.className='bk-footer-whatsapp';whatsapp.href='https://wa.me/905396110188';whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.setAttribute('aria-label','WhatsApp +90 539 611 01 88');
+ const label=document.createElement('span'),number=document.createElement('strong');label.textContent='WhatsApp:';number.textContent='+90 539 611 01 88';number.dir='ltr';whatsapp.replaceChildren(label,number);mail.after(whatsapp);
 }
 
 function bkModernForms(node){
@@ -240,10 +242,15 @@ document.addEventListener('click',e=>{
  bkGroupIntent={id:a.hash.slice(1),index:Number(a.dataset.bkSubgroup)};if(location.hash===a.hash)bkScrollSubgroup();
 },true);
 window.addEventListener('hashchange',()=>requestAnimationFrame(bkScrollSubgroup));
+
+function bkCloseFooterMenus(){document.querySelectorAll('[data-bk-foot-open="1"]').forEach(w=>{w.dataset.bkFootOpen='0';w.querySelector(':scope > button')?.setAttribute('aria-expanded','false');const d=w.querySelector(':scope > .bk-foot-flyout');if(d)d.hidden=true})}
+document.addEventListener('click',e=>{if(!e.target.closest?.('.bk-foot-nav')||e.target.closest?.('.bk-foot-nav a'))bkCloseFooterMenus()});
+window.addEventListener('hashchange',bkCloseFooterMenus);window.addEventListener('blur',bkCloseFooterMenus);window.addEventListener('resize',bkCloseFooterMenus,{passive:true});
 function bkModernHeader(node,menu,top){
  const lang=node.lang||'tr',t=bkFieldLabels[lang],head=menu.closest('.head');
  const product=menu.querySelector('.bk-product-menu'),corporate=menu.querySelector(':scope > [data-bk-menu-host]:not(.bk-product-menu)');
  const home=menu.querySelector('[data-bk-nav=home]');
+ menu.querySelector('[data-bk-nav=career]')?.remove();
  if(product&&corporate)menu.insertBefore(product,corporate);
  if(home&&product)menu.insertBefore(home,product);
  const langs=menu.querySelector('.langs');
@@ -275,11 +282,35 @@ function bkModernHeader(node,menu,top){
  };
  links.forEach((a,i)=>{const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>select(i));row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
  mega.append(left,right);drop.replaceChildren(mega);drop.classList.add('bk-mega-drop');select(0);
- // Keep product links available in the footer quick menu with no duplicate route.
+ // Footer flyouts: the text navigates, the arrow also supports touch and keyboard.
  const footer=[...node.querySelectorAll('footer .foot a')].find(a=>a.hash.slice(1)===bkProductOverview[lang]);
- if(footer){const details=document.createElement('details');details.className='bk-footer-products';const summary=document.createElement('summary');summary.textContent=t.show;details.append(summary);
- for(const a of links){const item=a.cloneNode(true);details.append(item);if(bkCategoryPhoto(a.hash)==='poultry'){const nested=document.createElement('details'),s=document.createElement('summary');s.textContent=t.show;nested.append(s);t.groups.forEach((g,i)=>nested.append(makeSub(a.getAttribute('href'),g,i)));details.append(nested)}}
- footer.after(details)}
+ if(footer){
+  const host=document.createElement('div');host.className='bk-foot-nav';
+  const panel=document.createElement('div');panel.className='bk-foot-flyout';panel.id=node.id+'-foot-products';
+  const toggle=(wrapper,anchor,drop)=>{
+   const button=document.createElement('button');button.type='button';button.className='bk-foot-arrow';button.textContent='›';
+   button.setAttribute('aria-label',t.show+': '+anchor.textContent.trim());button.setAttribute('aria-controls',drop.id);button.setAttribute('aria-expanded','false');
+   wrapper.dataset.bkFootOpen='0';drop.hidden=true;
+   const set=open=>{wrapper.dataset.bkFootOpen=open?'1':'0';button.setAttribute('aria-expanded',String(open));drop.hidden=!open;if(!open)drop.querySelectorAll('[data-bk-foot-open="1"]').forEach(w=>{w.dataset.bkFootOpen='0';w.querySelector(':scope > button')?.setAttribute('aria-expanded','false');const d=w.querySelector(':scope > .bk-foot-flyout');if(d)d.hidden=true})};
+   const hover=e=>bkDesktopNav()&&e.pointerType!=='touch';
+   wrapper.addEventListener('pointerenter',e=>{if(hover(e))set(true)});
+   wrapper.addEventListener('pointerleave',e=>{if(hover(e))set(false)});
+   wrapper.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))set(true)});
+   wrapper.addEventListener('focusout',e=>{if(!wrapper.contains(e.relatedTarget)&&!wrapper.matches(':hover'))set(false)});
+   button.addEventListener('click',e=>{if(bkDesktopNav()&&e.detail>0)set(true);else set(wrapper.dataset.bkFootOpen!=='1')});
+   wrapper.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrapper.dataset.bkFootOpen==='1'){e.stopPropagation();set(false);button.focus()}});
+   wrapper.append(anchor,button,drop);
+  };
+  footer.before(host);
+  for(const [i,a] of links.entries()){
+   const item=a.cloneNode(true),key=bkCategoryPhoto(a.hash),names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
+   if(!names.length){panel.append(item);continue}
+   const row=document.createElement('div');row.className='bk-foot-row';const nested=document.createElement('div');nested.className='bk-foot-flyout bk-foot-nested';nested.id=node.id+'-foot-sub-'+i;
+   names.forEach((g,j)=>nested.append(makeSub(a.getAttribute('href'),g,j)));
+   toggle(row,item,nested);panel.append(row)
+  }
+  toggle(host,footer,panel)
+ }
 }
 function bkModernCategoryCards(node){
  const lang=node.lang||'tr';if(node.id!==bkProductOverview[lang])return;
