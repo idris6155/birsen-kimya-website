@@ -101,6 +101,116 @@ const bkCardPhoto={bird:'poultry',fish:'fish',cow:'ruminant',drop:'liquid',miner
 function bkCategoryPhoto(id){
  return /kanatli|poultry/.test(id)?'poultry':/balik|fish/.test(id)?'fish':/buyukbas|ruminant/.test(id)?'ruminant':/liquid/.test(id)?'liquid':/ham-maddeler|raw-materials/.test(id)?'raw':'other';
 }
+
+/* Country selector with ISO region names and international calling prefixes.
+   Prefixes are country-level codes; NANP members use +1. */
+const bkCallingGroups={
+'1':'US CA AG AI AS BB BM BS DM DO GD GU JM KN KY LC MP MS PR SX TC TT VC VG VI',
+'7':'KZ RU','20':'EG','27':'ZA','30':'GR','31':'NL','32':'BE','33':'FR','34':'ES','36':'HU','39':'IT VA','40':'RO','41':'CH','43':'AT','44':'GB GG IM JE','45':'DK','46':'SE','47':'NO SJ','48':'PL','49':'DE',
+'51':'PE','52':'MX','53':'CU','54':'AR','55':'BR','56':'CL','57':'CO','58':'VE','60':'MY','61':'AU CC CX','62':'ID','63':'PH','64':'NZ PN','65':'SG','66':'TH','81':'JP','82':'KR','84':'VN','86':'CN','90':'TR','91':'IN','92':'PK','93':'AF','94':'LK','95':'MM','98':'IR',
+'211':'SS','212':'MA EH','213':'DZ','216':'TN','218':'LY','220':'GM','221':'SN','222':'MR','223':'ML','224':'GN','225':'CI','226':'BF','227':'NE','228':'TG','229':'BJ','230':'MU','231':'LR','232':'SL','233':'GH','234':'NG','235':'TD','236':'CF','237':'CM','238':'CV','239':'ST','240':'GQ','241':'GA','242':'CG','243':'CD','244':'AO','245':'GW','246':'IO','247':'AC','248':'SC','249':'SD','250':'RW','251':'ET','252':'SO','253':'DJ','254':'KE','255':'TZ','256':'UG','257':'BI','258':'MZ','260':'ZM','261':'MG','262':'RE YT TF','263':'ZW','264':'NA','265':'MW','266':'LS','267':'BW','268':'SZ','269':'KM','290':'SH TA','291':'ER','297':'AW','298':'FO','299':'GL',
+'350':'GI','351':'PT','352':'LU','353':'IE','354':'IS','355':'AL','356':'MT','357':'CY','358':'FI AX','359':'BG','370':'LT','371':'LV','372':'EE','373':'MD','374':'AM','375':'BY','376':'AD','377':'MC','378':'SM','380':'UA','381':'RS','382':'ME','383':'XK','385':'HR','386':'SI','387':'BA','389':'MK','420':'CZ','421':'SK','423':'LI',
+'500':'FK GS','501':'BZ','502':'GT','503':'SV','504':'HN','505':'NI','506':'CR','507':'PA','508':'PM','509':'HT','590':'GP BL MF','591':'BO','592':'GY','593':'EC','594':'GF','595':'PY','596':'MQ','597':'SR','598':'UY','599':'BQ CW',
+'670':'TL','672':'NF AQ','673':'BN','674':'NR','675':'PG','676':'TO','677':'SB','678':'VU','679':'FJ','680':'PW','681':'WF','682':'CK','683':'NU','685':'WS','686':'KI','687':'NC','688':'TV','689':'PF','690':'TK','691':'FM','692':'MH',
+'850':'KP','852':'HK','853':'MO','855':'KH','856':'LA','880':'BD','886':'TW','960':'MV','961':'LB','962':'JO','963':'SY','964':'IQ','965':'KW','966':'SA','967':'YE','968':'OM','970':'PS','971':'AE','972':'IL','973':'BH','974':'QA','975':'BT','976':'MN','977':'NP','992':'TJ','993':'TM','994':'AZ','995':'GE','996':'KG','998':'UZ'
+};
+const bkDialByRegion=Object.fromEntries(Object.entries(bkCallingGroups).flatMap(([code,regions])=>regions.split(' ').map(region=>[region,'+'+code])));
+const bkInternationalText={
+ tr:{choose:'Ülke seçiniz',code:'Ülke telefon kodu',phone:'Telefon numaranız',email:'ad@firma.com',invalid:'Geçerli bir telefon numarası giriniz.',emailInvalid:'Geçerli bir e-posta adresi giriniz.',optional:'İsteğe bağlı'},
+ en:{choose:'Select country',code:'Country calling code',phone:'Phone number',email:'name@company.com',invalid:'Enter a valid phone number.',emailInvalid:'Enter a valid email address.',optional:'Optional'},
+ ar:{choose:'اختر الدولة',code:'رمز الاتصال الدولي',phone:'رقم الهاتف',email:'name@company.com',invalid:'أدخل رقم هاتف صالحًا.',emailInvalid:'أدخل بريدًا إلكترونيًا صالحًا.',optional:'اختياري'}
+};
+function bkInternationalFields(form,country,phone,email,message,lang){
+ if(!country||!phone||!email||form.dataset.bkIntl)return;
+ form.dataset.bkIntl='1';const t=bkInternationalText[lang]||bkInternationalText.tr;
+ const labels=new Intl.DisplayNames([lang],{type:'region'});
+ const list=Object.entries(bkDialByRegion).map(([id,dial])=>({id,dial,name:labels.of(id)})).sort((a,b)=>a.name.localeCompare(b.name,lang));
+ const option=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o};
+ const select=document.createElement('select');select.name='country';select.required=true;select.autocomplete='country-name';select.className='bk-country-select';select.append(option('',t.choose));
+ const dial=document.createElement('select');dial.required=true;dial.className='bk-dial-select';dial.dir='ltr';dial.setAttribute('aria-label',t.code);dial.append(option('','+'));
+ for(const c of list){const o=option(c.name,c.name);o.dataset.region=c.id;select.append(o);dial.append(option(c.id,c.id+' '+c.dial));}
+ country.replaceWith(select);
+ const group=document.createElement('span');group.className='bk-phone-field';const full=document.createElement('input');full.type='hidden';full.name='phone';
+ phone.removeAttribute('name');phone.required=true;phone.autocomplete='tel-national';phone.inputMode='tel';phone.placeholder='555 123 4567';phone.maxLength=30;phone.before(group);group.append(dial,phone,full);
+ const sync=()=>{
+  const prefix=bkDialByRegion[dial.value]||'',raw=phone.value.trim(),rawDigits=raw.replace(/\D/g,'');let digits=rawDigits;
+  if(raw.startsWith('+')&&prefix&&rawDigits.startsWith(prefix.slice(1)))digits=rawDigits.slice(prefix.length-1);
+  if(digits[0]==='0'&&!['IT','VA','SM'].includes(dial.value))digits=digits.slice(1);
+  const good=prefix&&digits.length>=5&&prefix.length-1+digits.length<=15&&/^[+\d\s().-]+$/.test(raw)&&(!raw.startsWith('+')||rawDigits.startsWith(prefix.slice(1)));
+  phone.setCustomValidity(raw&&!good?t.invalid:'');full.value=good?prefix+digits:'';
+ };
+ select.addEventListener('change',()=>{dial.value=select.selectedOptions[0]?.dataset.region||'';sync()});
+ dial.addEventListener('change',sync);phone.addEventListener('input',sync);
+ form.addEventListener('submit',e=>{sync();if(!full.value){e.preventDefault();e.stopImmediatePropagation();form.reportValidity();}},true);
+ form.addEventListener('reset',()=>queueMicrotask(()=>{dial.value='';sync();email.setCustomValidity('')}));
+ email.required=true;email.placeholder=t.email;email.autocomplete='email';
+ email.addEventListener('input',()=>email.setCustomValidity(email.value&&!/^[^\s@]+@[^\s@]+\.[^\s@.]+$/.test(email.value.trim())?t.emailInvalid:''));
+ if(message){message.required=false;message.placeholder=t.optional;}
+ return {country:select,phone,fullPhone:full,email,message};
+}
+
+
+const bkDetailText={
+ tr:{info:'Ürün Bilgileri',usage:'Kullanım',pack:'Ambalaj',zoom:'Görseli büyüt',close:'Kapat',packNote:'Ambalaj seçenekleri ve güncel ürün bilgileri için teklif talebinde bulunabilirsiniz.'},
+ en:{info:'Product Information',usage:'Usage',pack:'Packaging',zoom:'Enlarge image',close:'Close',packNote:'Request a quote for packaging options and current product information.'},
+ ar:{info:'معلومات المنتج',usage:'الاستخدام',pack:'التعبئة',zoom:'تكبير الصورة',close:'إغلاق',packNote:'اطلب عرض سعر لمعرفة خيارات التعبئة ومعلومات المنتج الحالية.'}
+};
+const bkPoultryImages=['broiler','layer','breeder'];
+function bkModernDetail(node){
+ const detail=node.querySelector('.detail.wrap'),copy=detail?.querySelector('.copy'),pack=detail?.querySelector('.pack'),hero=node.querySelector('main>.hero');
+ if(!copy||!pack||!hero||detail.dataset.bkDetail)return;
+ detail.dataset.bkDetail='1';node.classList.add('bk-product-detail');const lang=node.lang||'tr',t=bkDetailText[lang];
+ const id=node.id,theme=node.dataset.theme||pack.dataset.theme;
+ const kind=detail.classList.contains('liquid-detail')?'liquid':/breeder/.test(id)||theme==='breeder'?'breeder':/layer/.test(id)||theme==='egg'?'layer':/kanatli/.test(id)?'broiler':null;
+ if(kind)node.style.setProperty('--bk-detail-photo','url("assets/category-'+kind+'-detail-v2.webp")');
+ else if(/diger-yem-katki/.test(id))node.style.setProperty('--bk-detail-photo','url("assets/category-other-field-v1.webp")');
+ const mk=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt)el.textContent=txt;return el};
+ const title=copy.querySelector(':scope>h2')||mk('h2','',hero.querySelector('h1')?.textContent||'');
+ const intro=copy.querySelector(':scope>.word-description');
+ const groupHeading=[...copy.children].find(el=>el.matches('h3,h4')&&/ürün grubu|product group|مجموعة المنتج/i.test(el.textContent.trim()));
+ const groupName=groupHeading?.nextElementSibling?.textContent.trim()||node.querySelector('.crumb a:last-of-type')?.textContent.trim()||'';
+ if(groupName){const sub=mk('p','bk-detail-subtitle',groupName);hero.append(sub)}
+ const productMeta=groupName?mk('p','bk-detail-group',groupName):null;
+ const actions=mk('div','bk-detail-actions'),offer=pack.querySelector('.offer');
+ if(offer)actions.append(offer);
+ const jump=mk('button','bk-detail-more',t.info);jump.type='button';actions.append(jump);
+ const tabs=mk('div','bk-detail-tabs'),bar=mk('div','bk-detail-tabbar');bar.setAttribute('role','tablist');bar.setAttribute('aria-label',t.info);
+ const panels=[t.info,t.usage,t.pack].map((text,i)=>{const pane=mk('div','bk-detail-pane');pane.id=node.id+'-tab-'+i;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',pane.id+'-label');return pane});
+ let paneIndex=0;
+ for(const child of [...copy.children]){
+  if(child===title||child===intro)continue;
+  if(child.matches('h3,h4')){
+   const label=child.textContent.trim();
+   paneIndex=/ambalaj|packaging|packing|التعبئة|العبوة|التغليف/i.test(label)?2:/kullanım|usage|dosage|directions|application|warning|storage|uyarı|saklama|الاستخدام|الاستعمال|جرعة|الجرعات|تحذير|التخزين/i.test(label)?1:0;
+  }else if(child.matches('.seo-copy'))paneIndex=0;
+  panels[paneIndex].append(child);
+ }
+ if(!panels[0].children.length&&intro)panels[0].append(intro.cloneNode(true));
+ if(!panels[1].children.length){const usage=panels[0].querySelector('h3,h4');if(!usage){const note=mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]);panels[1].append(note)}else{const use=[...panels[0].querySelectorAll('h3,h4')].find(el=>/kullanım|usage|dosage|الاستخدام|جرعة/i.test(el.textContent));if(use){panels[1].append(use.cloneNode(true));for(let el=use.nextElementSibling;el&&!el.matches('h3,h4');el=el.nextElementSibling)panels[1].append(el.cloneNode(true));}else panels[1].append(mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]));}}
+ if(!panels[2].children.length)panels[2].append(mk('p','',t.packNote));
+ const buttons=[t.info,t.usage,t.pack].map((name,i)=>{const b=mk('button','',name);b.type='button';b.id=panels[i].id+'-label';b.setAttribute('role','tab');b.setAttribute('aria-controls',panels[i].id);b.addEventListener('click',()=>select(i));bar.append(b);return b});
+ function select(i,focus=false){buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});if(focus)buttons[i].focus()}
+ bar.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const cur=buttons.indexOf(document.activeElement);if(cur<0)return;e.preventDefault();const step=(e.key==='ArrowRight'?1:-1)*(lang==='ar'?-1:1);select(e.key==='Home'?0:e.key==='End'?2:(cur+step+3)%3,true)});
+ tabs.append(bar,...panels);select(0);jump.addEventListener('click',()=>{select(0,true);tabs.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ copy.replaceChildren(...[title,productMeta,intro,actions,tabs].filter(Boolean));
+ const frame=pack.querySelector('.frame');if(!frame)return;
+ const img=frame.querySelector('img'),raw=frame.querySelector('.bk-raw-swatch');if(!img&&!raw)return;
+ const zoom=mk('button','bk-detail-zoom');zoom.type='button';zoom.title=t.zoom;zoom.setAttribute('aria-label',t.zoom);zoom.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5M10.5 7.5v6M7.5 10.5h6"/></svg>';frame.append(zoom);
+ zoom.addEventListener('click',()=>{
+  if(document.querySelector('.bk-pack-zoom[open]'))return;
+  const dialog=mk('dialog','bk-pack-zoom'),close=mk('button','bk-pack-zoom-close','×');close.type='button';close.setAttribute('aria-label',t.close);dialog.setAttribute('aria-label',title.textContent);close.addEventListener('click',()=>dialog.close());
+  let media;if(raw)media=raw.cloneNode(true);else{media=mk('img');const c=getComputedStyle(img).content,m=c?.match(/^url\(["']?(.*?)["']?\)$/);media.src=m?.[1]||img.currentSrc||img.src;media.alt=img.alt||title.textContent}
+  dialog.append(close,media);document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{dialog.remove();zoom.focus()});dialog.showModal();
+ });
+}
+function bkMoveHeaderContacts(node,top){
+ if(!top)return;
+ const addr=top.querySelector('.bk-top-address'),wa=top.querySelector('.bk-top-whatsapp'),mail=node.querySelector('footer .foot a[href^="mailto:"]'),column=mail?.closest('section');
+ if(!column)return;
+ if(addr){const heading=column.querySelector('h3'),textNodes=[...column.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(textNodes.length)textNodes[0].replaceWith(addr);else heading?.after(addr);addr.className='bk-footer-map';}
+ if(wa){wa.className='bk-footer-whatsapp';mail.after(wa)}
+}
+
 function bkModernForms(node){
  const lang=node.lang||'tr',t=bkFieldLabels[lang];
  for(const f of node.querySelectorAll('form[data-preview-form]')){
@@ -111,11 +221,12 @@ function bkModernForms(node){
   const formFields=[];
   for(const [key,type,auto,max] of [['name','text','name',180],['company','text','organization',180],['country','text','country-name',120],['phone','tel','tel',80],['email','email','email',254],['message','textarea','off',3000]]){
    const label=document.createElement('label');label.textContent=t[key];const input=document.createElement(type==='textarea'?'textarea':'input');
-   input.name=key;input.required=true;input.maxLength=max;input.autocomplete=auto;if(type!=='textarea')input.type=type;else{input.rows=4;label.className='full'}
+   input.name=key;input.required=key!=='message';input.maxLength=max;input.autocomplete=auto;if(type!=='textarea')input.type=type;else{input.rows=4;label.className='full'}
    if(type==='tel'||type==='email')input.dir='ltr';label.append(input);formFields.push(label);
   }
   const subj=document.createElement('input');subj.type='hidden';subj.name='subject';subj.value=t.subject;
   f.replaceChildren(...[title,...formFields,subj,consent,submit,status].filter(Boolean));if(submit)submit.classList.add('full');if(status)status.classList.add('full');
+  bkInternationalFields(f,f.elements.country,f.elements.phone,f.elements.email,f.elements.message,lang);
  }
 }
 let bkGroupIntent=null;
@@ -142,7 +253,7 @@ function bkModernHeader(node,menu,top){
   [...langs.querySelectorAll('a')].forEach((a,i)=>{a.setAttribute('aria-current',lang===['tr','en','ar'][i]?'page':'false');if(!a.querySelector('.v3-lang-text')){const label=document.createElement('span');label.className='v3-lang-text';label.textContent=['TR','EN','AR'][i];a.append(label)}});
   top.append(langs);
  }
- if(top&&head){const wrapper=document.createElement('div');wrapper.className='bk-sticky-header';top.before(wrapper);wrapper.append(top,head)}
+ if(top&&head){const wrapper=document.createElement('div');wrapper.className='bk-sticky-header';top.before(wrapper);wrapper.append(top,head);bkMoveHeaderContacts(node,top)}
  const corpButton=corporate?.querySelector('.bk-disclosure-button');if(corpButton){for(const n of [...corpButton.childNodes])if(n.nodeType===3)n.textContent=n.textContent.replace(/[▾▼⌄]/g,'').trim();const caret=document.createElement('i');caret.className='bk-product-caret';caret.setAttribute('aria-hidden','true');corpButton.append(caret)}
  const drop=product?.querySelector('.drop');
  if(!drop)return;
@@ -160,7 +271,7 @@ function bkModernHeader(node,menu,top){
   const all=document.createElement('a');all.href=a.getAttribute('href');all.textContent=t.all+' →';all.className='bk-mega-all';
   const list=document.createElement('div');list.className='bk-mega-subs';
   const names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
-  names.forEach((name,i)=>list.append(makeSub(a.getAttribute('href'),name,i)));
+  names.forEach((name,i)=>{const sub=makeSub(a.getAttribute('href'),name,i);if(key==='poultry'&&bkPoultryImages[i]){const set=()=>{img.src='assets/category-'+bkPoultryImages[i]+'-detail-v2.webp'};sub.addEventListener('pointerenter',set);sub.addEventListener('focus',set);sub.addEventListener('pointerleave',()=>{img.src='assets/category-card-poultry-v1.webp'});sub.addEventListener('blur',()=>{img.src='assets/category-card-poultry-v1.webp'})}list.append(sub)});
   right.replaceChildren(img,title,list,all);
  };
  links.forEach((a,i)=>{const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>select(i));row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
@@ -315,6 +426,7 @@ function bkRevisePage(node){
  }
  bkProductCertificates(node);
  bkCurrentQualityCertificates(node);
+ bkModernDetail(node);
  const related=node.querySelector('.related');if(related&&!related.querySelector('.card'))related.hidden=true;
 }
 
@@ -418,7 +530,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=29'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=30'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

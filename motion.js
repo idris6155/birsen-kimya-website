@@ -238,15 +238,16 @@ window.addEventListener('hashchange',setup);setup()
    if(key==='company')i.autocomplete='organization';if(key==='country')i.autocomplete='country-name';if(key==='phone'){i.autocomplete='tel';i.dir='ltr'}if(key==='name')i.autocomplete='name';if(key==='email'){i.autocomplete='email';i.dir='ltr'}
    l.append(i);form.append(l);return i
   };
-  const name=field('name',t.name,'text',180),company=field('company',t.company,'text',180),country=field('country',t.country,'text',120),phone=field('phone',t.phone,'tel',80),email=field('email',t.email,'email',254),message=field('message',t.message,'textarea',3000,true);
+  const name=field('name',t.name,'text',180),company=field('company',t.company,'text',180),countryInput=field('country',t.country,'text',120),phone=field('phone',t.phone,'tel',80),email=field('email',t.email,'email',254),message=field('message',t.message,'textarea',3000,false);
+  const intl=bkInternationalFields(form,countryInput,phone,email,message,lang),country=intl.country;
   const send=make('button','bkq-submit',t.send);send.type='submit';
   const out=make('p','bkq-status');out.setAttribute('role','status');out.setAttribute('aria-live','polite');form.append(make('p','bkq-privacy',t.privacy),send,out);
   form.addEventListener('submit',async e=>{
    e.preventDefault();if(pending)return;
-   for(const input of [name,company,country,phone,email,message]){if(!input.value.trim()){input.focus();return}}
+   for(const input of [name,company,country,phone,email]){if(!input.value.trim()){input.focus();return}}
    if(!form.reportValidity())return;
    pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
-   const fields={name:name.value.trim(),company:company.value.trim(),country:country.value.trim(),phone:phone.value.trim(),subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+phone.value.trim()+'\n\n'+message.value.trim(),lang};
+   const fields={name:name.value.trim(),company:company.value.trim(),country:country.value.trim(),phone:intl.fullPhone.value,subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+intl.fullPhone.value+'\n\n'+message.value.trim(),lang};
    try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
    catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
    finally{pending=false;x.disabled=false}
@@ -254,7 +255,7 @@ window.addEventListener('hashchange',setup);setup()
   layout.append(item,form);shell.append(x,title,layout);dialog.replaceChildren(shell);dialog.showModal();name.focus()
  }
  document.addEventListener('click',e=>{
-  const a=e.target.closest?.('.screen .pack .offer');if(!a||e.defaultPrevented||document.body.classList.contains('bk-pick')||document.body.classList.contains('bk-admin-mode'))return;
+  const a=e.target.closest?.('.screen .detail .offer');if(!a||e.defaultPrevented||document.body.classList.contains('bk-pick')||document.body.classList.contains('bk-admin-mode'))return;
   const page=a.closest('.screen');if(!page)return;
   e.preventDefault();openQuote(a,page)
  },true);
