@@ -190,3 +190,9 @@ html body .bk-pack-zoom img[src*="assets/liquid-stbir.webp"]{transform:translate
 /* Non-destructive product photography toning; packaging art and source pixels unchanged. */
 html body .screen.bk-product-detail:not([id*="ham-maddeler"]):not([id*="raw-materials"]):not([data-theme="mineral"]) .detail:not(.liquid-detail) .pack .frame img:not([src*="assets/liquid-"]),
 html body .screen[id*="category--"]:not(.bk-liquid-list):not([id*="ham-maddeler"]):not([id*="raw-materials"]) main .seo-group .card .pic img:not([src*="assets/liquid-"]){filter:brightness(1.025) contrast(1.045)!important}
+
+/* Match the shallow detail banner with the wide, full-composition photographs. */
+html body .screen.bk-product-detail.v4-scene-page[style*="category-broiler-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-broiler-field-v1.webp")!important;background-position:center 42%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-layer-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-layer-field-v1.webp")!important;background-position:center 42%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-breeder-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-position:center 22%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-liquid-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-position:center 24%!important}
