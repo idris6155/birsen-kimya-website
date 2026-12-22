@@ -309,7 +309,7 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
   scale:1!important;
   transition:scale .85s cubic-bezier(.25,.55,.35,1)!important;
  }
- html body .screen main .cat:hover>a:first-child img{scale:1.025!important}
+ html body .screen main .cat:hover>a:first-child img{transform:none!important;scale:1.025!important}
  html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img){
   transition:scale .85s cubic-bezier(.25,.55,.35,1),clip-path .85s cubic-bezier(.25,.55,.35,1)!important;
  }
