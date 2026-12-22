@@ -79,10 +79,16 @@ function bkSEO(page){
 }
 /* English capital I in displayed product names only; translations and descriptions stay intact. */
 function bkNormalizeProductNames(page){
- const fix=el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const t=walker.currentNode;if(t.nodeValue.includes('İ'))t.nodeValue=t.nodeValue.replaceAll('İ','I')}for(const child of [el,...el.querySelectorAll('[alt],[title],[aria-label]')])for(const key of ['alt','title','aria-label'])if(child.hasAttribute(key))child.setAttribute(key,child.getAttribute(key).replaceAll('İ','I'))};
- if(page.querySelector('main .detail')){page.querySelectorAll('main>.hero h1,main .detail .pack h2,main .detail .copy>h2,main .detail .pack .frame img').forEach(fix);for(const crumb of page.querySelectorAll('main .crumb'))for(const t of crumb.childNodes)if(t.nodeType===Node.TEXT_NODE)t.nodeValue=t.nodeValue.replaceAll('İ','I')}
- for(const card of page.querySelectorAll('main .card')){const a=card.querySelector('.pic a[href^="#sayfa-"],a[href^="#sayfa-"]');if(!a||!/--[^-]/.test(a.hash)||a.hash.includes('category--'))continue;card.querySelectorAll('h2,h3,.pic').forEach(fix)}
+ if(!page)return;
+ const fix=el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const t=walker.currentNode;if(t.nodeValue.includes('İ'))t.nodeValue=t.nodeValue.replaceAll('İ','I')}for(const child of [el,...el.querySelectorAll('[alt],[title],[aria-label]')])for(const key of ['alt','title','aria-label'])if(child.hasAttribute(key)&&child.getAttribute(key).includes('İ'))child.setAttribute(key,child.getAttribute(key).replaceAll('İ','I'))};
+ if(page.querySelector('main .detail')){page.querySelectorAll('main>.hero h1,main .detail .pack h2,main .detail .copy>h2,main .detail .pack .frame img').forEach(fix);for(const crumb of page.querySelectorAll('main .crumb'))for(const t of crumb.childNodes)if(t.nodeType===Node.TEXT_NODE&&t.nodeValue.includes('İ'))t.nodeValue=t.nodeValue.replaceAll('İ','I')}
+ for(const heading of page.querySelectorAll('main .card h3,main .card h2')){const a=heading.querySelector('a[href^="#sayfa-"]')||heading.closest('.card')?.querySelector('.pic a[href^="#sayfa-"]');const hash=a?.getAttribute('href')||'';if(!/--[^-]/.test(hash)||hash.includes('category--'))continue;fix(heading);const pic=heading.closest('.card')?.querySelector('.pic');if(pic)fix(pic)}
 }
+const bkProductNameTarget=()=>document.getElementById(location.hash.slice(1)||'sayfa-giris');
+let bkNameFrame=0;
+function bkScheduleProductNames(){if(bkNameFrame)return;bkNameFrame=requestAnimationFrame(()=>{bkNameFrame=0;bkNormalizeProductNames(bkProductNameTarget())})}
+new MutationObserver(records=>{const page=bkProductNameTarget();if(page&&records.some(r=>page.contains(r.target)||Array.from(r.addedNodes).some(n=>n===page||n.nodeType===1&&n.contains(page))))bkScheduleProductNames()}).observe(document.body,{subtree:true,childList:true,characterData:true});
+window.addEventListener('hashchange',bkScheduleProductNames);bkScheduleProductNames();
 async function bkPublicRoute(){
  if(location.hash==='#site-yonetim')return;
  const p=activePage();if(!p)return;
