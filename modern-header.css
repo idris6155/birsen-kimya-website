@@ -165,3 +165,9 @@ html body .screen[id*="category--"] .seo-group[data-theme="bird"]:not(.seo-group
 html body .screen[id*="category--"] .seo-group[data-theme="egg"]>h2{--bk-poultry-group-photo:url("assets/category-layer-detail-v2.webp")}
 html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{--bk-poultry-group-photo:url("assets/category-breeder-detail-v2.webp")}
 html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{display:flex;align-items:flex-end;min-height:clamp(175px,20vw,320px);box-sizing:border-box;background:linear-gradient(0deg,#08274cc9,transparent 75%),var(--bk-poultry-group-photo) center/cover;color:#fff!important;text-shadow:0 1px 3px #072148!important;padding:22px 4%!important;border:0!important;border-radius:10px!important;text-align:start!important;margin:0 auto 24px!important;width:min(94%,1600px)!important}
+
+/* Final live QA: blend the header into the navigation and keep the heading left aligned. */
+html body .screen .bk-sticky-header>.head .brand{background:linear-gradient(90deg,#fff 0%,#fff 65%,#eaf1f9 72%,#adc5df 82%,#567fa7 91%,#103665 100%)!important}
+html body .screen.bk-product-detail.v4-scene-page[data-theme] main>.hero:not(.corp-home-hero){align-items:flex-start!important;justify-content:center!important;text-align:start!important}
+html body .screen.bk-product-detail.v4-scene-page[data-theme] main>.hero:not(.corp-home-hero) h1{align-self:flex-start!important;text-align:start!important}
+html body #bk-quote-dialog form label:has(input[type=email]){grid-column:1/-1}

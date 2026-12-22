@@ -234,7 +234,7 @@ window.addEventListener('hashchange',setup);setup()
   else if(photo){const img=make('img','bkq-photo');img.src=photo;img.alt=product;img.addEventListener('error',()=>img.remove(),{once:true});item.append(img)}
   item.append(make('strong','bkq-name',product));
   const form=make('form');const field=(key,label,type,max,required=true)=>{
-   const l=make('label','',label),i=make(type==='textarea'?'textarea':'input');i.name=key;i.maxLength=max;i.required=required;if(type!=='textarea')i.type=type;
+   const l=make('label','',label+(required?' *':'')),i=make(type==='textarea'?'textarea':'input');i.name=key;i.maxLength=max;i.required=required;if(type!=='textarea')i.type=type;
    if(key==='company')i.autocomplete='organization';if(key==='country')i.autocomplete='country-name';if(key==='phone'){i.autocomplete='tel';i.dir='ltr'}if(key==='name')i.autocomplete='name';if(key==='email'){i.autocomplete='email';i.dir='ltr'}
    l.append(i);form.append(l);return i
   };

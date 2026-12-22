@@ -180,13 +180,13 @@ function bkModernDetail(node){
  for(const child of [...copy.children]){
   if(child===title||child===intro)continue;
   if(child.matches('h3,h4')){
-   const label=child.textContent.trim();
+   const label=child.textContent.trim().toLocaleLowerCase(lang);
    paneIndex=/ambalaj|packaging|packing|التعبئة|العبوة|التغليف/i.test(label)?2:/kullanım|usage|dosage|directions|application|warning|storage|uyarı|saklama|الاستخدام|الاستعمال|جرعة|الجرعات|تحذير|التخزين/i.test(label)?1:0;
   }else if(child.matches('.seo-copy'))paneIndex=0;
   panels[paneIndex].append(child);
  }
  if(!panels[0].children.length&&intro)panels[0].append(intro.cloneNode(true));
- if(!panels[1].children.length){const usage=panels[0].querySelector('h3,h4');if(!usage){const note=mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]);panels[1].append(note)}else{const use=[...panels[0].querySelectorAll('h3,h4')].find(el=>/kullanım|usage|dosage|الاستخدام|جرعة/i.test(el.textContent));if(use){panels[1].append(use.cloneNode(true));for(let el=use.nextElementSibling;el&&!el.matches('h3,h4');el=el.nextElementSibling)panels[1].append(el.cloneNode(true));}else panels[1].append(mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]));}}
+ if(!panels[1].children.length){const usage=panels[0].querySelector('h3,h4');if(!usage){const note=mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]);panels[1].append(note)}else{const use=[...panels[0].querySelectorAll('h3,h4')].find(el=>/kullanım|usage|dosage|الاستخدام|جرعة/i.test(el.textContent.toLocaleLowerCase(lang)));if(use){panels[1].append(use.cloneNode(true));for(let el=use.nextElementSibling;el&&!el.matches('h3,h4');el=el.nextElementSibling)panels[1].append(el.cloneNode(true));}else panels[1].append(mk('p','',{tr:'Kullanım bilgileri için teklif talep edebilirsiniz.',en:'Request a quote for usage information.',ar:'اطلب عرض سعر لمعرفة معلومات الاستخدام.'}[lang]));}}
  if(!panels[2].children.length)panels[2].append(mk('p','',t.packNote));
  const buttons=[t.info,t.usage,t.pack].map((name,i)=>{const b=mk('button','',name);b.type='button';b.id=panels[i].id+'-label';b.setAttribute('role','tab');b.setAttribute('aria-controls',panels[i].id);b.addEventListener('click',()=>select(i));bar.append(b);return b});
  function select(i,focus=false){buttons.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));b.tabIndex=i===j?0:-1;panels[j].hidden=i!==j});if(focus)buttons[i].focus()}
@@ -220,9 +220,9 @@ function bkModernForms(node){
   const title=f.querySelector('h2'),consent=f.querySelector('.consent'),submit=f.querySelector('button[type=submit]'),status=f.querySelector('.form-status');
   const formFields=[];
   for(const [key,type,auto,max] of [['name','text','name',180],['company','text','organization',180],['country','text','country-name',120],['phone','tel','tel',80],['email','email','email',254],['message','textarea','off',3000]]){
-   const label=document.createElement('label');label.textContent=t[key];const input=document.createElement(type==='textarea'?'textarea':'input');
+   const label=document.createElement('label');label.textContent=t[key]+(key==='message'?'':' *');const input=document.createElement(type==='textarea'?'textarea':'input');
    input.name=key;input.required=key!=='message';input.maxLength=max;input.autocomplete=auto;if(type!=='textarea')input.type=type;else{input.rows=4;label.className='full'}
-   if(type==='tel'||type==='email')input.dir='ltr';label.append(input);formFields.push(label);
+   if(type==='tel'||type==='email')input.dir='ltr';if(type==='email')label.classList.add('full');label.append(input);formFields.push(label);
   }
   const subj=document.createElement('input');subj.type='hidden';subj.name='subject';subj.value=t.subject;
   f.replaceChildren(...[title,...formFields,subj,consent,submit,status].filter(Boolean));if(submit)submit.classList.add('full');if(status)status.classList.add('full');
@@ -530,7 +530,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=30'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261221e','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=27','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=31'],['public-site-check.js?v=18p'],['public-analytics.js?v=24']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
