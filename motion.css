@@ -1,6 +1,6 @@
 @font-face{font-family:Brands;src:url(assets/brands.woff2);font-display:swap}
 :root{--bk-gold:#b99d68}
-html body .screen .social a,.bk-chat{display:inline-grid!important;place-items:center;font-size:0!important;width:35px;height:35px;border-radius:50%;transition:scale .2s!important}
+html body .screen .social a,.bk-chat{display:inline-grid!important;place-items:center;font-size:0!important;width:35px;height:35px;border-radius:50%;transition:scale .6s ease-in-out!important}
 .social a:before,.bk-chat:before{font:19px/1 Brands}
 .social a:first-child:before{content:"\f39e"}.social a:nth-child(2):before{content:"\f16d"}.social a:nth-child(3):before{content:"\f0e1"}.social a:nth-child(4):before{content:"\f167"}
 .bk-chat:before{content:"\f232";font-size:32px}
@@ -26,13 +26,13 @@ html body .screen .bk-global{position:relative;isolation:isolate;overflow:hidden
 .bk-media article p{margin:1em 0}.bk-media article a,.bk-out{text-decoration:underline}.bk-out{display:block;padding:12px;text-align:center}
 .corp-press-card img{cursor:pointer}
 @media(prefers-reduced-motion:no-preference){
-html body .screen[data-corp-page].v3-enter .corp-main :is(.corp-btn,.bk-view,.bk-category-icon,.bk-why-icon,.bk-stat-icon),html body .screen .corp-main .bk-slide .corp-home-copy a.corp-btn{transition:scale .24s,background-color .24s,color .24s,border-color .24s!important}
-html body .screen[data-corp-page] .corp-main :is(.corp-btn:hover,.corp-btn:focus-visible,.bk-category:hover .bk-view,.bk-category:focus-visible .bk-view){background-color:#b99d68!important;border-color:#b99d68!important;color:white!important;scale:1.055!important}
+html body .screen[data-corp-page].v3-enter .corp-main :is(.corp-btn,.bk-view,.bk-category-icon,.bk-why-icon,.bk-stat-icon),html body .screen .corp-main .bk-slide .corp-home-copy a.corp-btn{transition:scale .6s ease-in-out,background-color .24s,color .24s,border-color .24s!important}
+html body .screen[data-corp-page] .corp-main :is(.corp-btn:hover,.corp-btn:focus-visible,.bk-category:hover .bk-view,.bk-category:focus-visible .bk-view){background-color:#b99d68!important;border-color:#b99d68!important;color:white!important;scale:1.03!important}
 .screen .menu .drop a:hover:after,.screen .corp-main a.corp-btn:hover:after{translate:3px}
-html body .screen :is(.bk-category:hover .bk-category-icon,.bk-why-item:hover .bk-why-icon,.bk-stat:hover .bk-stat-icon,.social a:hover),body .bk-chat:hover{scale:1.13!important}
-html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img,.pic img,.frame img){transition:scale .4s ease,clip-path .4s ease!important;clip-path:inset(0 round var(--edge,0))}
+html body .screen :is(.bk-category:hover .bk-category-icon,.bk-why-item:hover .bk-why-icon,.bk-stat:hover .bk-stat-icon,.social a:hover),body .bk-chat:hover{scale:1.03!important}
+html body .screen :is(.bk-factory-photo,.bk-circle img,.bk-about-row>img,.corp-press-card>img,.pic img,.frame img){transition:scale .6s ease-in-out,clip-path .6s ease-in-out!important;clip-path:inset(0 round var(--edge,0))}
 .bk-factory-photo{--edge:22px}.bk-circle img{--edge:50%}
-html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img,.pic:hover img,.frame:hover img){scale:1.06!important;clip-path:inset(2.831% round var(--edge,0))}
+html body .screen :is(.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img,.pic:hover img,.frame:hover img){scale:1.03!important;clip-path:inset(1.456% round var(--edge,0))}
 .bk-global.inview:not(.stopped) .bk-pulse:before,.bk-global.inview:not(.stopped) .bk-pulse:after{animation:ripple 2.2s infinite}
 .bk-global.inview:not(.stopped) .bk-pulse:after{animation-delay:1.1s}
 .bk-global.inview:not(.stopped) .bk-pulse{animation:travel 8.8s steps(1) infinite}
