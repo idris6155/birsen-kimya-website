@@ -265,22 +265,27 @@ function bkModernHeader(node,menu,top){
  if(!drop)return;
  const links=[...drop.querySelectorAll(':scope>a')];
  if(!links.length)return;
+ const categoryKeys=links.map(a=>bkCategoryPhoto(a.hash));
  const mega=document.createElement('div');mega.className='bk-mega';const left=document.createElement('div');left.className='bk-mega-left';const right=document.createElement('div');right.className='bk-mega-right';
  const makeSub=(href,label,i)=>{const a=document.createElement('a');a.href=href;a.textContent=label;a.dataset.bkSubgroup=i;return a};
+ const menuKey=(el,key,role,shared=false)=>{el.dataset.bkEditKey=(shared?'all':lang)+':mega.'+key+'.'+role;return el};
+ const notifyMenu=()=>document.dispatchEvent(new CustomEvent('bk:menu-rendered',{detail:{page:node}}));
  let selected=-1;
  const select=(index)=>{
-  if(selected===index)return;selected=index;
-  const a=links[index],key=bkCategoryPhoto(a.hash);
+  if(index<0||index>=links.length||selected===index)return;selected=index;
+  const a=links[index],key=categoryKeys[index];
   for(const [i,row] of [...left.children].entries())row.classList.toggle('bk-mega-active',i===index);
-  const img=document.createElement('img');img.loading='lazy';img.src='assets/category-card-'+key+'-v1.webp';img.alt='';img.decoding='async';
-  const title=document.createElement('h3');title.textContent=a.textContent.trim();
-  const all=document.createElement('a');all.href=a.getAttribute('href');all.textContent=t.all+' →';all.className='bk-mega-all';
+  const img=document.createElement('img');img.loading='lazy';img.src='assets/category-card-'+key+'-v1.webp';img.alt='';img.decoding='async';menuKey(img,key,'photo',true);
+  let imageRole='photo';const showPhoto=(role,src)=>{if(imageRole===role)return;imageRole=role;menuKey(img,key,role,true);img.style.removeProperty('object-fit');img.alt='';img.src=src;notifyMenu()};
+  const title=menuKey(document.createElement('h3'),key,'title');title.textContent=a.textContent.trim();
+  const all=menuKey(document.createElement('a'),key,'all');all.href=a.getAttribute('href');all.textContent=t.all+' →';all.className='bk-mega-all';
   const list=document.createElement('div');list.className='bk-mega-subs';
   const names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
-  names.forEach((name,i)=>{const sub=makeSub(a.getAttribute('href'),name,i);if(key==='poultry'&&bkPoultryImages[i]){const set=()=>{img.src='assets/category-'+bkPoultryImages[i]+'-detail-v2.webp'};sub.addEventListener('pointerenter',set);sub.addEventListener('focus',set);sub.addEventListener('pointerleave',()=>{img.src='assets/category-card-poultry-v1.webp'});sub.addEventListener('blur',()=>{img.src='assets/category-card-poultry-v1.webp'})}list.append(sub)});
-  right.replaceChildren(img,title,list,all);
+  names.forEach((name,i)=>{const sub=menuKey(makeSub(a.getAttribute('href'),name,i),key,'sub.'+i);if(key==='poultry'&&bkPoultryImages[i]){const set=()=>showPhoto('sub.'+i+'.photo','assets/category-'+bkPoultryImages[i]+'-detail-v2.webp');const reset=()=>{if(!document.body.classList.contains('bk-pick'))showPhoto('photo','assets/category-card-'+key+'-v1.webp')};sub.addEventListener('pointerenter',set);sub.addEventListener('focus',set);sub.addEventListener('pointerleave',reset);sub.addEventListener('blur',reset)}list.append(sub)});
+  right.replaceChildren(img,title,list,all);notifyMenu();
  };
- links.forEach((a,i)=>{const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>select(i));row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
+ links.forEach((a,i)=>{const key=categoryKeys[i];menuKey(a,key,'link');const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>{if(selected===i&&document.body.classList.contains('bk-pick'))selected=-1;select(i)});row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
+ node._bkSelectMega=key=>select(categoryKeys.indexOf(key));
  mega.append(left,right);drop.replaceChildren(mega);drop.classList.add('bk-mega-drop');select(0);
  // Footer flyouts: the text navigates, the arrow also supports touch and keyboard.
  const footer=[...node.querySelectorAll('footer .foot a')].find(a=>a.hash.slice(1)===bkProductOverview[lang]);
@@ -303,7 +308,7 @@ function bkModernHeader(node,menu,top){
   };
   footer.before(host);
   for(const [i,a] of links.entries()){
-   const item=a.cloneNode(true),key=bkCategoryPhoto(a.hash),names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
+   const item=a.cloneNode(true);item.removeAttribute('data-bk-edit-key');const key=categoryKeys[i],names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
    if(!names.length){panel.append(item);continue}
    const row=document.createElement('div');row.className='bk-foot-row';const nested=document.createElement('div');nested.className='bk-foot-flyout bk-foot-nested';nested.id=node.id+'-foot-sub-'+i;
    names.forEach((g,j)=>nested.append(makeSub(a.getAttribute('href'),g,j)));
@@ -582,7 +587,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223c','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=31','birsen-v3-admin'],['motion.js?v=32'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223c','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=32','birsen-v3-admin'],['motion.js?v=32'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
