@@ -180,8 +180,32 @@ function cleanCloud(raw){const next=fresh();if(!raw||raw.version!==1||!Array.isA
 function cloudStatus(){const n=$('#ad-store-status');if(!n)return;n.textContent=cloudMode?(cloudReady?(cloudAuthorized?(dirty?'Yayınlanmamış taslak':'Supabase · Sürüm '+cloudRevision):'Supabase · Okuma'):'Bağlantı bekleniyor'):(durable?'Yerel ön izleme':'Oturum belleği');}
 function cloudGate(){admin.classList.add('v4-cloud-off');view.innerHTML=`<section class="v4-auth"><div class="ad-brand" style="color:#103564;background:transparent;padding:0"><div class="ad-logo">B</div><div><strong>BİRSEN KİMYA</strong><small>Yetkili içerik yönetimi</small></div></div><h1 style="margin:22px 0 6px;font-size:24px">Site yönetimine giriş</h1><p>Yalnızca yetkilendirilmiş şirket hesabıyla giriş yapabilirsin. Değişiklikler onaylanarak yayınlanır.</p><form id="v4-login"><label>Kurumsal e-posta<input type="email" name="email" autocomplete="username" required></label><label>Parola<input type="password" name="password" autocomplete="current-password" required></label><button type="submit" class="ad-btn primary" ${cloudReady?'':'disabled'}>Giriş yap</button><p style="margin:12px 0"><a href="sifre-yenile.html" style="color:#164a85;font-weight:600">Şifremi unuttum</a></p><output role="status">${cloudReady?'':'Veritabanı bağlantısı kurulamadı. Sayfayı yenile.'}</output></form></section>`;cloudStatus();}
 function cloudActions(){if(!cloudMode||!cloudAuthorized)return;admin.classList.remove('v4-cloud-off');if(view.querySelector('.v4-cloud-actions'))return;const n=document.createElement('div');n.className='v4-cloud-actions';n.innerHTML=`<button class="ad-btn primary" data-cloud="publish">${dirty?'Taslağı yayınla':'Yayınla'}</button><button class="ad-btn" data-cloud="reload">Yayındaki sürümü yükle</button><button class="ad-btn" data-cloud="logout">Çıkış yap</button><span class="ad-muted">${dirty?'Taslak bu cihazda saklanır; ziyaretçilere görünmesi için yayınla.':'Yayınlanan içerik tüm ziyaretçilere görünür.'}</span>`;view.prepend(n);cloudStatus();}
-async function loadPublication(){const row=await BK_CLOUD.read();cloudRevision=Number(row.revision);state=cleanCloud(row.content);if(state.newProducts.length)await bkEnsureAll();cloudReady=true;dirty=false;applyAll();cloudStatus();}
-async function cloudInit(){if(!cloudMode){await bkEnsureAll();applyAll();persist();showRoute();return;}state=fresh();shortcut.hidden=true;shortcut.style.display='none';showRoute();try{await loadPublication();cloudAuthorized=await BK_CLOUD.restore();if(cloudAuthorized){await bkEnsureAll();await recoverDraft();applyAll()}}catch(e){cloudReady=false;console.warn('Website publication unavailable:',e.message)}if(cloudAuthorized&&location.hash==='#site-yonetim')location.hash=lastPage;showRoute();}
+async function loadPublication(initial=false){const early=initial&&typeof bkInitialPublication!=='undefined'&&bkInitialPublication?await bkInitialPublication:null;if(early?.error)throw early.error;const row=early?.row||await BK_CLOUD.read();cloudRevision=Number(row.revision);state=cleanCloud(row.content);if(state.newProducts.length)await bkEnsureAll();cloudReady=true;dirty=false;applyAll();cloudStatus();}
+// Decode only changed images in the initial viewport before revealing the published page.
+async function bkDecodeFirstPublishedImages(){
+ const p=activePage();if(!p||location.hash==='#site-yonetim')return;
+ const jobs=[],seen=new Set(),height=innerHeight||800;
+ const add=src=>{if(!validImage(src)||seen.has(src))return;seen.add(src);const im=new Image();im.src=src;jobs.push(im.decode?im.decode().catch(()=>{}):Promise.resolve())};
+ for(const el of p.querySelectorAll('img,[style*="data:image/"]')){
+  const rect=el.getBoundingClientRect();if(!rect.width||!rect.height||rect.top>height+120||rect.bottom<0)continue;
+  if(el.matches('img'))add(el.getAttribute('src'));
+  const bg=el.style.backgroundImage.match(/^url\(["']?(data:image\/[^"']+)["']?\)$/);if(bg)add(bg[1]);
+ }
+ if(jobs.length)await Promise.race([Promise.allSettled(jobs),new Promise(r=>setTimeout(r,1200))]);
+}
+async function cloudInit(){
+ if(!cloudMode){try{await bkEnsureAll();applyAll();persist();showRoute()}finally{window.bkFinishPublication?.()}return}
+ state=fresh();shortcut.hidden=true;shortcut.style.display='none';showRoute();
+ try{
+  await loadPublication(true);
+  cloudAuthorized=await BK_CLOUD.restore();
+  if(cloudAuthorized){await bkEnsureAll();await recoverDraft();applyAll()}
+ }catch(e){console.warn('Website publication unavailable:',e.message)}
+ finally{
+  if(cloudAuthorized&&location.hash==='#site-yonetim')location.hash=lastPage;
+  try{showRoute();await bkDecodeFirstPublishedImages()}finally{window.bkFinishPublication?.()}
+ }
+}
 admin.addEventListener('submit',async e=>{if(e.target.id!=='v4-login')return;e.preventDefault();e.stopImmediatePropagation();if(!cloudReady||cloudBusy)return;cloudBusy=true;const fd=new FormData(e.target),out=e.target.querySelector('output'),button=e.target.querySelector('button');button.disabled=true;out.textContent='Giriş kontrol ediliyor…';try{await BK_CLOUD.login(String(fd.get('email')).trim().toLowerCase(),String(fd.get('password')));await loadPublication();await bkEnsureAll();applyAll();cloudAuthorized=true;await recoverDraft();admin.classList.remove('v4-cloud-off');e.target.reset();render();cloudStatus();location.hash=lastPage}catch(err){out.textContent=/invalid login credentials/i.test(err.message)?'E-posta veya şifre hatalı. Şifreni unuttuysan yenileme bağlantısını kullan.':err.message;button.disabled=false}finally{cloudBusy=false}},true);
 admin.addEventListener('click',async e=>{const b=e.target.closest('[data-cloud]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();await cloudAction(b)},true);
 async function cloudAction(b){if(cloudBusy||!cloudAuthorized)return;cloudBusy=true;b.disabled=true;syncBar();admin.inert=true;try{if(b.dataset.cloud==='logout'){if(dirty&&!confirm('Yayınlanmamış taslak bu cihazda kalacak. Çıkış yapılsın mı?'))return;await draftQueue;await BK_CLOUD.logout();location.reload()}else if(b.dataset.cloud==='reload'){if(!dirty||confirm('Taslak kurtarma yedeğinde saklanıp güncel yayın açılsın mı?')){await archiveDraft();location.reload()}}else if(b.dataset.cloud==='publish'){if(!await confirmPublication())return;const payload=cleanCloud(state);delete payload.logs;const row=await BK_CLOUD.publish(payload,cloudRevision);cloudRevision=Number(row.revision);state=cleanCloud(row.content);dirty=false;await clearDraft();undoList=[];applyAll();paint(activePage());renderMotto(activePage());cloudStatus();if(location.hash==='#site-yonetim')render();inform('Yayınlandı · Sürüm '+cloudRevision,'success')}}catch(err){inform(err.message||'İşlem tamamlanamadı.','error')}finally{cloudBusy=false;admin.inert=false;b.disabled=false;syncBar()}}

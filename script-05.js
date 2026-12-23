@@ -22,3 +22,6 @@ const BK_CLOUD = (()=>{
  if(matches(actual))return actual;
  throw failure||Error('Yayın içeriği doğrulanamadı. Taslak korunuyor.');}};
 })();
+
+// Fetch the public publication in parallel with the route and editor scripts.
+const bkInitialPublication=/^https?:$/.test(location.protocol)?BK_CLOUD.read().then(row=>({row}),error=>({error})):null;

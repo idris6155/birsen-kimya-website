@@ -560,11 +560,11 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223a','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-05.js?v=21','birsen-v4-cloud'],['script-06.js?v=28','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223b','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=29','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
  const reqs=scripts.map(([src,id])=>new Promise((ok,fail)=>{const s=document.createElement('script');s.async=false;s.src=src;if(id)s.id=id;s.onload=ok;s.onerror=fail;document.head.append(s)}));
  try{await Promise.all(reqs.slice(0,2));bkBooted=true;if(bkPendingHash&&location.hash!==bkPendingHash)location.hash=bkPendingHash;else bkWarmNav();}catch(e){console.warn('Website core initialization incomplete',e)}
- Promise.allSettled(reqs).then(results=>{if(results.some(r=>r.status==='rejected'))console.warn('Some optional website features did not initialize');});
+ Promise.allSettled(reqs).then(results=>{if(results.some(r=>r.status==='rejected'))console.warn('Some optional website features did not initialize');if(results[scripts.findIndex(([src])=>src.startsWith('script-06.js'))]?.status==='rejected')window.bkFinishPublication?.();});
 })();
