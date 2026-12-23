@@ -1,5 +1,5 @@
 (()=>{
-const films={factory:'5-WKWprksSY',interview:'afjIefGtAMY',group:'HWduPRK5S4M',expo:'Ad0k8LsGUws'}
+const films={factory:'5-WKWprksSY',interview:'afjIefGtAMY',group:'HWduPRK5S4M',expo:'Ad0k8LsGUws',economy:'IghaqtoGWaU'}
 const url=id=>'https://www.youtube.com/watch?v='+id
 const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e}
 const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=el('div','bk-content')
@@ -30,9 +30,9 @@ document.addEventListener('click',async e=>{
  const a=e.target.closest('.screen a')
  if(!a)return
  const id=new URL(a.href).searchParams.get('v')
- if(a.hasAttribute('data-bk-local-video')&&a.href===new URL('assets/fuar-8.mp4',document.baseURI).href){
+ if(a.hasAttribute('data-bk-local-video')&&['assets/fuar-8.mp4','assets/fuar-11-a.mp4','assets/fuar-11-b.mp4'].some(path=>a.href===new URL(path,document.baseURI).href)){
  e.preventDefault()
- const v=warmMedia||el('video','bk-local-film');warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster='assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
+ const v=warmMedia&&warmMedia.src===a.href?warmMedia:el('video','bk-local-film');if(warmMedia&&warmMedia!==v){warmMedia.removeAttribute('src');warmMedia.load()}warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster=a.dataset.videoPoster||'assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
  }else if(Object.values(films).includes(id)){
  e.preventDefault()
  warmVideoConnection();
@@ -148,7 +148,7 @@ function setup(){
  page.querySelectorAll('.corp-press-card').forEach(c=>{
  const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn');if(!im||!btn)return;
  if(btn.hasAttribute('data-bk-local-video')){if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}return;}
- if(!im.dataset.corpAsset)return;const id=films[im.dataset.corpAsset.slice(6)]
+ const id=im.dataset.corpAsset?films[im.dataset.corpAsset.slice(6)]:new URL(btn.href).searchParams.get('v');if(!Object.values(films).includes(id))return
  if(!id||!btn)return
  if(btn.href.includes('@BirsenKimya')){btn.href=url(id);btn.textContent=({tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'})[lang]}
  if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}

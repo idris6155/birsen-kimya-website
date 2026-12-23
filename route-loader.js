@@ -481,6 +481,28 @@ function bkMount(id){
    title.textContent=copy[0];desc.textContent=copy[1];btn.className='corp-btn';btn.href='assets/fuar-8.mp4';btn.dataset.bkLocalVideo='1';btn.dataset.videoTitle=copy[0];btn.textContent={tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'}[node.lang]||'Videoyu izle';btn.setAttribute('aria-haspopup','dialog');btn.target='_blank';btn.rel='noopener noreferrer';
    info.append(title,desc,btn);article.append(poster,info);if(!article.isConnected)grid.append(article);
   }
+  // Additional company press recordings; load only the covers until play is requested.
+  if(grid&&!grid.querySelector('[data-bk-press-additions]')){
+   const lang=node.lang||'tr';
+   const labels={
+    tr:['11. Tavukçuluk Fuarı – 1. Video','11. Tavukçuluk Fuarı – 2. Video','Birsen Kimya – Ekonomi Sahnesi','11. Tavukçuluk Fuarı görüntüleri.','Ekonomi Sahnesi video kaydı.','Videoyu izle'],
+    en:['11th Poultry Exhibition – Video 1','11th Poultry Exhibition – Video 2','Birsen Kimya – Ekonomi Sahnesi','Footage from the 11th Poultry Exhibition.','Ekonomi Sahnesi video recording.','Watch video'],
+    ar:['المعرض الحادي عشر للدواجن – الفيديو الأول','المعرض الحادي عشر للدواجن – الفيديو الثاني','بيرسن كيميا – المشهد الاقتصادي','لقطات من المعرض الحادي عشر للدواجن.','تسجيل فيديو لبرنامج المشهد الاقتصادي.','شاهد الفيديو']
+   }[lang];
+   const entries=[
+    {title:labels[0],description:labels[3],poster:'assets/fuar-11-a.webp',url:'assets/fuar-11-a.mp4',local:true},
+    {title:labels[1],description:labels[3],poster:'assets/fuar-11-b.webp',url:'assets/fuar-11-b.mp4',local:true},
+    {title:labels[2],description:labels[4],poster:'https://i.ytimg.com/vi/IghaqtoGWaU/hqdefault.jpg',url:'https://www.youtube.com/watch?v=IghaqtoGWaU',local:false}
+   ];
+   for(const item of entries){
+    const card=document.createElement('article');card.className='corp-press-card';card.dataset.bkPressAdditions='1';
+    const image=document.createElement('img');image.src=item.poster;image.alt=item.title;image.loading='lazy';image.decoding='async';if(!item.local)image.onerror=()=>{image.onerror=null;image.src='assets/film-interview.webp'};
+    const info=document.createElement('div'),heading=document.createElement('h2'),description=document.createElement('p'),link=document.createElement('a');
+    heading.textContent=item.title;description.textContent=item.description;link.className='corp-btn';link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=labels[5];link.dataset.videoTitle=item.title;link.setAttribute('aria-haspopup','dialog');
+    if(item.local){link.dataset.bkLocalVideo='1';link.dataset.videoPoster=item.poster}
+    info.append(heading,description,link);card.append(image,info);grid.append(card);
+   }
+  }
  }
  // Retain raw text for public search, but don't create hidden page DOM until needed.
 }
@@ -560,7 +582,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223b','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=29','birsen-v3-admin'],['motion.js?v=31'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
+ const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261223b','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=29','birsen-v3-admin'],['motion.js?v=32'],['public-enhance.js?v=32'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
