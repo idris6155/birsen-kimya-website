@@ -251,3 +251,35 @@ html body .screen[id*="category--"]:not(.bk-liquid-list):not([id*="ham-maddeler"
 
 /* Consistent light-blue headings across product category groups, preserving the top banner. */
 html body .screen:is(#sayfa-category--balik-yem-katki,#sayfa-category--buyukbas-kucukbas-yem-katki,#sayfa-category--diger-yem-katki,#sayfa-category--ham-maddeler,#sayfa-category--kanatli-yem-katki,#sayfa-en--category--fish-feed-additives,#sayfa-en--category--other-feed-additives,#sayfa-en--category--poultry-feed-additives,#sayfa-en--category--raw-materials,#sayfa-en--category--ruminant-feed-additives,#sayfa-ar--category--fish-feed-additives,#sayfa-ar--category--other-feed-additives,#sayfa-ar--category--poultry-feed-additives,#sayfa-ar--category--raw-materials,#sayfa-ar--category--ruminant-feed-additives,#sayfa-category--liquid,#sayfa-en--category--liquid,#sayfa-ar--category--liquid) :is(.seo-group,.seo-group[data-theme]:not(.seo-group ~ .seo-group))>h2{box-sizing:border-box!important;display:block!important;background:#e3edf7!important;background-image:none!important;min-height:0!important;height:auto!important;padding:16px 20px!important;color:#163e73!important;text-shadow:none!important;border:0!important;border-inline-start:5px solid #163e73!important;border-radius:6px!important;text-align:start!important;margin:0 auto 18px!important;width:min(94%,1600px)!important;font-weight:700!important}
+
+/* Homepage-only visual refinement and compact consent strip. */
+html body .bk-consent,html body .bk-consent[dir=rtl]{
+ inset:auto 0 0!important;width:min(1050px,100%)!important;margin-inline:auto!important;
+ padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))!important;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 22px;
+ border:1px solid #d9e3dd;border-bottom:0;border-top:2px solid #4c765f;
+ border-radius:12px 12px 0 0;box-shadow:0 -4px 24px #172f2920;color:#31443b;
+}
+html body .bk-consent-title{font-size:15px!important;color:#244d3a!important;padding:0;border:0;margin:0 0 3px!important}
+html body .bk-consent p,html body .bk-consent .bk-consent-detail{font-size:12.5px!important;line-height:1.45!important;margin:0!important;padding:0;background:transparent;color:#46564e}
+html body .bk-consent .bk-consent-note{font-size:11px!important;line-height:1.4!important;color:#586b60;margin:3px 0 0!important}
+html body .bk-consent .bk-consent-actions{gap:8px!important;grid-template-columns:repeat(2,minmax(92px,1fr))}
+html body .bk-consent .bk-consent-action{min-height:39px!important;padding:7px 13px!important;border:1px solid #527661!important;border-radius:6px;background:#f7faf8!important;color:#284b37!important;font-size:13px!important}
+html body .bk-consent .bk-consent-action:hover,html body .bk-consent .bk-consent-action:focus-visible{background:#315b48!important;color:white!important}
+html body .bk-consent .bk-consent-action:focus-visible{outline:2px solid #315b48;outline-offset:2px}
+@media(max-width:600px){
+ html body .bk-consent,html body .bk-consent[dir=rtl]{grid-template-columns:1fr;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
+ html body .bk-consent .bk-consent-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@keyframes bk-home-photo-motion{from{transform:scale(1)}to{transform:scale(1.035) translateY(-.25%)}}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide:not([hidden]) .corp-home-photo{animation:bk-home-photo-motion 5.5s ease-out both!important;transform-origin:center center;filter:none!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-home-shade{background:linear-gradient(90deg,rgba(17,39,32,.62),rgba(22,43,36,.47) 48%,rgba(19,35,32,.59))!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-home-copy :is(h1,h2){color:#fff!important;text-shadow:0 2px 9px #152f2b70}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-home-copy p{color:#f1f4f2!important;max-width:800px!important;text-shadow:0 1px 5px #172a25}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-btn{background:#315b48!important;border-color:#a7c6b4!important;color:#fff!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-btn:hover{background:#244635!important;border-color:#e2eee7!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-intro{background-color:#f4f8f5!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-intro-copy .bk-section-heading{color:#315b48!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-intro-copy p{color:#48564f!important}
+html body .screen[data-corp-page="home"] .corp-main .bk-banner{background-color:#416b56!important}
+@media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main .bk-slide:not([hidden]) .corp-home-photo{animation:none!important;transform:none!important}}
