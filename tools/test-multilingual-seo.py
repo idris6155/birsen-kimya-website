@@ -16,7 +16,7 @@ for group in g.GROUPS:
   descriptions.add(desc)
   assert doc.xpath('//meta[@property="og:description"]/@content')==[desc]
   entries=json.loads(doc.xpath('//script[@id="bk-primary-meta"]/text()')[0])
-  assert len(entries)==36 and entries[rid]["description"]==desc
+  assert len(entries)==len(g.ROUTES) and entries[rid]["description"]==desc
   assert all("/seo/" not in row["canonical"] for row in entries.values())
   assert entries[rid]["canonical"]==g.ORIGIN+path
   expected=g.structured_data(rid,path,lang)
@@ -45,9 +45,21 @@ for group in g.GROUPS:
    b,a=map(lambda x:html.fromstring(x[2]),(before,after))
    assert b.xpath('//@href')==a.xpath('//@href') and b.xpath('//@src')==a.xpath('//@src')
    assert len(b.xpath('//h1|//h2|//h3|//p'))==len(a.xpath('//h1|//h2|//h3|//p'))
-assert len(descriptions)==36
+assert len(descriptions)==len(g.ROUTES)
 changed=subprocess.check_output(['git','diff','--name-only']).decode().splitlines()
-assert not any(x.startswith("routes-v19/") and "category--" not in x for x in changed)
-assert not any(x.startswith("seo/") for x in changed)
+# The coordinated release also contains the independently tested dry-brand title pass.
+# Permit only title/card-label changes in legacy/raw route markup: keep IDs, links,
+# image URLs and technical prose/tables unchanged. Retired SEO snapshots stay noindex.
+for name in changed:
+ if name.startswith("routes-v19/"):
+  old=json.loads(subprocess.check_output(["git","show","HEAD:"+name]));new=json.loads(Path(name).read_text())
+  assert old[:2]==new[:2] and old[3:]==new[3:],name
+  a,b=map(lambda x:html.fromstring(x[2]),(old,new))
+  for xp in ("//@href","//@src","//p/text()","//table//td/text()"):assert a.xpath(xp)==b.xpath(xp),(name,xp)
+  if "ham-maddeler--" in name:assert a.xpath("//h1/text()")==b.xpath("//h1/text()"),name
+ if name.startswith("seo/"):
+  a=html.fromstring(subprocess.check_output(["git","show","HEAD:"+name]));b=html.parse(name)
+  assert any("noindex" in x for x in b.xpath('//meta[@name="robots"]/@content')),name
+  for xp in ("//@href","//@src","//p/text()","//table//td/text()"):assert a.xpath(xp)==b.xpath(xp),(name,xp)
 assert not any(x in {"published-content.json","liquid-catalogue.js","legal.js","script-06.js"} for x in changed)
-print("PASS 36 unique descriptions, 36 canonical/hreflang, localized six-category crawl links, factual schema, editor field count and existing route addresses preserved; 18 category pages match current catalog")
+print(f"PASS {len(g.ROUTES)} unique descriptions, {len(g.ROUTES)} canonical/hreflang, localized six-category crawl links, factual schema, editor field count and existing route addresses preserved; 18 category pages match current catalog")

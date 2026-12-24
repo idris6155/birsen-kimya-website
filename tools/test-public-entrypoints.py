@@ -24,7 +24,7 @@ for group in g.GROUPS:
         assert set(doc.xpath('//link[@hreflang]/@href'))=={g.ORIGIN+x[0] for x in group},p
         assert re.search(r"route-loader\.js\?v=[0-9]+",(g.ROOT/"index.html").read_text()).group(0) in raw,p
         generated=json.loads(doc.xpath('//script[@id="bk-primary-meta"]/text()')[0])
-        assert len(generated)==36 and generated[rid]["title"]==title and generated[rid]["canonical"]==g.ORIGIN+p,p
+        assert len(generated)==len(g.ROUTES) and generated[rid]["title"]==title and generated[rid]["canonical"]==g.ORIGIN+p,p
         assert generated[rid]["alternates"]=={**{l:g.ORIGIN+q for q,_,l,_ in group},"x-default":g.ORIGIN+group[0][0]},p
         if p!="/":
             assert doc.xpath('//base/@href')==["/"],p
@@ -57,7 +57,7 @@ for path,rid in career_paths.items():
 assert root.xpath('//footer//a[@href="/kariyer/"][@data-bk-public-route="sayfa-kariyer"]')
 xml=ET.parse(g.ROOT/"sitemap.xml")
 loc=[x.text for x in xml.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-assert len(loc)==len(set(loc))==36
+assert len(loc)==len(set(loc))==len(g.ROUTES)
 assert set(loc)=={g.ORIGIN+x[0] for group in g.GROUPS for x in group}
 robots=(g.ROOT/"robots.txt").read_text()
 assert "Disallow: /\n" not in robots and "Sitemap: "+g.ORIGIN+"/sitemap.xml" in robots
@@ -100,6 +100,6 @@ for row in (x for x in shared if "<footer>" in x):
     assert expected_links[g.ROUTES[route][2]][cat[0].get("href")]==cat[0].text_content()
 assert 'a[data-bk-public-route]' in (g.ROOT/"route-loader.js").read_text()
 assert 'route-shared.js?v=21' in (g.ROOT/"index.html").read_text()
-print("PASS 255 retired noindex-only pages crawlable, five localized canonical footer links on 36 entries, catalogue anchor title case and dynamic SPA route retained")
+print(f"PASS 255 retired noindex-only pages crawlable, five localized canonical footer links on {len(g.ROUTES)} entries, catalogue anchor title case and dynamic SPA route retained")
 notfound=html.parse(str(g.ROOT/"404.html"));assert notfound.xpath('//meta[@name="robots"]/@content')==["noindex,follow"]
-print("PASS 36 canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")
+print(f"PASS {len(g.ROUTES)} canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")

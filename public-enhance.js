@@ -11,7 +11,7 @@ function bkPublicFullText(id){
 }
 function bkPublicLoad(lang){
  if(bkPublicProducts[lang])return Promise.resolve();
- return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=29';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
+ return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=30';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
 }
 // Public catalogue search, SEO metadata, consent-based usage measurements, and administrator audit.
 const bkCopy={
@@ -72,7 +72,7 @@ function bkSEO(page){
  const entry=primary||entries.find(x=>new URL(x.canonical).pathname===location.pathname)||entries.find(x=>new URL(x.canonical).pathname==='/');
  if(!entry)return;
  set('meta[property="og:url"]','og:url',entry.canonical,'property');
- set('meta[property="og:image"]','og:image',new URL('/assets/factory-fast-desktop.webp',entry.canonical).href,'property');
+ set('meta[property="og:image"]','og:image',primary?.image||new URL('/assets/factory-fast-desktop.webp',entry.canonical).href,'property');
  document.head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang],script[data-bk-jsonld]').forEach(e=>e.remove());
  const add=(rel,url,lang)=>{const el=document.createElement('link');el.rel=rel;el.href=url;if(lang)el.hreflang=lang;el.dataset.bkSeo='';document.head.append(el)};
  add('canonical',entry.canonical);
@@ -94,7 +94,7 @@ window.addEventListener('hashchange',bkScheduleProductNames);bkScheduleProductNa
 async function bkPublicRoute(){
  if(location.hash==='#site-yonetim')return;
  const p=activePage();if(!p)return;
- bkNormalizeProductNames(p);bkSEO(p);if(typeof bkPromoteCategoryLinks==='function')bkPromoteCategoryLinks(p);bkCatalogue(p);
+ bkNormalizeProductNames(p);bkSEO(p);if(typeof bkPromoteCategoryLinks==='function')bkPromoteCategoryLinks(p);if(typeof bkPromoteLiquidLinks==='function')bkPromoteLiquidLinks(p);bkCatalogue(p);
  if(['sayfa-urunler','sayfa-en--products','sayfa-ar--products'].includes(p.id)){
   bkSearch(p);try{await bkPublicLoad(p.lang);if(p===activePage())bkSearch(p)}catch(e){console.warn('Product index unavailable')}
  }
