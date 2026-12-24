@@ -95,7 +95,7 @@ function bkBindHoverDisclosure(host,details){
 const bkFieldLabels={
 tr:{name:'Ad Soyad',company:'Şirket',country:'Ülke',phone:'Telefon',email:'E-posta',message:'Sorunuz / Yorumunuz',subject:'Web iletişim talebi',show:'Alt kategorileri göster',all:'Tüm ürünleri incele',groups:['Etlik Piliç','Yumurtacı Tavuk','Damızlık Kanatlı','Diğer Kanatlı Ürünleri'],ruminants:['Ruminant Premiksleri','Diğer Ruminant Yem Katkıları']},
 en:{name:'Full name',company:'Company',country:'Country',phone:'Phone',email:'Email',message:'Your question / comment',subject:'Website enquiry',show:'Show subcategories',all:'View all products',groups:['Broilers','Layers','Breeders','Other poultry products'],ruminants:['Ruminant premixes','Other ruminant feed additives']},
-ar:{name:'الاسم الكامل',company:'الشركة',country:'الدولة',phone:'الهاتف',email:'البريد الإلكتروني',message:'سؤالك / تعليقك',subject:'استفسار من الموقع',show:'عرض الفئات الفرعية',all:'عرض جميع المنتجات',groups:['دجاج التسمين','الدجاج البياض','الأمهات','منتجات الدواجن الأخرى'],ruminants:['خلطات المجترات','إضافات أعلاف المجترات الأخرى']}
+ar:{name:'الاسم الكامل',company:'الشركة',country:'الدولة',phone:'الهاتف',email:'البريد الإلكتروني',message:'سؤالك / تعليقك',subject:'استفسار من الموقع',show:'عرض الفئات الفرعية',all:'عرض جميع المنتجات',groups:['دجاج التسمين','الدجاج البياض','الأمهات','منتجات الدواجن الأخرى'],ruminants:['بريميكس المجترات','إضافات أعلاف المجترات الأخرى']}
 };
 const bkCardPhoto={bird:'poultry',fish:'fish',cow:'ruminant',drop:'liquid',mineral:'raw',molecule:'other'};
 function bkCategoryPhoto(id){
@@ -156,14 +156,20 @@ const bkDetailText={
  ar:{info:'معلومات المنتج',usage:'الاستخدام',pack:'التعبئة',zoom:'تكبير الصورة',close:'إغلاق',packNote:'اطلب عرض سعر لمعرفة خيارات التعبئة ومعلومات المنتج الحالية.'}
 };
 const bkPoultryImages=['broiler','layer','breeder'];
+// Shared editorial photos across all locales; keep the approved fish and liquid sources.
+const bkProfessionalPhotos={poultry:'broiler',broiler:'broiler',layer:'layer',breeder:'breeder',ruminant:'ruminant',other:'other',raw:'raw'};
+const bkProfessionalPhoto=key=>Object.prototype.hasOwnProperty.call(bkProfessionalPhotos,key)?'assets/category-professional-'+bkProfessionalPhotos[key]+'-v1.webp':null;
+const bkCategoryCardPhoto=key=>bkProfessionalPhoto(key)||'assets/category-card-'+key+'-v1.webp';
+const bkCategoryDetailPhoto=kind=>bkProfessionalPhoto(kind)||'assets/category-'+kind+'-detail-v2.webp';
+
 function bkModernDetail(node){
  const detail=node.querySelector('.detail.wrap'),copy=detail?.querySelector('.copy'),pack=detail?.querySelector('.pack'),hero=node.querySelector('main>.hero');
  if(!copy||!pack||!hero||detail.dataset.bkDetail)return;
  detail.dataset.bkDetail='1';node.classList.add('bk-product-detail');const lang=node.lang||'tr',t=bkDetailText[lang];
  const id=node.id,theme=node.dataset.theme||pack.dataset.theme;
  const kind=detail.classList.contains('liquid-detail')?'liquid':theme==='fish'||/balik-yem-katki|fish-feed-additives/.test(id)?'fish':/breeder/.test(id)||theme==='breeder'?'breeder':/layer/.test(id)||theme==='egg'?'layer':/kanatli/.test(id)?'broiler':null;
- if(kind)node.style.setProperty('--bk-detail-photo','url("assets/category-'+kind+'-detail-v2.webp")');
- else if(/diger-yem-katki/.test(id))node.style.setProperty('--bk-detail-photo','url("assets/category-other-field-v1.webp")');
+ const scene=kind||(/diger-yem-katki--/.test(id)?'other':/buyukbas-(?:kucukbas-yem-katki|yem-katki-yeni)--/.test(id)?'ruminant':/ham-maddeler--/.test(id)?'raw':null);
+ if(scene)node.style.setProperty('--bk-detail-photo','url("'+bkCategoryDetailPhoto(scene)+'")');
  const mk=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt)el.textContent=txt;return el};
  const title=copy.querySelector(':scope>h2')||mk('h2','',hero.querySelector('h1')?.textContent||'');
  const intro=copy.querySelector(':scope>.word-description');
@@ -275,13 +281,13 @@ function bkModernHeader(node,menu,top){
   if(index<0||index>=links.length||selected===index)return;selected=index;
   const a=links[index],key=categoryKeys[index];
   for(const [i,row] of [...left.children].entries())row.classList.toggle('bk-mega-active',i===index);
-  const img=document.createElement('img');img.loading='lazy';img.src='assets/category-card-'+key+'-v1.webp';img.alt='';img.decoding='async';menuKey(img,key,'photo',true);
+  const img=document.createElement('img');img.loading='lazy';img.src=bkCategoryCardPhoto(key);img.alt='';img.decoding='async';menuKey(img,key,'photo',true);
   let imageRole='photo';const showPhoto=(role,src)=>{if(imageRole===role)return;imageRole=role;menuKey(img,key,role,true);img.style.removeProperty('object-fit');img.alt='';img.src=src;notifyMenu()};
   const title=menuKey(document.createElement('h3'),key,'title');title.textContent=a.textContent.trim();
   const all=menuKey(document.createElement('a'),key,'all');all.href=a.getAttribute('href');all.textContent=t.all+' →';all.className='bk-mega-all';
   const list=document.createElement('div');list.className='bk-mega-subs';
   const names=key==='poultry'?t.groups:key==='ruminant'?t.ruminants:[];
-  names.forEach((name,i)=>{const sub=menuKey(makeSub(a.getAttribute('href'),name,i),key,'sub.'+i);if(key==='poultry'&&bkPoultryImages[i]){const set=()=>showPhoto('sub.'+i+'.photo','assets/category-'+bkPoultryImages[i]+'-detail-v2.webp');const reset=()=>{if(!document.body.classList.contains('bk-pick'))showPhoto('photo','assets/category-card-'+key+'-v1.webp')};sub.addEventListener('pointerenter',set);sub.addEventListener('focus',set);sub.addEventListener('pointerleave',reset);sub.addEventListener('blur',reset)}list.append(sub)});
+  names.forEach((name,i)=>{const sub=menuKey(makeSub(a.getAttribute('href'),name,i),key,'sub.'+i);if(key==='poultry'&&bkPoultryImages[i]){const set=()=>showPhoto('sub.'+i+'.photo',bkCategoryDetailPhoto(bkPoultryImages[i]));const reset=()=>{if(!document.body.classList.contains('bk-pick'))showPhoto('photo',bkCategoryCardPhoto(key))};sub.addEventListener('pointerenter',set);sub.addEventListener('focus',set);sub.addEventListener('pointerleave',reset);sub.addEventListener('blur',reset)}list.append(sub)});
   right.replaceChildren(img,title,list,all);notifyMenu();
  };
  links.forEach((a,i)=>{const key=categoryKeys[i];menuKey(a,key,'link');const row=document.createElement('div');row.className='bk-mega-row';const button=document.createElement('button');button.type='button';button.textContent='›';button.setAttribute('aria-label',t.show+': '+a.textContent.trim());button.addEventListener('click',()=>{if(selected===i&&document.body.classList.contains('bk-pick'))selected=-1;select(i)});row.append(a,button);row.addEventListener('pointerenter',()=>{if(bkDesktopNav())select(i)});row.addEventListener('focusin',()=>select(i));left.append(row)});
@@ -322,7 +328,7 @@ function bkModernCategoryCards(node){
  for(const card of node.querySelectorAll('.homegrid .cat')){
   const key=bkCardPhoto[card.dataset.v4Scene];if(!key)continue;
   const a=card.querySelector(':scope>a'),img=a?.querySelector('img');if(!img)continue;
-  img.src='assets/category-card-'+key+'-v1.webp';img.removeAttribute('data-img');img.removeAttribute('data-shared-src');img.loading='lazy';img.decoding='async';img.style.setProperty('content','normal','important');card.classList.add('bk-photo-card');
+  img.src=bkCategoryCardPhoto(key);img.removeAttribute('data-img');img.removeAttribute('data-shared-src');img.loading='lazy';img.decoding='async';img.style.setProperty('content','normal','important');card.classList.add('bk-photo-card');
  }
 }
 
@@ -422,7 +428,7 @@ function bkRevisePage(node){
    const pic=document.createElement('div');pic.className='pic';const a=document.createElement('a');a.href='#'+adek;
    const placeholder=list.querySelector('.bottle-placeholder');if(placeholder){const im=placeholder.cloneNode(true);im.alt='BİRVİT ADEK';a.append(im);}
    pic.append(a);const info=document.createElement('div'),h=document.createElement('h3'),btn=document.createElement('a');
-   h.textContent='BİRVİT ADEK';btn.className='btn';btn.href='#'+adek;btn.textContent={tr:'Ürünü İncele',en:'View Product',ar:'عرض المنتج'}[lang];info.append(h,btn);card.append(pic,info);
+   h.textContent=lang==='ar'?'بيرفيت أ د هـ ك':'BİRVİT ADEK';btn.className='btn';btn.href='#'+adek;btn.textContent={tr:'Ürünü İncele',en:'View Product',ar:'عرض المنتج'}[lang];info.append(h,btn);card.append(pic,info);
    const anchor=list.querySelector('a[href="#'+prefix+'sivi-yeni--birvit-ad3e"]')?.closest('.card');if(anchor)anchor.after(card);else list.append(card);
   }
  }
@@ -533,7 +539,7 @@ function bkLoad(id){
  if(!/^sayfa-[a-z0-9-]+$/.test(id)||!document.getElementById(id))return Promise.resolve();
  if(bkPages[id]||document.getElementById(id)?.querySelector('main'))return Promise.resolve();
  if(!bkRouteRequests.has(id)){
-  const p=fetch(new URL('routes-v19/'+id+'.json'+(/--home$/.test(id)?'?v=20261223a':/--katalog$|^sayfa-katalog$/.test(id)?'?v=20261221e':/category--(?:diger-yem-katki|other-feed-additives)$/.test(id)?'?v=20261221f':/category--(?:ham-maddeler|raw-materials)$/.test(id)?'?v=20261221h':''),bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length<4||row.length>5)throw Error('Invalid page');bkPages[id]=row.slice(0,4);if(row.length===5&&id===bkRawId(document.getElementById(id)?.lang||'tr'))for(const [key,record] of Object.entries(row[4]||{})){if(bkRawProduct(key)&&Array.isArray(record)&&record.length===4&&document.getElementById(key)&&!bkPages[key])bkPages[key]=record;}}).finally(()=>bkRouteRequests.delete(id));
+  const p=fetch(new URL('routes-v19/'+id+'.json'+(["sayfa-ar--balik-yem-katki--birmix-301","sayfa-ar--buyukbas-kucukbas-yem-katki--birmix-sut-premiks","sayfa-ar--buyukbas-yem-katki-yeni--besi","sayfa-ar--category--fish-feed-additives","sayfa-ar--category--liquid","sayfa-ar--category--other-feed-additives","sayfa-ar--category--poultry-feed-additives","sayfa-ar--category--ruminant-feed-additives","sayfa-ar--diger-yem-katki--birbind-2","sayfa-ar--diger-yem-katki--birtox","sayfa-ar--diger-yem-katki--birvit-adek-2","sayfa-ar--diger-yem-katki--birvit-amino-4","sayfa-ar--diger-yem-katki--birzim-multi-1000","sayfa-ar--diger-yem-katki--birzim-multi-1000-2","sayfa-ar--diger-yem-katki--birzim-phos-500-2","sayfa-ar--diger-yem-katki--birzim-phos-5000-2","sayfa-ar--diger-yem-katki--liver-tonic","sayfa-ar--diger-yem-katki--marshall-tox","sayfa-ar--diger-yem-katki--probir","sayfa-ar--diger-yem-katki--salcatch","sayfa-ar--diger-yem-katki--st-bir","sayfa-ar--hakkimizda","sayfa-ar--ham-maddeler--folik-asit","sayfa-ar--ham-maddeler--mangan-oksit","sayfa-ar--ham-maddeler--mangan-sulfat","sayfa-ar--ham-maddeler--selenyum","sayfa-ar--ham-maddeler--vitamin-e","sayfa-ar--ham-maddeler--vitamin-k","sayfa-ar--home","sayfa-ar--kanatli-yem-katki--birmix-102","sayfa-ar--kanatli-yem-katki--birmix-103","sayfa-ar--kanatli-yem-katki--birmix-201-202","sayfa-ar--kanatli-yem-katki-yeni--birmix-layer-baslatma-premiks","sayfa-ar--kanatli-yem-katki-yeni--birmix-layer-bitirme-premiks","sayfa-ar--kanatli-yem-katki-yeni--birmix-layer-buyutme-premiksi","sayfa-ar--kanatli-yem-katki-yeni--broiler1","sayfa-ar--kanatli-yem-katki-yeni--broiler2","sayfa-ar--kanatli-yem-katki-yeni--broiler3","sayfa-ar--kanatli-yem-katki-yeni--broilerbreeder","sayfa-ar--kanatli-yem-katki-yeni--layerbreeder","sayfa-ar--products","sayfa-ar--sivi-yeni--biracidplus","sayfa-ar--sivi-yeni--birboost","sayfa-ar--sivi-yeni--bircid","sayfa-ar--sivi-yeni--birheat","sayfa-ar--sivi-yeni--birliv","sayfa-ar--sivi-yeni--birment","sayfa-ar--sivi-yeni--birment-plus","sayfa-ar--sivi-yeni--birsamin","sayfa-ar--sivi-yeni--birvit-ad3e","sayfa-ar--sivi-yeni--birvit-amino-5","sayfa-ar--sivi-yeni--birvit-b-complex","sayfa-ar--sivi-yeni--birvit-c","sayfa-ar--sivi-yeni--birvit-e-sel","sayfa-ar--sivi-yeni--broment","sayfa-ar--sivi-yeni--electro-super","sayfa-ar--sivi-yeni--garlibir","sayfa-ar--sivi-yeni--megacholine","sayfa-ar--sivi-yeni--probir-2","sayfa-ar--sivi-yeni--stbir","sayfa-balik-yem-katki--birmix-301","sayfa-buyukbas-kucukbas-yem-katki--birmix-sut-premiks","sayfa-buyukbas-yem-katki-yeni--besi","sayfa-category--balik-yem-katki","sayfa-category--buyukbas-kucukbas-yem-katki","sayfa-category--kanatli-yem-katki","sayfa-en--balik-yem-katki--birmix-301","sayfa-en--buyukbas-kucukbas-yem-katki--birmix-sut-premiks","sayfa-en--buyukbas-yem-katki-yeni--besi","sayfa-en--category--fish-feed-additives","sayfa-en--category--poultry-feed-additives","sayfa-en--category--ruminant-feed-additives","sayfa-en--kanatli-yem-katki--birmix-102","sayfa-en--kanatli-yem-katki--birmix-103","sayfa-en--kanatli-yem-katki--birmix-201-202","sayfa-en--kanatli-yem-katki-yeni--birmix-layer-baslatma-premiks","sayfa-en--kanatli-yem-katki-yeni--birmix-layer-bitirme-premiks","sayfa-en--kanatli-yem-katki-yeni--birmix-layer-buyutme-premiksi","sayfa-en--kanatli-yem-katki-yeni--broiler1","sayfa-en--kanatli-yem-katki-yeni--broiler2","sayfa-en--kanatli-yem-katki-yeni--broiler3","sayfa-en--kanatli-yem-katki-yeni--broilerbreeder","sayfa-en--kanatli-yem-katki-yeni--layerbreeder","sayfa-hakkimizda","sayfa-kanatli-yem-katki--birmix-102","sayfa-kanatli-yem-katki--birmix-103","sayfa-kanatli-yem-katki--birmix-201-202","sayfa-kanatli-yem-katki-yeni--birmix-layer-baslatma-premiks","sayfa-kanatli-yem-katki-yeni--birmix-layer-bitirme-premiks","sayfa-kanatli-yem-katki-yeni--birmix-layer-buyutme-premiksi","sayfa-kanatli-yem-katki-yeni--broiler1","sayfa-kanatli-yem-katki-yeni--broiler2","sayfa-kanatli-yem-katki-yeni--broiler3","sayfa-kanatli-yem-katki-yeni--broilerbreeder","sayfa-kanatli-yem-katki-yeni--layerbreeder"].includes(id)?'?v=20261224r2':/--home$/.test(id)?'?v=20261223a':/--katalog$|^sayfa-katalog$/.test(id)?'?v=20261221e':/category--(?:diger-yem-katki|other-feed-additives)$/.test(id)?'?v=20261221f':/category--(?:ham-maddeler|raw-materials)$/.test(id)?'?v=20261221h':''),bkRoot),{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(row=>{if(!Array.isArray(row)||row.length<4||row.length>5)throw Error('Invalid page');bkPages[id]=row.slice(0,4);if(row.length===5&&id===bkRawId(document.getElementById(id)?.lang||'tr'))for(const [key,record] of Object.entries(row[4]||{})){if(bkRawProduct(key)&&Array.isArray(record)&&record.length===4&&document.getElementById(key)&&!bkPages[key])bkPages[key]=record;}}).finally(()=>bkRouteRequests.delete(id));
   bkRouteRequests.set(id,p)
  }
  return bkRouteRequests.get(id);
@@ -541,7 +547,7 @@ function bkLoad(id){
 async function bkEnsure(id){await bkLoad(id);bkMount(id)}
 async function bkEnsureAll(){
  // Parse the previously published public data as JSON; never execute downloaded code.
- bkFullPromise??=fetch(new URL('pages-data.js?v=27',bkRoot),{signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(text=>{
+ bkFullPromise??=fetch(new URL('pages-data.js?v=28',bkRoot),{signal:AbortSignal.timeout(25000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(text=>{
   const prefix='const [bkShared,bkPages]=',end=text.indexOf(';\n\nfunction bkMount');
   if(!text.startsWith(prefix)||end<0)throw Error('Invalid catalogue data');
   const [,records]=JSON.parse(text.slice(prefix.length,end));
@@ -609,7 +615,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17c'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224perf1','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=35','birsen-v3-admin'],['motion.js?v=32'],['public-enhance.js?v=33'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
+ const scripts=[['script-00.js?v=17d'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224perf1','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=36','birsen-v3-admin'],['motion.js?v=32'],['public-enhance.js?v=34'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

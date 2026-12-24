@@ -27,6 +27,7 @@ def public_links(markup):
 def metadata(shell,route,group):
     path,rid,lang,title=route
     description=(CAREER_DESCRIPTIONS if rid in {"sayfa-kariyer","sayfa-en--kariyer","sayfa-ar--kariyer"} else DESCRIPTIONS)[lang]
+    shell=re.sub(r'<script id="bk-primary-meta" type="application/json">.*?</script>',"",shell,flags=re.S)
     shell=re.sub(r'<meta[^>]*name="robots"[^>]*>',"",shell,flags=re.I)
     shell=re.sub(r'<link[^>]*rel="(?:canonical|alternate)"[^>]*>',"",shell,flags=re.I)
     shell=re.sub(r'<title>.*?</title>',f'<title>{html.escape(title)}</title>',shell,count=1,flags=re.S)
@@ -38,7 +39,10 @@ def metadata(shell,route,group):
     tags=f'<meta name="robots" content="index,follow"><link rel="canonical" href="{ORIGIN+path}"><meta property="og:url" content="{ORIGIN+path}">'
     tags+=''.join(f'<link rel="alternate" hreflang="{l}" href="{ORIGIN+p}">' for p,_,l,_ in group)
     tags+=f'<link rel="alternate" hreflang="x-default" href="{ORIGIN+group[0][0]}">'
-    shell=shell.replace("</head>",tags+"</head>",1)
+    # Runtime navigation uses the same canonical titles and links as the crawlable HTML.
+    entries={rid2:{"title":title2,"canonical":ORIGIN+p2,"alternates":{**{l:ORIGIN+p for p,_,l,_ in g},"x-default":ORIGIN+g[0][0]}} for g in GROUPS for p2,rid2,_,title2 in g}
+    runtime='<script id="bk-primary-meta" type="application/json">'+json.dumps(entries,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")+'</script>'
+    shell=shell.replace("</head>",tags+runtime+"</head>",1)
     shell=re.sub(r'<html lang="[^"]+"(?: dir="[^"]+")?>',f'<html lang="{lang}" dir="'+("rtl" if lang=="ar" else "ltr")+'">',shell,count=1)
     return shell
 def get_shared():

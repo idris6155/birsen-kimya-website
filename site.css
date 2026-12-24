@@ -602,6 +602,8 @@ html body .screen[data-corp-page] .corp-hero{min-height:clamp(140px,13vw,230px)!
 html body .screen[data-corp-page] .corp-hero h1{font-size:clamp(27px,2.5vw,42px)!important;font-weight:700!important;letter-spacing:0!important;text-transform:uppercase}
 html body .screen[data-corp-page] .bk-section-heading{font-family:"BK Saira",Arial,sans-serif!important;font-weight:850!important;line-height:1.18!important;letter-spacing:.07em!important;font-size:clamp(24px,2.55vw,42px)!important;text-align:center;color:#232323!important;margin:0 0 22px!important;text-wrap:balance}
 html body .screen[dir=rtl] .bk-section-heading{letter-spacing:0!important}
+/* Keep the existing visual HAKKIMIZDA heading while its accessible text is title case. */
+#sayfa-hakkimizda .bk-intro-copy .bk-section-heading{text-transform:uppercase}
 /* No auto-rotation or animation. The four original slides switch only on a click. */
 html body .screen[data-corp-page="home"] .bk-original-hero{display:block!important;min-height:0!important;height:clamp(390px,43vw,770px)!important;position:relative!important;isolation:isolate;overflow:hidden!important;background:var(--bk-original-blue)!important}
 html body .screen .bk-slide{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden}

@@ -161,10 +161,10 @@ html body #bk-quote-dialog{width:min(960px,calc(100% - 28px))!important}
 html body #bk-quote-dialog .bkq-layout{grid-template-columns:minmax(0,.75fr) minmax(0,1.45fr)}
 @media(max-width:600px){html body #bk-quote-dialog .bkq-layout{grid-template-columns:1fr}.bk-phone-field{grid-template-columns:85px minmax(0,1fr)}}
 /* Separate photographic treatments for each poultry subgroup. */
-html body .screen[id*="category--"] .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2{--bk-poultry-group-photo:url("assets/category-broiler-detail-v2.webp")}
-html body .screen[id*="category--"] .seo-group[data-theme="egg"]>h2{--bk-poultry-group-photo:url("assets/category-layer-detail-v2.webp")}
-html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{--bk-poultry-group-photo:url("assets/category-breeder-detail-v2.webp")}
-html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{display:flex;align-items:flex-end;min-height:clamp(175px,20vw,320px);box-sizing:border-box;background:linear-gradient(0deg,#08274cc9,transparent 75%),var(--bk-poultry-group-photo) center/cover;color:#fff!important;text-shadow:0 1px 3px #072148!important;padding:22px 4%!important;border:0!important;border-radius:10px!important;text-align:start!important;margin:0 auto 24px!important;width:min(94%,1600px)!important}
+html body .screen[id*="category--"] .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2{--bk-poultry-group-photo:url("assets/category-professional-broiler-v1.webp")}
+html body .screen[id*="category--"] .seo-group[data-theme="egg"]>h2{--bk-poultry-group-photo:url("assets/category-professional-layer-v1.webp")}
+html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{--bk-poultry-group-photo:url("assets/category-professional-breeder-v1.webp")}
+html body .screen[id*="category--"] .seo-group[data-theme="breeder"]>h2{display:flex;align-items:flex-end;min-height:clamp(175px,20vw,320px);box-sizing:border-box;background:linear-gradient(0deg,#08274cc9,transparent 75%),var(--bk-poultry-group-photo) center 28%/cover;color:#fff!important;text-shadow:0 1px 3px #072148!important;padding:22px 4%!important;border:0!important;border-radius:10px!important;text-align:start!important;margin:0 auto 24px!important;width:min(94%,1600px)!important}
 
 /* Final live QA: blend the header into the navigation and keep the heading left aligned. */
 html body .screen .bk-sticky-header>.head .brand{background:#fff!important;border-radius:0 0 clamp(64px,7.4vw,126px) 0 / 0 0 100% 0!important;overflow:hidden!important}
@@ -192,9 +192,11 @@ html body .screen.bk-product-detail:not([id*="ham-maddeler"]):not([id*="raw-mate
 html body .screen[id*="category--"]:not(.bk-liquid-list):not([id*="ham-maddeler"]):not([id*="raw-materials"]) main .seo-group .card .pic img:not([src*="assets/liquid-"]){filter:brightness(1.025) contrast(1.045)!important}
 
 /* Match the shallow detail banner with the wide, full-composition photographs. */
-html body .screen.bk-product-detail.v4-scene-page[style*="category-broiler-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-broiler-field-v1.webp")!important;background-position:center 42%!important}
-html body .screen.bk-product-detail.v4-scene-page[style*="category-layer-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-layer-field-v1.webp")!important;background-position:center 42%!important}
-html body .screen.bk-product-detail.v4-scene-page[style*="category-breeder-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-position:center 22%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-professional-broiler-v1.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-professional-broiler-v1.webp")!important;background-position:center 28%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-professional-layer-v1.webp"] main>.hero:not(.corp-home-hero){background-image:url("assets/category-professional-layer-v1.webp")!important;background-position:center 28%!important}
+html body .screen.bk-product-detail.v4-scene-page[style*="category-professional-breeder-v1.webp"] main>.hero:not(.corp-home-hero){background-position:center 22%!important}
+/* These editorial scenes are decorative; product package and raw swatch pixels are untouched. */
+html body .screen.bk-product-detail.v4-scene-page:is([style*="category-professional-ruminant-v1.webp"],[style*="category-professional-other-v1.webp"],[style*="category-professional-raw-v1.webp"]) main>.hero:not(.corp-home-hero){background-image:var(--bk-detail-photo,var(--v4-photo))!important;background-position:center 28%!important}
 html body .screen.bk-product-detail.v4-scene-page[style*="category-liquid-detail-v2.webp"] main>.hero:not(.corp-home-hero){background-position:center 24%!important}
 
 /* Compact, two-level footer flyouts. */

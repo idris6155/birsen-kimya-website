@@ -11,7 +11,7 @@ function bkPublicFullText(id){
 }
 function bkPublicLoad(lang){
  if(bkPublicProducts[lang])return Promise.resolve();
- return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=27';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
+ return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=28';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
 }
 // Public catalogue search, SEO metadata, consent-based usage measurements, and administrator audit.
 const bkCopy={
@@ -32,7 +32,7 @@ function bkSearch(page){
  let limit=12;
  function render(){
   const items=(bkPublicProducts[lang]||[]).filter(([id])=>!bkRetiredProduct(id)).map(([id,title,cats,desc,image])=>{
-   const liquid=bkLiquidRecord(id),raw=bkRawAtlasIndex(id)>=0&&id.includes('ham-maddeler--');if(liquid){cats=[3];title=liquid.name;desc=bkLiquidText(id,lang);image=bkLiquidImage(id);}if(raw)image=null;
+   const liquid=bkLiquidRecord(id),raw=bkRawAtlasIndex(id)>=0&&id.includes('ham-maddeler--');if(liquid){cats=[3];title=bkLiquidName(liquid,lang);desc=bkLiquidText(id,lang);image=bkLiquidImage(id);}if(raw)image=null;
    const detail=document.getElementById(id),name=detail?.querySelector('h1')?.textContent.trim()||title;
    const hidden=!!document.querySelector('.card.v3-archived a[href="#'+id+'"]');
    return {id,target:id,rawIndex:raw?bkRawAtlasIndex(id):-1,title:name,cats,desc:detail?.querySelector('.copy')?.textContent||desc,image:raw?null:detail?.querySelector('.pack img')?.getAttribute('src')&&detail.querySelector('.pack img').getAttribute('src')!=='assets/ef1955ae757c8b966c83.gif'?detail.querySelector('.pack img').getAttribute('src'):image,hidden}
@@ -67,14 +67,17 @@ function bkCleanRoute(id,lang){
 function bkSEO(page){
  const title=page.querySelector('h1')?.textContent.trim();if(!title)return;
  const category=page.querySelector('.detail')?page.querySelector('.crumb a:last-of-type')?.textContent.trim():'';
- document.title=[title,category,'Birsen Kimya'].filter(Boolean).join(' | ');
+ const primary=typeof bkPageEntryMeta==='function'?bkPageEntryMeta(page):null;
+ document.title=primary?.title||[title,category,page.lang==='ar'?'بيرسن كيميا':'Birsen Kimya'].filter(Boolean).join(' | ');
  const desc=bkCategoryDescriptions[page.id]||page.querySelector('.word-description p,.seo-copy p,.copy p,main p')?.textContent.trim().replace(/\s+/g,' ')||title;
  const set=(selector,name,v,prop='name')=>{let e=document.head.querySelector(selector);if(!e){e=document.createElement('meta');e.setAttribute(prop,name);document.head.append(e)}e.content=v};
  set('meta[name=description]','description',desc.slice(0,158));set('meta[property="og:title"]','og:title',document.title,'property');set('meta[property="og:description"]','og:description',desc.slice(0,158),'property');
- set('meta[property="og:image"]','og:image',new URL('assets/factory-fast-desktop.webp',location.href).href,'property');
+ set('meta[property="og:image"]','og:image',new URL('assets/factory-fast-desktop.webp',primary?new URL('/',primary.canonical):location.href).href,'property');
  document.head.querySelectorAll('[data-bk-seo]').forEach(e=>e.remove());
  const path=bkCleanRoute(page.id,page.lang);
  const add=(rel,p,lg)=>{if(!p)return;const el=document.createElement('link');el.rel=rel;el.href=new URL(p,location.href);if(lg)el.hreflang=lg;el.dataset.bkSeo='';document.head.append(el)};
+ // Only the generated primary entry routes replace the static canonical/alternates.
+ if(primary){document.head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang]').forEach(e=>e.remove());add('canonical',primary.canonical);set('meta[property="og:url"]','og:url',primary.canonical,'property');for(const [lang,url] of Object.entries(primary.alternates))add('alternate',url,lang);return}
  if(path){add('canonical',path);set('meta[property="og:url"]','og:url',new URL(path,location.href).href,'property');[...page.querySelectorAll('.langs a')].forEach((a,i)=>{const lng=['tr','en','ar'][i];if(lng)add('alternate',bkCleanRoute(a.hash.slice(1),lng),lng)})}
 }
 /* English capital I in displayed product names only; translations and descriptions stay intact. */

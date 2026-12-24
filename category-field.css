@@ -1,10 +1,10 @@
 /* Category imagery only; product details and homepage remain unchanged. */
 #sayfa-category--kanatli-yem-katki,
 #sayfa-en--category--poultry-feed-additives,
-#sayfa-ar--category--poultry-feed-additives{--bk-category-photo:url("assets/category-poultry-field-v1.webp")}
+#sayfa-ar--category--poultry-feed-additives{--bk-category-photo:url("assets/category-professional-broiler-v1.webp");--bk-category-photo-position:center 28%}
 #sayfa-category--buyukbas-kucukbas-yem-katki,
 #sayfa-en--category--ruminant-feed-additives,
-#sayfa-ar--category--ruminant-feed-additives{--bk-category-photo:url("assets/category-ruminant-field-v1.webp")}
+#sayfa-ar--category--ruminant-feed-additives{--bk-category-photo:url("assets/category-professional-ruminant-v1.webp");--bk-category-photo-position:center 28%}
 #sayfa-category--balik-yem-katki,
 #sayfa-en--category--fish-feed-additives,
 #sayfa-ar--category--fish-feed-additives{--bk-category-photo:url("assets/category-fish-trout-v3.webp")}
@@ -13,21 +13,21 @@
 #sayfa-ar--category--liquid{--bk-category-photo:url("assets/category-liquid-lab-v3.webp")}
 #sayfa-category--ham-maddeler,
 #sayfa-en--category--raw-materials,
-#sayfa-ar--category--raw-materials{--bk-category-photo:url("assets/category-raw-field-v1.webp")}
+#sayfa-ar--category--raw-materials{--bk-category-photo:url("assets/category-professional-raw-v1.webp");--bk-category-photo-position:center 28%}
 #sayfa-category--diger-yem-katki,
 #sayfa-en--category--other-feed-additives,
-#sayfa-ar--category--other-feed-additives{--bk-category-photo:url("assets/category-other-field-v1.webp")}
-html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero){background-image:var(--bk-category-photo,var(--v4-photo))!important;background-position:center center!important;min-height:clamp(350px,29vw,550px)!important;align-items:flex-end!important;padding:clamp(28px,4vw,72px) 5%!important}
+#sayfa-ar--category--other-feed-additives{--bk-category-photo:url("assets/category-professional-other-v1.webp");--bk-category-photo-position:center 28%}
+html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero){background-image:var(--bk-category-photo,var(--v4-photo))!important;background-position:var(--bk-category-photo-position,center center)!important;min-height:clamp(350px,29vw,550px)!important;align-items:flex-end!important;padding:clamp(28px,4vw,72px) 5%!important}
 html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero):before{background:linear-gradient(0deg,#092a4ec9,transparent 60%),linear-gradient(90deg,#092a4ec4,transparent 70%)!important}
 html body .screen[lang="ar"].v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero):before{background:linear-gradient(0deg,#092a4ed9,transparent 68%),linear-gradient(270deg,#092a4e5e,transparent 60%)!important}
 html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero) h1{font-size:clamp(30px,3.4vw,54px)!important;line-height:1.12!important;max-width:90%!important}
 #sayfa-category--kanatli-yem-katki .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2,
 #sayfa-en--category--poultry-feed-additives .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2,
-#sayfa-ar--category--poultry-feed-additives .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2{--bk-poultry-group-photo:url("assets/category-broiler-field-v1.webp")}
+#sayfa-ar--category--poultry-feed-additives .seo-group[data-theme="bird"]:not(.seo-group ~ .seo-group)>h2{--bk-poultry-group-photo:url("assets/category-professional-broiler-v1.webp")}
 #sayfa-category--kanatli-yem-katki .seo-group[data-theme="egg"]>h2,
 #sayfa-en--category--poultry-feed-additives .seo-group[data-theme="egg"]>h2,
-#sayfa-ar--category--poultry-feed-additives .seo-group[data-theme="egg"]>h2{--bk-poultry-group-photo:url("assets/category-layer-field-v1.webp")}
+#sayfa-ar--category--poultry-feed-additives .seo-group[data-theme="egg"]>h2{--bk-poultry-group-photo:url("assets/category-professional-layer-v1.webp")}
 #sayfa-category--kanatli-yem-katki .seo-group:is([data-theme="bird"]:not(.seo-group ~ .seo-group),[data-theme="egg"])>h2,
 #sayfa-en--category--poultry-feed-additives .seo-group:is([data-theme="bird"]:not(.seo-group ~ .seo-group),[data-theme="egg"])>h2,
-#sayfa-ar--category--poultry-feed-additives .seo-group:is([data-theme="bird"]:not(.seo-group ~ .seo-group),[data-theme="egg"])>h2{display:flex;align-items:flex-end;min-height:clamp(175px,20vw,320px);box-sizing:border-box;background:linear-gradient(0deg,#08274cc9,transparent 75%),var(--bk-poultry-group-photo,url("assets/category-broiler-field-v1.webp")) center/cover;color:#fff!important;text-shadow:0 1px 3px #072148!important;padding:22px 4%!important;border:0!important;border-radius:10px!important;text-align:start!important;margin:0 auto 24px!important;width:min(94%,1600px)!important}
+#sayfa-ar--category--poultry-feed-additives .seo-group:is([data-theme="bird"]:not(.seo-group ~ .seo-group),[data-theme="egg"])>h2{display:flex;align-items:flex-end;min-height:clamp(175px,20vw,320px);box-sizing:border-box;background:linear-gradient(0deg,#08274cc9,transparent 75%),var(--bk-poultry-group-photo,url("assets/category-professional-broiler-v1.webp")) center 28%/cover;color:#fff!important;text-shadow:0 1px 3px #072148!important;padding:22px 4%!important;border:0!important;border-radius:10px!important;text-align:start!important;margin:0 auto 24px!important;width:min(94%,1600px)!important}
 @media(max-width:680px){html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero){min-height:290px!important;background-position:70% center!important;padding:22px 5%!important}html body .screen.v4-scene-page[id*="category--"] main>.hero:not(.corp-home-hero) h1{font-size:29px!important}}

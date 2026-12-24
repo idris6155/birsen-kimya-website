@@ -22,7 +22,10 @@ for group in g.GROUPS:
         assert doc.xpath('//section[@id=$rid]/main',rid=rid),p
         assert doc.xpath('//section[@id=$rid]//h1',rid=rid),p
         assert set(doc.xpath('//link[@hreflang]/@href'))=={g.ORIGIN+x[0] for x in group},p
-        assert "route-loader.js?v=67" in raw,p
+        assert re.search(r"route-loader\.js\?v=[0-9]+",(g.ROOT/"index.html").read_text()).group(0) in raw,p
+        generated=json.loads(doc.xpath('//script[@id="bk-primary-meta"]/text()')[0])
+        assert len(generated)==18 and generated[rid]["title"]==title and generated[rid]["canonical"]==g.ORIGIN+p,p
+        assert generated[rid]["alternates"]=={**{l:g.ORIGIN+q for q,_,l,_ in group},"x-default":g.ORIGIN+group[0][0]},p
         if p!="/":
             assert doc.xpath('//base/@href')==["/"],p
             assert 'location.pathname+location.search+"#'+rid+'"' in raw,p
