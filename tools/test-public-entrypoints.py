@@ -1,5 +1,6 @@
 import importlib.util, json, re, subprocess, tempfile
 import xml.etree.ElementTree as ET
+from legal_locales import localize_links as localize_legal_links, path as legal_path
 from pathlib import Path
 from lxml import html
 spec=importlib.util.spec_from_file_location("generator",Path(__file__).with_name("build-public-entrypoints.py"))
@@ -19,6 +20,9 @@ for group in g.GROUPS:
         assert doc.xpath('//meta[@name="robots"]/@content')==["index,follow"],p
         assert doc.xpath('//title/text()')==[title],p
         assert doc.xpath('//html/@lang')==[lang],p
+        startup={"tr":("Yükleniyor…","Yeniden yükle"),"en":("Loading…","Reload"),"ar":("جارٍ التحميل…","إعادة تحميل")}[lang]
+        assert doc.xpath('//span[@id="bk-startup-label"]/text()')==[startup[0]],p
+        assert doc.xpath('//button[@id="bk-startup-retry"]/text()')==[startup[1]],p
         assert doc.xpath('//section[@id=$rid]/main',rid=rid),p
         assert doc.xpath('//section[@id=$rid]//h1',rid=rid),p
         assert set(doc.xpath('//link[@hreflang]/@href'))=={g.ORIGIN+x[0] for x in group},p
@@ -49,10 +53,12 @@ for path,rid in career_paths.items():
     section=career.xpath('//section[@id=$rid]',rid=rid)[0]
     original=html.fromstring(json.loads((g.ROOT/f"routes-v19/{rid}.json").read_text())[2])
     old_form=original.xpath('//form')[0]; new_form=section.xpath('.//form')[0]
-    assert html.tostring(old_form)==html.tostring(new_form),rid
+    lang=career.xpath('//html/@lang')[0]
+    expected=html.fromstring(localize_legal_links(html.tostring(old_form,encoding='unicode'),lang))
+    assert html.tostring(expected)==html.tostring(new_form),rid
     assert new_form.xpath('.//input[@type="checkbox"][@required]'),rid
     links=set(new_form.xpath('.//a/@href'))
-    assert links=={g.ORIGIN+"/calisan-adayi-acik-riza-metni/",g.ORIGIN+"/calisan-adayi-aydinlatma-metni/",g.ORIGIN+"/kvkk/"},rid
+    assert links=={g.ORIGIN+legal_path(lang,slug) for slug in ('calisan-adayi-acik-riza-metni','calisan-adayi-aydinlatma-metni','kvkk')},rid
     assert section.xpath('.//footer//a[@data-bk-public-route=$rid][@href=$path]',rid=rid,path=path),rid
 assert root.xpath('//footer//a[@href="/kariyer/"][@data-bk-public-route="sayfa-kariyer"]')
 xml=ET.parse(g.ROOT/"sitemap.xml")
@@ -87,7 +93,7 @@ for group in g.GROUPS:
         assert doc.xpath('//html/@lang')==[lang]
         assert main.xpath('.//main//h1/text()'),p
         legal=main.xpath('.//footer//a[contains(@href,"/kvkk/") or contains(@href,"/cerez-politikasi/")]/@href')
-        assert len(legal)==2,p
+        assert set(legal)=={g.ORIGIN+legal_path(lang,slug) for slug in ('kvkk','cerez-politikasi')},p
 assert root.xpath('//a[@class="corp-btn" and @data-bk-public-route="sayfa-katalog"]/text()')==["Katalog"]
 # The dynamic footer catalogue links use the same existing SPA data route key.
 shared=g.get_shared()

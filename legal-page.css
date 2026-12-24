@@ -13,3 +13,8 @@ h1{color:var(--legal-navy);font-size:clamp(1.6rem,3.5vw,2.15rem);line-height:1.2
 #legal-document b,#legal-document strong{font-weight:700}
 .legal-back{display:inline-block;margin:1.5rem 0 0;padding:.5rem 0}
 @media(max-width:950px){.legal-main{margin:1rem}}
+.legal-languages{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem;justify-content:flex-end}
+.legal-languages a{border:1px solid #dce3ed;border-radius:6px;padding:.45rem .75rem;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.legal-languages a[aria-current=page]{color:white;background:var(--legal-navy);border-color:var(--legal-navy);font-weight:700}
+.legal-note{background:#f5f7fa;border-inline-start:3px solid var(--legal-navy);padding:.8rem 1rem;margin:0 0 1.25rem;font-size:.95rem}
+html[dir=rtl] #legal-document{text-align:start}

@@ -4,6 +4,7 @@ After changing the shell or these route files, run this script and commit the ge
 """
 from pathlib import Path
 import re,json,html,xml.etree.ElementTree as ET
+from legal_locales import localize_links as localize_legal_links
 from liquid_public_seo import read_catalogue, route_groups, breadcrumb as liquid_breadcrumb, category_markup as liquid_category_markup, product_markup as liquid_product_markup
 ROOT=Path(__file__).resolve().parents[1]
 ORIGIN="https://birsenkimya.com"
@@ -80,6 +81,9 @@ def metadata(shell,route,group):
     structured='<script type="application/ld+json" data-bk-jsonld="">'+json.dumps(schema,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c")+'</script>' if schema else ""
     shell=shell.replace("</head>",tags+runtime+structured+"</head>",1)
     shell=re.sub(r'<html lang="[^"]+"(?: dir="[^"]+")?>',f'<html lang="{lang}" dir="'+("rtl" if lang=="ar" else "ltr")+'">',shell,count=1)
+    startup={"tr":("Yükleniyor…","Yeniden yükle"),"en":("Loading…","Reload"),"ar":("جارٍ التحميل…","إعادة تحميل")}[lang]
+    shell=re.sub(r'(<span id="bk-startup-label">)[^<]*(</span>)',lambda m:m.group(1)+startup[0]+m.group(2),shell,count=1)
+    shell=re.sub(r'(<button id="bk-startup-retry"[^>]*>)[^<]*(</button>)',lambda m:m.group(1)+startup[1]+m.group(2),shell,count=1)
     return shell
 def get_shared():
     raw=(ROOT/"route-shared.js").read_text()
@@ -140,7 +144,7 @@ def build():
             if path=="/":continue
             # Real HTML in the initial section, then use the existing route engine and published snapshot.
             marker=re.compile(r'(<section\b[^>]*\bid="'+re.escape(id)+r'"[^>]*>)(</section>)')
-            body=route_markup(id,shared)
+            body=localize_legal_links(route_markup(id,shared),lang)
             body=re.sub(r'<footer>.*?</footer>',lambda m:public_links(m.group(0)),body,count=1,flags=re.S)
             if id in {"sayfa-en--home","sayfa-ar--home","sayfa-urunler","sayfa-en--products","sayfa-ar--products"}:body=promote_main(body)
             assert marker.search(shell),id

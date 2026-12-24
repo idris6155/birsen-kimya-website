@@ -3,11 +3,63 @@ const films={factory:'5-WKWprksSY',interview:'afjIefGtAMY',group:'HWduPRK5S4M',e
 const url=id=>'https://www.youtube.com/watch?v='+id
 const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e}
 const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=el('div','bk-content')
-close.ariaLabel='Kapat';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
+close.type='button';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
 dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905396110188';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 539 611 01 88';document.body.append(wa)
 let legal,warmMedia=null,mediaTicket=0,videoConnectionReady=false;
+let legalTranslations;
+const legalSlugs=['kvkk','calisan-adayi-acik-riza-metni','calisan-adayi-aydinlatma-metni','gizlilik-ve-guvenlik','kullanim-sartlari-2','cerez-politikasi'];
+const legalTrTitles={'kvkk':'KVKK Aydınlatma Metni','calisan-adayi-acik-riza-metni':'Çalışan Adayı Açık Rıza Metni','calisan-adayi-aydinlatma-metni':'Çalışan Adayı Aydınlatma Metni','gizlilik-ve-guvenlik':'Gizlilik ve Güvenlik','kullanim-sartlari-2':'Kullanım Sözleşmesi','cerez-politikasi':'Çerez Politikası'};
+const legalCopy={
+ tr:{title:'Yasal belge',loading:'Metin yükleniyor…',error:'Metin yüklenemedi.',open:'Belgeyi aç',close:'Kapat'},
+ en:{title:'Legal document',loading:'Loading document…',error:'Unable to load document.',open:'Open document',close:'Close',note:'Translations are provided for reference. See the original Turkish text for the official wording.'},
+ ar:{title:'المستند القانوني',loading:'جارٍ تحميل المستند…',error:'تعذر تحميل المستند.',open:'فتح المستند',close:'إغلاق',note:'الترجمات للاطلاع فقط. يرجى الرجوع إلى النص التركي الأصلي للصيغة الرسمية.'}
+};
+const legalLanguage=lang=>Object.prototype.hasOwnProperty.call(legalCopy,lang)?lang:'tr';
+function legalSlug(a){
+ let u;try{u=new URL(a.href,document.baseURI)}catch{return null}
+ if(!['birsenkimya.com','www.birsenkimya.com'].includes(u.hostname))return null;
+ const hit=/^\/(?:en\/|ar\/)?([a-z0-9-]+)\/$/.exec(u.pathname);
+ return hit&&legalSlugs.includes(hit[1])?hit[1]:null;
+}
+function legalHref(lang,slug){return 'https://birsenkimya.com/'+(lang==='tr'?'':lang+'/')+slug+'/'}
+function localizeLegalLinks(page){
+ const lang=legalLanguage(page.lang);
+ for(const a of page.querySelectorAll('a[href]')){const slug=legalSlug(a);if(slug)a.href=legalHref(lang,slug)}
+}
+async function legalDocument(lang,slug){
+ if(lang==='tr'){
+  legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js?v=20261224-entity';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(error=>{legal=null;throw error});
+  await legal;
+  const body=bkLegal[slug];if(typeof body!=='string')throw Error('Missing legal document');
+  return {title:legalTrTitles[slug],body};
+ }
+ legalTranslations??=fetch('legal-translations.json?v=1').then(r=>{if(!r.ok)throw Error('Legal document unavailable');return r.json()}).catch(error=>{legalTranslations=null;throw error});
+ const doc=(await legalTranslations)?.[lang]?.[slug];
+ if(typeof doc?.body!=='string'||typeof doc?.title!=='string')throw Error('Missing legal translation');
+ return doc;
+}
+async function openLegal(a,slug){
+ const lang=legalLanguage(a.closest('.screen')?.lang||activePage()?.lang),copy=legalCopy[lang],ticket=++mediaTicket;
+ const article=el('article'),body=el('div'),heading=el('h2','',lang==='tr'?legalTrTitles[slug]:copy.title),orig=el('a','bk-out',copy.open);
+ orig.href=legalHref(lang,slug);orig.target='_blank';orig.rel='noopener';
+ heading.id='bk-legal-title';body.textContent=copy.loading;body.setAttribute('aria-busy','true');
+ article.append(heading);
+ if(copy.note)article.append(el('p','bk-legal-reference',copy.note));
+ article.append(body,orig);
+ dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';dialog.removeAttribute('aria-label');dialog.setAttribute('aria-labelledby',heading.id);close.ariaLabel=copy.close;
+ content.replaceChildren(article);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+ try{
+  const doc=await legalDocument(lang,slug);
+  if(ticket!==mediaTicket||!dialog.open)return;
+  heading.textContent=doc.title;body.innerHTML=doc.body;body.removeAttribute('aria-busy');
+ }catch{
+  if(ticket!==mediaTicket||!dialog.open)return;
+  body.textContent=copy.error;body.removeAttribute('aria-busy');
+ }
+}
+
 function warmVideoConnection(){
  if(videoConnectionReady||navigator.connection?.saveData)return;videoConnectionReady=true;
  for(const host of ['https://www.youtube-nocookie.com','https://www.youtube.com','https://i.ytimg.com','https://www.googlevideo.com']){
@@ -32,22 +84,21 @@ document.addEventListener('click',async e=>{
  const id=new URL(a.href).searchParams.get('v')
  if(a.hasAttribute('data-bk-local-video')&&['assets/fuar-8.mp4','assets/fuar-11-a.mp4','assets/fuar-11-b.mp4'].some(path=>a.href===new URL(path,document.baseURI).href)){
  e.preventDefault()
- const v=warmMedia&&warmMedia.src===a.href?warmMedia:el('video','bk-local-film');if(warmMedia&&warmMedia!==v){warmMedia.removeAttribute('src');warmMedia.load()}warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster=a.dataset.videoPoster||'assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;v.setAttribute('aria-label',a.dataset.videoTitle||a.textContent);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
+ const v=warmMedia&&warmMedia.src===a.href?warmMedia:el('video','bk-local-film');if(warmMedia&&warmMedia!==v){warmMedia.removeAttribute('src');warmMedia.load()}warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster=a.dataset.videoPoster||'assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;const page=a.closest('.screen')||activePage(),title=mediaVideoTitle(page,a);localizeMediaDialog(page,title);v.setAttribute('aria-label',title);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
  }else if(Object.values(films).includes(id)){
  e.preventDefault()
  warmVideoConnection();
- const ticket=++mediaTicket,stage=el('div','bk-video-stage'),v=el('iframe'),link=el('a','bk-out','YouTube ↗'),cover=el('div','bk-video-cover'),poster=el('img'),message=el('span','bk-video-wait');
- const label=trLabel(activePage(),['Video yükleniyor…','Loading video…','جارٍ تحميل الفيديو…']);
- const photo=a.closest('.corp-press-card')?.querySelector('img');
+ const page=a.closest('.screen')||activePage(),photo=a.closest('.corp-press-card')?.querySelector('img'),title=mediaVideoTitle(page,a,photo);
+ localizeMediaDialog(page,title);
+ const ticket=++mediaTicket,stage=el('div','bk-video-stage'),v=el('iframe'),link=el('a','bk-out',trLabel(page,['YouTube’da aç ↗','Open on YouTube ↗','افتح على يوتيوب ↗'])),cover=el('div','bk-video-cover'),poster=el('img'),message=el('span','bk-video-wait');
+ const label=trLabel(page,['Video yükleniyor…','Loading video…','جارٍ تحميل الفيديو…']);
  poster.src=photo?.currentSrc||photo?.src||'assets/film-factory-cover.webp';poster.alt='';cover.setAttribute('role','status');message.textContent=label;cover.append(poster,message);
- v.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';v.allowFullscreen=true;v.loading='eager';v.title=photo?.alt||a.textContent;v.referrerPolicy='strict-origin-when-cross-origin';
+ v.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';v.allowFullscreen=true;v.loading='eager';v.title=title;v.referrerPolicy='strict-origin-when-cross-origin';
  v.addEventListener('load',()=>{if(ticket===mediaTicket)cover.remove()},{once:true});
  v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
  link.href=a.href;link.target='_blank';link.rel='noopener';stage.append(v,cover);content.replaceChildren(stage,link);if(!dialog.open)dialog.showModal();
- }else if(a.hostname==='birsenkimya.com'&&/^\/(kvkk|calisan-adayi-.*-metni|gizlilik-ve-guvenlik|kullanim-sartlari-2|cerez-politikasi)\/$/.test(a.pathname)){
- e.preventDefault();const article=el('article'),body=el('div'),orig=el('a','bk-out','');orig.href=a.href;orig.target='_blank';orig.rel='noopener'
- article.append(el('h2','',a.textContent),body);content.replaceChildren(article);dialog.showModal();dialog.scrollTop=0;body.textContent='…'
- try{legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js?v=20261224-entity';s.onload=ok;s.onerror=fail;document.head.append(s)});await legal;body.innerHTML=bkLegal[a.pathname.split('/')[1]]}catch{legal=null;body.textContent=trLabel(activePage(),['Metin yüklenemedi.','Unable to load document.','تعذر تحميل المستند.']);orig.textContent=trLabel(activePage(),['Belgeyi aç','Open document','فتح المستند']);article.append(orig)}
+ }else if(legalSlug(a)){
+ e.preventDefault();await openLegal(a,legalSlug(a));
  }
 })
 document.addEventListener('submit',async e=>{
@@ -59,7 +110,7 @@ document.addEventListener('submit',async e=>{
  if(f.querySelector('[type=checkbox]'))fields.consent=true
  const b=f.querySelector('button'),out=f.querySelector('.form-status')||f.closest('.news').querySelector('.notice')
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
- out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent='…';b.disabled=true;f.dataset.sending='1'
+ out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent=tr('Gönderiliyor…','Sending…','جارٍ الإرسال…');b.disabled=true;f.dataset.sending='1'
  try{await BK_CLOUD.submit({fields,email,kind});out.textContent=tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset()}
  catch{out.textContent=tr('Kayıt doğrulanamadı. Bilgileri kontrol edip 20 saniye sonra tekrar deneyin.','Could not confirm receipt. Check your details and retry in 20 seconds.','تعذر تأكيد الطلب. حاول مرة أخرى بعد 20 ثانية.')}
  finally{delete f.dataset.sending;b.disabled=false}
@@ -67,6 +118,22 @@ document.addEventListener('submit',async e=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let observer,video
 const trLabel=(p,values)=>values[{tr:0,en:1,ar:2}[p.lang]??0]
+function localizeMediaDialog(page,title=''){
+ const lang=page?.lang||'tr';
+ dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';
+ close.ariaLabel=trLabel({lang},['Kapat','Close','إغلاق']);
+ // A legal article may previously have used an aria-labelledby target; a video must not inherit it.
+ if(title){dialog.removeAttribute('aria-labelledby');dialog.setAttribute('aria-label',title)}
+}
+function mediaVideoTitle(page,a,photo=null){
+ const title=(a.dataset.videoTitle||photo?.alt||a.textContent||'').trim();
+ return title||trLabel(page,['Video','Video','فيديو']);
+}
+function updateMapPause(page,pause,paused){
+ pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(paused));
+ pause.ariaLabel=trLabel(page,paused?['Harita animasyonunu oynat','Play map animation','تشغيل حركة الخريطة']:['Harita animasyonunu duraklat','Pause map animation','إيقاف حركة الخريطة مؤقتًا']);
+}
+
 const mapURL='https://www.google.com/maps/place/Birsen+Kimya/@40.217356,32.6982307,17z/data=!3m1!4b1!4m6!3m5!1s0x40827031ba296f69:0x3a3c50f2fa92f071!8m2!3d40.217356!4d32.700811!16s%2Fg%2F11bwl3l1y4?entry=ttu'
 let cycle,heroObserver
 function extras(page){
@@ -197,10 +264,10 @@ function setup(){
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  if(location.hash==='#site-yonetim')return
  const page=activePage(),lang=page.lang
+ localizeMediaDialog(page);
  if(page.dataset.corpPage==='press')warmVideoConnection();
  extras(page)
- const legalNote=page.querySelector('.corp-block:has(.legal-grid) .corp-note')
- if(legalNote&&lang!=='tr')legalNote.textContent=lang==='ar'?'تفتح الوثائق القانونية باللغة التركية الأصلية.':'Legal documents open in the original Turkish.'
+ localizeLegalLinks(page)
  page.querySelectorAll('.social a').forEach((a,i)=>{a.ariaLabel=['Facebook','Instagram','LinkedIn','YouTube'][i];a.target='_blank';a.rel='noopener noreferrer'})
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
  const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
@@ -212,7 +279,7 @@ function setup(){
  video=el('video');video.muted=true;video.loop=true;video.playsInline=true;video.preload='none';video.ariaHidden='true';map.append(video)
  const pin=el('i','bk-pulse');pin.ariaHidden='true';map.append(pin)
 
- const pause=el('button','bk-pause','Ⅱ');pause.ariaLabel='Duraklat / Oynat';pause.onclick=()=>{const stop=map.classList.toggle('stopped');pause.textContent=stop?'▶':'Ⅱ';stop?video.pause():video.play().catch(()=>{})};map.append(pause)}
+ const pause=el('button','bk-pause','Ⅱ');pause.type='button';updateMapPause(page,pause,map.classList.contains('stopped'));pause.onclick=()=>{const stop=map.classList.toggle('stopped');updateMapPause(page,pause,stop);stop?video.pause():video.play().catch(()=>{})};map.append(pause)}
  const movie=video
  const heading=map.querySelector('h2')
  // A single heading prevents two overlaid texts. The existing animated map remains.

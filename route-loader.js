@@ -204,7 +204,7 @@ function bkModernDetail(node){
  const zoom=mk('button','bk-detail-zoom');zoom.type='button';zoom.title=t.zoom;zoom.setAttribute('aria-label',t.zoom);zoom.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l5 5M10.5 7.5v6M7.5 10.5h6"/></svg>';frame.append(zoom);
  zoom.addEventListener('click',()=>{
   if(document.querySelector('.bk-pack-zoom[open]'))return;
-  const dialog=mk('dialog','bk-pack-zoom'),close=mk('button','bk-pack-zoom-close','×');close.type='button';close.setAttribute('aria-label',t.close);dialog.setAttribute('aria-label',title.textContent);close.addEventListener('click',()=>dialog.close());
+  const dialog=mk('dialog','bk-pack-zoom'),close=mk('button','bk-pack-zoom-close','×');close.type='button';close.setAttribute('aria-label',t.close);dialog.setAttribute('aria-label',title.textContent);dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';close.addEventListener('click',()=>dialog.close());
   let media;if(raw)media=raw.cloneNode(true);else{media=mk('img');const c=getComputedStyle(img).content,m=c?.match(/^url\(["']?(.*?)["']?\)$/);media.src=m?.[1]||img.currentSrc||img.src;media.alt=img.alt||title.textContent}
   dialog.append(close,media);document.body.append(dialog);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>{dialog.remove();zoom.focus()});dialog.showModal();
  });
@@ -584,10 +584,20 @@ async function bkEnsureAll(){
  }).catch(e=>{bkFullPromise=null;throw e});
  await bkFullPromise;
 }
-function bkLoading(show,hold=false){
+function bkRouteLocale(id=bkTarget()){
+ const detected=document.getElementById(id)?.lang||(/^sayfa-en--/.test(id)?'en':/^sayfa-ar--/.test(id)?'ar':'tr');
+ const lang=['tr','en','ar'].includes(detected)?detected:'tr';
+ return {lang,...{
+  tr:{loading:'Yükleniyor…',error:'Sayfa yüklenemedi. Lütfen tekrar deneyin.'},
+  en:{loading:'Loading…',error:'Page unavailable. Please retry.'},
+  ar:{loading:'جارٍ التحميل…',error:'تعذر تحميل الصفحة. يرجى المحاولة مرة أخرى.'}
+ }[lang]};
+}
+function bkRouteError(id){alert(bkRouteLocale(id).error)}
+function bkLoading(show,hold=false,id=bkTarget()){
  let el=document.getElementById('bk-route-loading');
- if(show&&!el){el=document.createElement('div');el.id='bk-route-loading';el.role='status';el.textContent='Yükleniyor · Loading · جار التحميل';document.body.append(el)}
- if(el){el.hidden=!show;el.classList.toggle('bk-route-progress',hold)}
+ if(show&&!el){el=document.createElement('div');el.id='bk-route-loading';el.role='status';document.body.append(el)}
+ if(el){if(show){const t=bkRouteLocale(id);el.lang=t.lang;el.dir=t.lang==='ar'?'rtl':'ltr';el.textContent=t.loading}el.hidden=!show;el.classList.toggle('bk-route-progress',hold)}
 }
 function bkReleaseRoute(){document.querySelectorAll('.bk-route-hold').forEach(n=>n.classList.remove('bk-route-hold'));bkLoading(false)}
 let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='',bkClickTicket=0;
@@ -606,9 +616,9 @@ document.addEventListener('click',e=>{
  if(bkPages[id]){bkMount(id);bkReleaseRoute();if(a.dataset.bkPublicRoute){e.preventDefault();location.hash=id}return;}
  e.preventDefault();
  // Keep the current page interactive until the new route is ready.
- bkLoading(true,true);
+ bkLoading(true,true,id);
  bkEnsure(id).then(()=>{if(ticket!==bkClickTicket)return;bkReleaseRoute();if(location.hash!=='#'+id)location.hash=id})
- .catch(()=>{if(ticket===bkClickTicket){bkReleaseRoute();alert('Sayfa yüklenemedi. Lütfen tekrar deneyin. / Page unavailable. Please retry.')}});
+ .catch(()=>{if(ticket===bkClickTicket){bkReleaseRoute();bkRouteError(bkLastPage||id)}});
 },true);
 window.addEventListener('hashchange',e=>{
  ++bkClickTicket;
@@ -620,7 +630,7 @@ window.addEventListener('hashchange',e=>{
  e.stopImmediatePropagation();
  const previous=document.getElementById(bkLastPage);if(bkBooted&&previous?.querySelector('main'))previous.classList.add('bk-route-hold');
  bkLoading(true,!!previous?.classList.contains('bk-route-hold'));
- bkEnsure(id).then(()=>{if(ticket===bkNavigation&&bkTarget()===id){bkLastPage=id;bkReleaseRoute();if(bkBooted)window.dispatchEvent(new HashChangeEvent('hashchange'))}}).catch(()=>{if(ticket===bkNavigation){bkReleaseRoute();location.hash=bkLastPage;alert('Sayfa yüklenemedi. Lütfen tekrar deneyin. / Page unavailable. Please retry.')}})
+ bkEnsure(id).then(()=>{if(ticket===bkNavigation&&bkTarget()===id){bkLastPage=id;bkReleaseRoute();if(bkBooted)window.dispatchEvent(new HashChangeEvent('hashchange'))}}).catch(()=>{if(ticket===bkNavigation){bkReleaseRoute();location.hash=bkLastPage;bkRouteError(bkLastPage||id)}})
 },true);
 // Warm only nearby/likely routes. Never fetch the entire catalogue in advance.
 let bkIntent;
@@ -644,7 +654,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224perf2','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],['motion.js?v=34'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
+ const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224perf3','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],['motion.js?v=35'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=26']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

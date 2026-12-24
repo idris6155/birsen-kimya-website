@@ -112,8 +112,18 @@ html body .screen .corp-press-card .corp-btn{margin-top:auto}
  html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen main :is(.card .pic img,.pack .frame img,.bk-factory-photo,.bk-circle img,.bk-about-row>img){
   transition:transform 300ms var(--bk-fluid-ease),scale 300ms var(--bk-fluid-ease),clip-path 300ms var(--bk-fluid-ease),filter 250ms var(--bk-fluid-ease)!important
  }
- html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu .bk-disclosure>.drop:not([hidden]){
-  animation:bk-fluid-menu 220ms var(--bk-fluid-ease)!important
+ /* Only the top Products and Corporate panels; their existing hidden and pointer state stays authoritative. */
+ html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu>.bk-disclosure>.drop:not([hidden]),
+ html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu>.bk-product-menu>.bk-disclosure>.drop:not([hidden]){
+  animation:bk-top-disclosure-enter 330ms cubic-bezier(.2,.7,.3,1)!important
+ }
+ @keyframes bk-top-disclosure-enter{from{opacity:.48;translate:0 -7px}to{opacity:1;translate:0 0}}
+ @media(max-width:1040px){
+  html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu>.bk-disclosure>.drop:not([hidden]),
+  html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu>.bk-product-menu>.bk-disclosure>.drop:not([hidden]){
+   animation-name:bk-top-disclosure-mobile!important
+  }
+  @keyframes bk-top-disclosure-mobile{from{opacity:.48}to{opacity:1}}
  }
  @media(max-width:1040px){html body:not(.bk-admin-mode):not(.bk-tools):not(.bk-pick) .screen .head .menu.open{
   animation:bk-fluid-menu 220ms var(--bk-fluid-ease)!important
