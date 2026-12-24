@@ -332,3 +332,7 @@ html body .screen.v3-enter main .card,html body .screen.v3-enter main .cat,html 
  html body .screen[data-corp-page="home"] .corp-main :is(.bk-category:hover .bk-category-icon,.bk-why-item:hover .bk-why-icon,.bk-stat:hover .bk-stat-icon,.bk-category:hover .bk-view,.bk-category:focus-visible .bk-view,.corp-btn:hover,.corp-btn:focus-visible,.bk-factory-photo:hover,.bk-circle img:hover,.bk-about-row>img:hover,.corp-press-card:hover>img){scale:1.025!important}
  html body .screen[data-corp-page="home"] .corp-category:hover:before{transform:scale(1.025)!important}
 }
+
+/* Descriptive introduction for real category landing pages; excluded from editor field indexes. */
+.bk-category-intro{max-width:1180px;margin:18px auto 6px;padding:0 20px;color:#526475;font-size:15px;line-height:1.6;text-align:start}
+@media(max-width:600px){.bk-category-intro{font-size:14px;margin:14px auto 4px;padding:0 16px}}

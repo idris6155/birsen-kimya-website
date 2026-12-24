@@ -54,31 +54,30 @@ function bkSearch(page){
 }
 function bkCatalogue(page){
  if(page.dataset.corpPage!=='catalogue'||page.querySelector('.bk-catalog-qr'))return;
- const t=bkCopy[page.lang],box=bkNode('aside',undefined,'bk-catalog-qr'),img=bkNode('img'),copy=bkNode('div'),actions=bkNode('div',undefined,'bk-catalog-actions'),url='https://idris6155.github.io/birsen-kimya-website/#sayfa-katalog';
+ const t=bkCopy[page.lang],box=bkNode('aside',undefined,'bk-catalog-qr'),img=bkNode('img'),copy=bkNode('div'),actions=bkNode('div',undefined,'bk-catalog-actions'),url=(typeof bkPageEntryMeta==='function'&&bkPageEntryMeta(page)?.canonical)||'https://birsenkimya.com/katalog/';
  img.src='assets/catalogue-qr.png';img.alt=t.qr;img.width=144;img.height=144;img.loading='lazy';copy.append(bkNode('h2',t.qr),bkNode('p',t.qrtext));
  const dl=bkNode('a',t.download,'corp-btn');dl.href='assets/catalogue-qr.png';dl.download='Birsen-Kimya-Katalog-QR.png';const pdf=bkNode('a',t.pdf,'corp-btn');pdf.href='assets/catalogue-2026-en.pdf';pdf.download='Birsen-Kimya-2026-EN.pdf';
  const b=bkNode('button',t.copy,'corp-btn');b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(url);b.textContent='✓ '+t.copy;setTimeout(()=>b.textContent=t.copy,2000)}catch{prompt(t.copy,url)}};actions.append(dl,pdf,b);copy.append(actions);box.append(img,copy);page.querySelector('[data-book]')?.after(box);
 }
-function bkCleanRoute(id,lang){
- if(!id?.startsWith('sayfa-')||id.startsWith('sayfa-local-'))return null;
- let slug=id.slice(6).replace(new RegExp('^'+lang+'--'),'');if(slug==='giris'||slug==='home')slug='home';
- return 'seo/'+lang+'/'+slug+'.html';
-}
 function bkSEO(page){
  const title=page.querySelector('h1')?.textContent.trim();if(!title)return;
- const category=page.querySelector('.detail')?page.querySelector('.crumb a:last-of-type')?.textContent.trim():'';
  const primary=typeof bkPageEntryMeta==='function'?bkPageEntryMeta(page):null;
+ const category=page.querySelector('.detail')?page.querySelector('.crumb a:last-of-type')?.textContent.trim():'';
  document.title=primary?.title||[title,category,page.lang==='ar'?'بيرسن كيميا':'Birsen Kimya'].filter(Boolean).join(' | ');
- const desc=bkCategoryDescriptions[page.id]||page.querySelector('.word-description p,.seo-copy p,.copy p,main p')?.textContent.trim().replace(/\s+/g,' ')||title;
+ const desc=primary?.description||bkCategoryDescriptions[page.id]||page.querySelector('.word-description p,.seo-copy p,.copy p,main p')?.textContent.trim().replace(/\s+/g,' ')||title;
  const set=(selector,name,v,prop='name')=>{let e=document.head.querySelector(selector);if(!e){e=document.createElement('meta');e.setAttribute(prop,name);document.head.append(e)}e.content=v};
- set('meta[name=description]','description',desc.slice(0,158));set('meta[property="og:title"]','og:title',document.title,'property');set('meta[property="og:description"]','og:description',desc.slice(0,158),'property');
- set('meta[property="og:image"]','og:image',new URL('assets/factory-fast-desktop.webp',primary?new URL('/',primary.canonical):location.href).href,'property');
- document.head.querySelectorAll('[data-bk-seo]').forEach(e=>e.remove());
- const path=bkCleanRoute(page.id,page.lang);
- const add=(rel,p,lg)=>{if(!p)return;const el=document.createElement('link');el.rel=rel;el.href=new URL(p,location.href);if(lg)el.hreflang=lg;el.dataset.bkSeo='';document.head.append(el)};
- // Only the generated primary entry routes replace the static canonical/alternates.
- if(primary){document.head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang]').forEach(e=>e.remove());add('canonical',primary.canonical);set('meta[property="og:url"]','og:url',primary.canonical,'property');for(const [lang,url] of Object.entries(primary.alternates))add('alternate',url,lang);return}
- if(path){add('canonical',path);set('meta[property="og:url"]','og:url',new URL(path,location.href).href,'property');[...page.querySelectorAll('.langs a')].forEach((a,i)=>{const lng=['tr','en','ar'][i];if(lng)add('alternate',bkCleanRoute(a.hash.slice(1),lng),lng)})}
+ set('meta[name=description]','description',desc.slice(0,165));set('meta[property="og:title"]','og:title',document.title,'property');set('meta[property="og:description"]','og:description',desc.slice(0,165),'property');
+ // Hash-only screens have no independent HTTP resource. Retain the clean document's canonical.
+ const entries=typeof bkPrimaryEntryMeta==='object'?Object.values(bkPrimaryEntryMeta):[];
+ const entry=primary||entries.find(x=>new URL(x.canonical).pathname===location.pathname)||entries.find(x=>new URL(x.canonical).pathname==='/');
+ if(!entry)return;
+ set('meta[property="og:url"]','og:url',entry.canonical,'property');
+ set('meta[property="og:image"]','og:image',new URL('/assets/factory-fast-desktop.webp',entry.canonical).href,'property');
+ document.head.querySelectorAll('link[rel="canonical"],link[rel="alternate"][hreflang],script[data-bk-jsonld]').forEach(e=>e.remove());
+ const add=(rel,url,lang)=>{const el=document.createElement('link');el.rel=rel;el.href=url;if(lang)el.hreflang=lang;el.dataset.bkSeo='';document.head.append(el)};
+ add('canonical',entry.canonical);
+ for(const [lang,url] of Object.entries(entry.alternates))add('alternate',url,lang);
+ if(primary?.schema){const script=document.createElement('script');script.type='application/ld+json';script.dataset.bkJsonld='';script.textContent=JSON.stringify(primary.schema);document.head.append(script);}
 }
 /* English capital I in displayed product names only; translations and descriptions stay intact. */
 function bkNormalizeProductNames(page){
@@ -95,7 +94,7 @@ window.addEventListener('hashchange',bkScheduleProductNames);bkScheduleProductNa
 async function bkPublicRoute(){
  if(location.hash==='#site-yonetim')return;
  const p=activePage();if(!p)return;
- bkNormalizeProductNames(p);bkSEO(p);bkCatalogue(p);
+ bkNormalizeProductNames(p);bkSEO(p);if(typeof bkPromoteCategoryLinks==='function')bkPromoteCategoryLinks(p);bkCatalogue(p);
  if(['sayfa-urunler','sayfa-en--products','sayfa-ar--products'].includes(p.id)){
   bkSearch(p);try{await bkPublicLoad(p.lang);if(p===activePage())bkSearch(p)}catch(e){console.warn('Product index unavailable')}
  }
