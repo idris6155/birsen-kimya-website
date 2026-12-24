@@ -35,7 +35,7 @@ async function legalDocument(lang,slug){
   const body=bkLegal[slug];if(typeof body!=='string')throw Error('Missing legal document');
   return {title:legalTrTitles[slug],body};
  }
- legalTranslations??=fetch('legal-translations.json?v=1').then(r=>{if(!r.ok)throw Error('Legal document unavailable');return r.json()}).catch(error=>{legalTranslations=null;throw error});
+ legalTranslations??=fetch('legal-translations.json?v=2').then(r=>{if(!r.ok)throw Error('Legal document unavailable');return r.json()}).catch(error=>{legalTranslations=null;throw error});
  const doc=(await legalTranslations)?.[lang]?.[slug];
  if(typeof doc?.body!=='string'||typeof doc?.title!=='string')throw Error('Missing legal translation');
  return doc;
