@@ -214,7 +214,9 @@ async function cloudInit(){
  }catch(e){console.warn('Website publication unavailable:',e.message)}
  finally{
   if(cloudAuthorized&&location.hash==='#site-yonetim')location.hash=lastPage;
-  try{showRoute();await bkDecodeFirstPublishedImages()}finally{window.bkFinishPublication?.()}
+  // Publication is applied and visible images are prioritized in showRoute.
+  // Ordinary visitors need not wait for an extra off-DOM image decode before seeing it.
+  try{showRoute();if(cloudAuthorized)await bkDecodeFirstPublishedImages()}finally{window.bkFinishPublication?.()}
  }
 }
 admin.addEventListener('submit',async e=>{if(e.target.id!=='v4-login')return;e.preventDefault();e.stopImmediatePropagation();if(!cloudReady||cloudBusy)return;cloudBusy=true;const fd=new FormData(e.target),out=e.target.querySelector('output'),button=e.target.querySelector('button');button.disabled=true;out.textContent='Giriş kontrol ediliyor…';try{await BK_CLOUD.login(String(fd.get('email')).trim().toLowerCase(),String(fd.get('password')));await loadPublication();await bkEnsureAll();applyAll();cloudAuthorized=true;await recoverDraft();admin.classList.remove('v4-cloud-off');e.target.reset();render();cloudStatus();location.hash=lastPage}catch(err){out.textContent=/invalid login credentials/i.test(err.message)?'E-posta veya şifre hatalı. Şifreni unuttuysan yenileme bağlantısını kullan.':err.message;button.disabled=false}finally{cloudBusy=false}},true);

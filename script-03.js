@@ -41,9 +41,8 @@ function renderBook(book, rawIndex){
  warmBook(idx);
 }
 function step(book,dir){const idx=bookStates.get(book)?.requested??(Number(book.dataset.index)||0),r=range(idx),next=dir>0?r[r.length-1]+1:idx-1;if(next>=0&&next<corpPages.length)renderBook(book,next)}
-let bkBackgroundObserver,bkSlideObserver;
+let bkBackgroundObserver,bkSlideObserver,bkFactoryHd;
 function initPage(){const page=active();if(!page)return;page.querySelectorAll('img[data-corp-asset]').forEach(img=>{const v=corpAssets[img.dataset.corpAsset];if(v&&img.getAttribute('src')!==v)img.src=v;});bkBackgroundObserver?.disconnect();bkSlideObserver?.disconnect();
-let bkFactoryHd;
 const setBackground=el=>{
  if(el.style.backgroundImage.match(/data:image\/|assets\/published\//)||el.style.getPropertyPriority('background-image')==='important')return;
  let src=corpAssets[el.dataset.corpBg];
@@ -52,9 +51,13 @@ const setBackground=el=>{
   const fast=mobile?'assets/factory-fast-mobile.webp':'assets/factory-fast-desktop.webp';
   if(mobile||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||'')){el.style.backgroundImage='url("'+fast+'")';return}
   if(!el.style.backgroundImage.includes('corporate-factory.webp'))el.style.backgroundImage='url("'+fast+'")';
+  // Let the correctly sized first image finish before requesting the full desktop image.
+  // Keep the full-resolution asset, but don't make it compete with first display.
   if(!bkFactoryHd)bkFactoryHd=new Promise(resolve=>{
-   const high=new Image(),preview=new Image();
-   Promise.all([new Promise(r=>{high.onload=()=>r(true);high.onerror=()=>r(false);high.src=src}),new Promise(r=>{preview.onload=()=>r(true);preview.onerror=()=>r(false);preview.src=fast})]).then(([ok,small])=>resolve(ok&&(!small||high.naturalWidth>=preview.naturalWidth)?src:null));
+   const preview=new Image();
+   const start=()=>{const high=new Image();high.onload=()=>resolve(high.naturalWidth>=preview.naturalWidth?src:null);high.onerror=()=>resolve(null);high.fetchPriority='low';high.src=src};
+   const later=()=>{if(typeof requestIdleCallback==='function')requestIdleCallback(start,{timeout:1800});else setTimeout(start,350)};
+   preview.onload=later;preview.onerror=later;preview.src=fast;
   });
   bkFactoryHd.then(best=>{if(best&&el.isConnected&&!el.style.backgroundImage.match(/data:image\/|assets\/published\//)&&el.style.getPropertyPriority('background-image')!=='important'&&corpAssets[el.dataset.corpBg]===src&&!matchMedia('(max-width:760px)').matches&&!navigator.connection?.saveData)el.style.backgroundImage='url("'+best+'")'});
   return;
