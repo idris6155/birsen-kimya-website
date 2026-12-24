@@ -12,10 +12,12 @@ GROUPS=[
  [("/urunler/","sayfa-urunler","tr","Ürünler | Birsen Kimya"),("/en/products/","sayfa-en--products","en","Products | Birsen Kimya"),("/ar/products/","sayfa-ar--products","ar","المنتجات | بيرسن كيميا")],
  [("/hakkimizda/","sayfa-hakkimizda","tr","Hakkımızda | Birsen Kimya"),("/en/about-us/","sayfa-en--hakkimizda","en","About Us | Birsen Kimya"),("/ar/about-us/","sayfa-ar--hakkimizda","ar","من نحن | بيرسن كيميا")],
  [("/iletisim/","sayfa-iletisim","tr","İletişim | Birsen Kimya"),("/en/contact/","sayfa-en--iletisim","en","Contact | Birsen Kimya"),("/ar/contact/","sayfa-ar--iletisim","ar","اتصل بنا | بيرسن كيميا")],
- [("/katalog/","sayfa-katalog","tr","Katalog | Birsen Kimya"),("/en/catalog/","sayfa-en--katalog","en","Catalogue | Birsen Kimya"),("/ar/catalog/","sayfa-ar--katalog","ar","الكتالوج | بيرسن كيميا")]
+ [("/katalog/","sayfa-katalog","tr","Katalog | Birsen Kimya"),("/en/catalog/","sayfa-en--katalog","en","Catalogue | Birsen Kimya"),("/ar/catalog/","sayfa-ar--katalog","ar","الكتالوج | بيرسن كيميا")],
+ [("/kariyer/","sayfa-kariyer","tr","Kariyer | Birsen Kimya"),("/en/career/","sayfa-en--kariyer","en","Careers | Birsen Kimya"),("/ar/career/","sayfa-ar--kariyer","ar","الوظائف | بيرسن كيميا")]
 ]
 ROUTES={r[1]:r for g in GROUPS for r in g}
 DESCRIPTIONS={"tr":"Birsen Kimya yem katkıları, premiksler ve hayvan besleme çözümleri.","en":"Birsen Kimya feed additives, premixes and animal nutrition solutions.","ar":"بيرسن كيميا: إضافات الأعلاف والخلطات المسبقة وحلول تغذية الحيوانات."}
+CAREER_DESCRIPTIONS={"tr":"Birsen Kimya kariyer sayfası ve iş başvuru formu.","en":"Birsen Kimya careers and application form.","ar":"صفحة الوظائف ونموذج التقديم لدى بيرسن كيميا."}
 def public_links(markup):
     # Only real primary public anchors; keep product dropdown and other routes' hash navigation intact.
     def convert(m):
@@ -24,12 +26,13 @@ def public_links(markup):
     return re.sub(r'href="#(sayfa-[a-z0-9-]+)"',convert,markup)
 def metadata(shell,route,group):
     path,rid,lang,title=route
+    description=(CAREER_DESCRIPTIONS if rid in {"sayfa-kariyer","sayfa-en--kariyer","sayfa-ar--kariyer"} else DESCRIPTIONS)[lang]
     shell=re.sub(r'<meta[^>]*name="robots"[^>]*>',"",shell,flags=re.I)
     shell=re.sub(r'<link[^>]*rel="(?:canonical|alternate)"[^>]*>',"",shell,flags=re.I)
     shell=re.sub(r'<title>.*?</title>',f'<title>{html.escape(title)}</title>',shell,count=1,flags=re.S)
-    shell=re.sub(r'<meta[^>]*name="description"[^>]*>',f'<meta name="description" content="{html.escape(DESCRIPTIONS[lang],quote=True)}"/>',shell,count=1,flags=re.I)
+    shell=re.sub(r'<meta[^>]*name="description"[^>]*>',f'<meta name="description" content="{html.escape(description,quote=True)}"/>',shell,count=1,flags=re.I)
     shell=re.sub(r'<meta property="og:title" content="[^"]*">',f'<meta property="og:title" content="{html.escape(title,quote=True)}">',shell,count=1)
-    shell=re.sub(r'<meta property="og:description" content="[^"]*">',f'<meta property="og:description" content="{html.escape(DESCRIPTIONS[lang],quote=True)}">',shell,count=1)
+    shell=re.sub(r'<meta property="og:description" content="[^"]*">',f'<meta property="og:description" content="{html.escape(description,quote=True)}">',shell,count=1)
     shell=shell.replace("https://idris6155.github.io/birsen-kimya-website/assets/factory-fast-desktop.webp",ORIGIN+"/assets/factory-fast-desktop.webp")
     shell=re.sub(r'<meta property="og:url"[^>]*>','',shell,flags=re.I)
     tags=f'<meta name="robots" content="index,follow"><link rel="canonical" href="{ORIGIN+path}"><meta property="og:url" content="{ORIGIN+path}">'

@@ -38,13 +38,26 @@ for group in g.GROUPS:
             assert href.get("href")==g.ROUTES[rid2][0],(p,rid2)
             assert doc.xpath('//section[@id=$r]',r=rid2),rid2
 root=html.parse(str(g.ROOT/"index.html"))
-assert set(root.xpath('//a[@data-bk-public-route]/@href'))>={'/urunler/','/iletisim/','/hakkimizda/','/katalog/'}
+assert set(root.xpath('//a[@data-bk-public-route]/@href'))>={'/urunler/','/iletisim/','/hakkimizda/','/katalog/','/kariyer/'}
+# Career routes preserve the currently published application forms and all legal links.
+career_paths={"/kariyer/":"sayfa-kariyer","/en/career/":"sayfa-en--kariyer","/ar/career/":"sayfa-ar--kariyer"}
+for path,rid in career_paths.items():
+    career=html.parse(str(g.ROOT/path.strip("/")/"index.html"))
+    section=career.xpath('//section[@id=$rid]',rid=rid)[0]
+    original=html.fromstring(json.loads((g.ROOT/f"routes-v19/{rid}.json").read_text())[2])
+    old_form=original.xpath('//form')[0]; new_form=section.xpath('.//form')[0]
+    assert html.tostring(old_form)==html.tostring(new_form),rid
+    assert new_form.xpath('.//input[@type="checkbox"][@required]'),rid
+    links=set(new_form.xpath('.//a/@href'))
+    assert links=={g.ORIGIN+"/calisan-adayi-acik-riza-metni/",g.ORIGIN+"/calisan-adayi-aydinlatma-metni/",g.ORIGIN+"/kvkk/"},rid
+    assert section.xpath('.//footer//a[@data-bk-public-route=$rid][@href=$path]',rid=rid,path=path),rid
+assert root.xpath('//footer//a[@href="/kariyer/"][@data-bk-public-route="sayfa-kariyer"]')
 xml=ET.parse(g.ROOT/"sitemap.xml")
 loc=[x.text for x in xml.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
-assert len(loc)==len(set(loc))==15
+assert len(loc)==len(set(loc))==18
 assert set(loc)=={g.ORIGIN+x[0] for group in g.GROUPS for x in group}
 robots=(g.ROOT/"robots.txt").read_text()
 assert "Disallow: /\n" not in robots and "Sitemap: "+g.ORIGIN+"/sitemap.xml" in robots
 assert "Disallow: /seo/" in robots and "Disallow: /yonetim.html" in robots
 notfound=html.parse(str(g.ROOT/"404.html"));assert notfound.xpath('//meta[@name="robots"]/@content')==["noindex,follow"]
-print("PASS 15 canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")
+print("PASS 18 canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")
