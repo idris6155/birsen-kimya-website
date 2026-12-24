@@ -1,5 +1,5 @@
-/* Phase 1: local-only catalogue guide and deterministic FAQ. No model, storage,
-   telemetry, third-party requests, or visitor data submission. */
+/* Local catalogue guide and rule-based FAQ. No storage or model service.
+   Only explicit customer clicks open a WhatsApp draft. */
 (()=>{
 'use strict';
 const LANGS=['tr','en','ar'],WA='https://wa.me/905424204906';
@@ -17,7 +17,7 @@ const ROUTES={
 };
 const STAGES={poultry:['broiler','layer','breeder','general'],cattle:['beef','dairy','general'],small:['production','general'],fish:['production','general']};
 const SPECIES={poultry:'poultry',cattle:'ruminant',small:'ruminant',fish:'fish'};
-const GOALS=['premix','liquid','other','raw'];
+const GOALS=['premix','liquid','other','raw','technical','quote','docs','unknown'];
 const TEXT={
  tr:{
   title:'Birsen Destek',guide:'Ürün rehberi',chat:'Otomatik destek',human:'Teknik ekibe ulaşın',back:'Destek seçenekleri',close:'Kapat',intro:'Ürün gruplarını keşfedin veya teknik ekibe ulaşın.',
@@ -71,6 +71,14 @@ const TEXT={
   groups:{broiler:'بريميكس دجاج التسمين',layer:'بريميكس الدجاج البياض',breeder:'بريميكس الأمهات'}
  }
 };
+// Concise, localized UI and draft labels; existing product category names remain authoritative.
+const EXTRA={
+ tr:{intro:'Size nasıl yardımcı olabiliriz?',guideDesc:'Ürün grubunu adım adım bulun.',chatDesc:'Katalog ve ürün sorularınıza hızlı yanıt.',humanDesc:'WhatsApp üzerinden uzmanınıza ulaşın.',animal:'Hangi hayvan türü?',stage:'Üretim grubu nedir?',goal:'Nasıl yardımcı olalım?',result:'İlgili ürün grubu',view:'Ürünleri incele',technical:'Teknik ekibe danış',careful:'Doz ve teknik uygunluk için uzmanınıza danışın.',greeting:'Katalog, ürün veya destek hakkında sorun.',placeholder:'Örn. Balık yemi premiksi var mı?',send:'Yanıtı gör',noPII:'Kişisel bilgi yazmayın. Yalnızca WhatsApp’ı seçerseniz mesajınız orada açılır.',technicalAnswer:'Bu soru uzman değerlendirmesi gerektiriyor.',catalogAnswer:'Güncel kataloğu buradan açabilirsiniz.',contactAnswer:'Fiyat ve teklif için teknik ekibimize ulaşın.',ambiguous:'Bu soruyu kesin yanıtlayamadım. Teknik ekibe iletebilirsiniz.',humanText:'Sorunuzu yazın; WhatsApp’ta hazır mesaj olarak açılır.',wa:'WhatsApp’ta teknik ekibe yaz',callbackAction:'WhatsApp’ta geri arama iste',callbackText:'',callbackMessage:'Merhaba, teknik ekibinizden geri arama rica ediyorum.',hello:'Merhaba, teknik destek almak istiyorum.',questionLabel:'Sorunuz',draftLabel:'WhatsApp mesajı',edit:'Geri',restart:'Baştan başla',step:'Adım',quickQuote:'Fiyat / teklif',quickDocs:'Teknik belge',quickCatalog:'Katalog',quickTechnical:'Teknik soru',quickProduct:'Ürün bul',askHuman:'Uzmanınıza sorun',caption:'Otomatik rehber · Doz veya reçete önermez.',docsAnswer:'Ürün kataloğunu inceleyin veya teknik ekibimizden belge isteyin.',fieldAnimal:'Hayvan türü',fieldStage:'Üretim grubu',fieldGoal:'İhtiyaç',extraGoals:{technical:'Kullanım / doz',quote:'Fiyat / teklif',docs:'Teknik belge',unknown:'Emin değilim'},questionOptional:'Sorunuz (isteğe bağlı)',callbackNote:'WhatsApp’ta mesajı siz gönderirsiniz.'},
+ en:{intro:'How can we help?',guideDesc:'Find product groups step by step.',chatDesc:'Quick catalogue and product answers.',humanDesc:'Reach our specialist via WhatsApp.',animal:'Which animal species?',stage:'Production group?',goal:'What do you need?',result:'Relevant product group',view:'Explore products',technical:'Ask the technical team',careful:'Ask a specialist about dosage and suitability.',greeting:'Ask about products, catalogue or support.',placeholder:'E.g. Do you offer fish feed premix?',send:'Get answer',noPII:'Do not enter personal details. Your draft opens in WhatsApp only if you choose it.',technicalAnswer:'This question requires specialist advice.',catalogAnswer:'Open our current catalogue here.',contactAnswer:'Contact our technical team for a quote.',ambiguous:'I could not answer this reliably. Ask the technical team.',humanText:'Enter your question to open a prepared WhatsApp message.',wa:'Message the technical team',callbackAction:'Request a callback on WhatsApp',callbackText:'',callbackMessage:'Hello, I would like a callback from your technical team.',hello:'Hello, I would like technical support.',questionLabel:'Question',draftLabel:'WhatsApp message',edit:'Back',restart:'Start again',step:'Step',quickQuote:'Price / quote',quickDocs:'Technical documents',quickCatalog:'Catalogue',quickTechnical:'Technical question',quickProduct:'Find products',askHuman:'Ask a specialist',caption:'Automated guide · No dosage or prescriptions.',docsAnswer:'Browse the catalogue or request documents from our technical team.',fieldAnimal:'Animal species',fieldStage:'Production group',fieldGoal:'Request',extraGoals:{technical:'Use / dosage',quote:'Price / quote',docs:'Technical documents',unknown:'Not sure'},questionOptional:'Your question (optional)',callbackNote:'You send the message yourself in WhatsApp.'},
+ ar:{intro:'كيف يمكننا مساعدتك؟',guideDesc:'اعثر على مجموعات المنتجات خطوة بخطوة.',chatDesc:'إجابات سريعة عن الكتالوج والمنتجات.',humanDesc:'تواصل مع مختص عبر واتساب.',animal:'ما نوع الحيوان؟',stage:'ما مجموعة الإنتاج؟',goal:'كيف يمكننا مساعدتك؟',result:'مجموعة المنتجات ذات الصلة',view:'استكشف المنتجات',technical:'اسأل الفريق الفني',careful:'استشر مختصًا بشأن الجرعة والملاءمة الفنية.',greeting:'اسأل عن المنتجات أو الكتالوج أو الدعم.',placeholder:'مثال: هل يتوفر بريميكس أعلاف الأسماك؟',send:'اعرض الإجابة',noPII:'لا تدخل بيانات شخصية. تُفتح المسودة في واتساب عند اختيارك ذلك فقط.',technicalAnswer:'يتطلب هذا السؤال استشارة فنية متخصصة.',catalogAnswer:'يمكنك فتح الكتالوج الحالي هنا.',contactAnswer:'تواصل مع فريقنا الفني لطلب عرض سعر.',ambiguous:'لم أتمكن من الإجابة بشكل موثوق. اسأل الفريق الفني.',humanText:'اكتب سؤالك لفتح رسالة جاهزة في واتساب.',wa:'راسل الفريق الفني عبر واتساب',callbackAction:'اطلب معاودة الاتصال عبر واتساب',callbackText:'',callbackMessage:'مرحبًا، أرجو معاودة الاتصال بي من الفريق الفني.',hello:'مرحبًا، أود الحصول على دعم فني.',questionLabel:'السؤال',draftLabel:'رسالة واتساب',edit:'رجوع',restart:'ابدأ من جديد',step:'الخطوة',quickQuote:'السعر / عرض سعر',quickDocs:'الوثائق الفنية',quickCatalog:'الكتالوج',quickTechnical:'سؤال فني',quickProduct:'ابحث عن المنتجات',askHuman:'اسأل مختصًا',caption:'دليل آلي · لا يقدم جرعات أو وصفات.',docsAnswer:'تصفح الكتالوج أو اطلب الوثائق من الفريق الفني.',fieldAnimal:'نوع الحيوان',fieldStage:'مجموعة الإنتاج',fieldGoal:'الطلب',extraGoals:{technical:'الاستخدام / الجرعة',quote:'السعر / عرض سعر',docs:'الوثائق الفنية',unknown:'لست متأكدًا'},questionOptional:'سؤالك (اختياري)',callbackNote:'أنت من يرسل الرسالة في واتساب.'}
+};
+for(const l of LANGS){Object.assign(TEXT[l],EXTRA[l]);Object.assign(TEXT[l].goals,EXTRA[l].extraGoals)}
+const stagesFor=animal=>animal==='poultry'||animal==='cattle'?STAGES[animal]:[];
 const normalized=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').toLowerCase().replace(/ı/g,'i').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim();
 const words={
  technical:['doz','dose','dosage','formul','recete','prescription','treatment','tedavi','hastalik','disease','diagnos','teknik','technical','guvenli','safety','جرعة','جرعات','علاج','تشخيص','وصفة','مرض','فني','استخدام','use rate'],
@@ -99,7 +107,9 @@ function classify(query){
  const value=normalized(query);
  if(!value)return {kind:'unknown'};
  // Technical/medical questions never receive a product or dose recommendation.
- if(contains(value,words.technical)||dosageIntent(value))return {kind:'technical'};
+ if(dosageIntent(value))return {kind:'technical'};
+ if(contains(value,['coa','sds','msds','tds','certificate','sertifika','analiz belgesi','teknik belge','technical document','شهادة','وثائق','مستندات' ]))return {kind:'docs'};
+ if(contains(value,words.technical))return {kind:'technical'};
  if(contains(value,words.contact))return {kind:'contact'};
  if(contains(value,words.catalogue))return {kind:'catalogue'};
  const kinds=['raw','liquid','other'].filter(k=>contains(value,words[k]));
@@ -110,77 +120,106 @@ function classify(query){
 }
 function guideKey(selection){
  const {animal,stage,goal}=selection;
- if(!Object.prototype.hasOwnProperty.call(SPECIES,animal)||!STAGES[animal].includes(stage)||!GOALS.includes(goal))return null;
- return goal==='premix'?SPECIES[animal]:goal;
+ if(!Object.prototype.hasOwnProperty.call(SPECIES,animal)||(stagesFor(animal).length&&!stagesFor(animal).includes(stage))||!GOALS.includes(goal))return null;
+ return goal==='premix'?SPECIES[animal]:['liquid','other','raw'].includes(goal)?goal:null;
 }
 const element=(tag,cls='',text='')=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n};
-let dialog,opener,lang='tr',mode='menu',selection={animal:null,stage:null,goal:null},question='',answer=null;
+let dialog,opener,lang='tr',mode='menu',selection={animal:null,stage:null,goal:null},question='',answer=null,draftQuestion='';
 const label=()=>TEXT[lang];
 function button(text,cls,fn){const b=element('button',cls,text);b.type='button';b.addEventListener('click',fn);return b}
 function publicLink(text,route,cls='bk-sg-primary'){
  const a=element('a',cls,text);a.href=route[0];a.dataset.bkPublicRoute=route[1];a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)closeGuide()});return a;
 }
+function messageText(callback=false){
+ const t=label(),lines=[callback?t.callbackMessage:t.hello];
+ if(selection.animal)lines.push(t.fieldAnimal+': '+t.animals[selection.animal]);
+ if(selection.stage)lines.push(t.fieldStage+': '+t.stages[selection.stage]);
+ if(selection.goal)lines.push(t.fieldGoal+': '+t.goals[selection.goal]);
+ const q=draftQuestion.trim();
+ if(q)lines.push(t.questionLabel+': '+q);
+ return lines.join('\n');
+}
 function whatsapp(text,callback=false){
  const a=element('a','bk-sg-whatsapp',text);
- // User-authorized technical team contact; callback text is fixed, never visitor input.
- a.href=WA+(callback?'?text='+encodeURIComponent(label().callbackMessage):'');a.target='_blank';a.rel='noopener noreferrer';return a;
+ const refresh=()=>{a.href=WA+'?text='+encodeURIComponent(messageText(callback))};
+ refresh();a.target='_blank';a.rel='noopener noreferrer';
+ // The visitor explicitly opens the draft and chooses whether to send it.
+ a.addEventListener('click',refresh);
+ a.dataset.sgCallback=String(callback);
+ return a;
+}
+function reset(){selection={animal:null,stage:null,goal:null};question='';answer=null;draftQuestion=''}
+function go(next,clear=false){if(clear)reset();mode=next;render();focusHeading()}
+function questionField(t,forChat=false){
+ const field=element('div','bk-sg-form');
+ const input=element('textarea','bk-sg-input');input.id='bk-support-question';input.maxLength=600;input.rows=3;input.autocomplete='off';input.placeholder=t.placeholder;input.value=draftQuestion;input.setAttribute('aria-label',t.questionOptional);
+ const note=element('p','bk-sg-note',t.noPII);
+ function update(){draftQuestion=input.value.slice(0,600);for(const link of Array.from(dialog.querySelectorAll('a[data-sg-callback]')))link.href=WA+'?text='+encodeURIComponent(messageText(link.dataset.sgCallback==='true'));const preview=dialog.querySelector('#bk-sg-draft');if(preview)preview.textContent=messageText()}
+ input.addEventListener('input',update);
+ if(forChat){
+  const form=element('form','bk-sg-form');const send=element('button','bk-sg-primary',t.send);send.type='submit';form.append(input,send);form.addEventListener('submit',e=>{e.preventDefault();update();const q=draftQuestion.trim();if(!q)return;question=q;answer=classify(q);render();dialog.querySelector('#bk-support-question')?.focus()});field.append(form);
+ }else field.append(element('label','bk-sg-field-label',t.questionOptional),input);
+ field.append(note);return field;
 }
 function render(){
  if(!dialog)return;
  const t=label();dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';dialog.dataset.mode=mode;
  const shell=element('div','bk-sg-shell'),head=element('header','bk-sg-head'),title=element('h2','bk-sg-title',mode==='menu'?t.title:mode==='guide'?t.guide:mode==='chat'?t.chat:t.human);title.id='bk-support-title';
  const x=button('×','bk-sg-close',closeGuide);x.setAttribute('aria-label',t.close);head.append(title,x);shell.append(head);
- if(mode!=='menu'){const back=button(t.back,'bk-sg-back',()=>{mode='menu';render();focusHeading()});shell.append(back)}
+ if(mode!=='menu')shell.append(button(t.edit+' · '+t.back,'bk-sg-back',()=>go('menu',true)));
  const content=element('div','bk-sg-body');
  if(mode==='menu'){
   content.append(element('p','bk-sg-lead',t.intro));
-  for(const [id,name,desc] of [['guide',t.guide,t.guideDesc],['chat',t.chat,t.chatDesc],['human',t.human,t.humanDesc]]){
-   const card=button('','bk-sg-option',()=>{mode=id;render();focusHeading()});card.append(element('strong','',name),element('span','',desc));content.append(card);
+  for(const [id,name,desc,icon] of [['guide',t.guide,t.guideDesc,'01'],['chat',t.chat,t.chatDesc,'02'],['human',t.human,t.humanDesc,'03']]){
+   const card=button('','bk-sg-option',()=>go(id,true));const mark=element('span','bk-sg-option-mark',icon);mark.setAttribute('aria-hidden','true');const body=element('span','bk-sg-option-body');body.append(element('strong','',name),element('span','',desc));const arrow=element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›');arrow.setAttribute('aria-hidden','true');card.append(mark,body,arrow);content.append(card);
   }
  }else if(mode==='guide'){
-  const layout=element('div','bk-sg-guide'),choices=element('div','bk-sg-choices');
-  function group(title,key,options){
-   const field=element('fieldset','bk-sg-field'),legend=element('legend','',title),chips=element('div','bk-sg-chips');field.append(legend,chips);
-   for(const [value,name] of options){
-    const b=button(name,'bk-sg-chip',()=>{if(key==='animal'&&selection.animal!==value)selection.stage=null;selection[key]=value;render();dialog.querySelector('[data-choice="'+key+'-'+value+'"]')?.focus()});
-    b.dataset.choice=key+'-'+value;b.setAttribute('aria-pressed',String(selection[key]===value));chips.append(b)
-   }
-   choices.append(field);
+  const stageNeeded=stagesFor(selection.animal).length>0,step=!selection.animal?'animal':stageNeeded&&!selection.stage?'stage':!selection.goal?'goal':'result';
+  const n=step==='animal'?1:step==='stage'?2:step==='goal'?(stageNeeded?3:2):(stageNeeded?3:2),total=stageNeeded?3:2;
+  const progress=element('div','bk-sg-progress');progress.setAttribute('aria-label',t.step+' '+n+' / '+(step==='animal'?3:total));for(let i=1;i<=(step==='animal'?3:total);i++){const bar=element('span',i<=n?'bk-sg-progress-current':'');bar.setAttribute('aria-hidden','true');progress.append(bar)}content.append(progress);
+  if(selection.animal){
+   const crumb=element('p','bk-sg-crumb',[t.animals[selection.animal],selection.stage?t.stages[selection.stage]:null,selection.goal?t.goals[selection.goal]:null].filter(Boolean).join(' / '));content.append(crumb);
   }
-  group(t.animal,'animal',Object.entries(t.animals));
-  group(t.stage,'stage',(STAGES[selection.animal]||[]).map(k=>[k,t.stages[k]]));
-  group(t.goal,'goal',GOALS.map(k=>[k,t.goals[k]]));
-  choices.append(element('p','bk-sg-note',t.careful));
-  const result=element('section','bk-sg-result');result.setAttribute('aria-live','polite');const key=guideKey(selection);
-  if(key){
-   const category=C[key][lang],pic=element('img','bk-sg-photo');pic.src=new URL('assets/'+C[key].image,document.baseURI).href;pic.alt='';pic.loading='lazy';pic.decoding='async';result.append(pic,element('p','bk-sg-eyebrow',t.result),element('h3','',category[0]));
-   if(key==='poultry'&&selection.goal==='premix'&&t.groups[selection.stage])result.append(element('p','bk-sg-subtitle',t.groups[selection.stage]));
-   result.append(publicLink(t.view,[category[1],category[2]]),button(t.technical,'bk-sg-secondary',()=>{mode='human';render();focusHeading()}));
-  }else result.append(element('p','bk-sg-lead',t.selectAll));
-  layout.append(choices,result);content.append(layout);
+  if(step!=='result'){
+   const field=element('fieldset','bk-sg-field'),legend=element('legend','',t[step]),choices=element('div','bk-sg-choices-grid');field.append(legend,choices);
+   const options=step==='animal'?Object.entries(t.animals):step==='stage'?stagesFor(selection.animal).map(v=>[v,t.stages[v]]):GOALS.map(v=>[v,t.goals[v]]);
+   for(const [value,name] of options){
+    const b=button('','bk-sg-choice',()=>{if(step==='animal'){selection={animal:value,stage:null,goal:null};draftQuestion='';question='';answer=null}else if(step==='stage'){selection.stage=value;selection.goal=null}else selection.goal=value;render();focusHeading()});
+    b.dataset.choice=step+'-'+value;b.append(element('span','',name),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));choices.append(b)
+   }
+   content.append(field);
+  }else{
+   const result=element('section','bk-sg-result');result.setAttribute('aria-live','polite');const key=guideKey(selection);
+   if(key){
+    const category=C[key][lang];result.append(element('p','bk-sg-eyebrow',t.result),element('h3','',category[0]));
+    if(key==='poultry'&&selection.goal==='premix'&&t.groups[selection.stage])result.append(element('p','bk-sg-subtitle',t.groups[selection.stage]));
+    result.append(publicLink(t.view,[category[1],category[2]]),element('p','bk-sg-note',t.careful));
+   }else{
+    result.append(element('h3','',t.askHuman),element('p','bk-sg-lead',selection.goal==='docs'?t.docsAnswer:selection.goal==='quote'?t.contactAnswer:t.technicalAnswer));
+    if(selection.goal==='docs')result.append(publicLink(t.catalogue,ROUTES.catalogue[lang]));
+   }
+   result.append(button(t.technical,'bk-sg-secondary',()=>go('human')));content.append(result);
+  }
+  if(selection.animal){const actions=element('div','bk-sg-nav');actions.append(button(t.edit,'bk-sg-secondary',()=>{if(selection.goal)selection.goal=null;else if(selection.stage)selection.stage=null;else selection.animal=null;draftQuestion='';question='';answer=null;render();focusHeading()}),button(t.restart,'bk-sg-secondary',()=>go('guide',true)));content.append(actions)}
  }else if(mode==='chat'){
-  content.append(element('p','bk-sg-bubble',t.greeting));
-  const quick=element('div','bk-sg-chips');
-  const answerQuick=(q,a)=>{question=q;answer=a;render();dialog.querySelector('#bk-support-question')?.focus()};
-  quick.append(button(t.quickCatalog,'bk-sg-chip',()=>answerQuick(t.quickCatalog,{kind:'catalogue'})),button(t.quickTechnical,'bk-sg-chip',()=>answerQuick(t.quickTechnical,{kind:'technical'})),button(t.guide,'bk-sg-chip',()=>{mode='guide';render();focusHeading()}));content.append(quick);
+  content.append(element('p','bk-sg-lead',t.greeting));
+  const quick=element('div','bk-sg-choices-grid bk-sg-quick');
+  const answerQuick=(q,a)=>{draftQuestion=q;question=q;answer=a;render();focusHeading()};
+  quick.append(button(t.quickCatalog,'bk-sg-choice',()=>answerQuick(t.quickCatalog,{kind:'catalogue'})),button(t.quickProduct,'bk-sg-choice',()=>go('guide',true)),button(t.quickQuote,'bk-sg-choice',()=>answerQuick(t.quickQuote,{kind:'contact'})),button(t.quickDocs,'bk-sg-choice',()=>answerQuick(t.quickDocs,{kind:'docs'})),button(t.quickTechnical,'bk-sg-choice',()=>answerQuick(t.quickTechnical,{kind:'technical'})));content.append(quick);
   const thread=element('div','bk-sg-thread');thread.setAttribute('aria-live','polite');
   if(question){
-   // Visitor text is displayed only as text, never markup, logs, URLs, or network payload.
-   thread.append(element('p','bk-sg-bubble bk-sg-user',question));
-   const a=answer||{kind:'unknown'};
+   thread.append(element('p','bk-sg-bubble bk-sg-user',question));const a=answer||{kind:'unknown'};
    if(a.kind==='category'){
     const category=C[a.key][lang];thread.append(element('p','bk-sg-bubble',t.categoryAnswer+' '+category[0]),publicLink(t.view,[category[1],category[2]]));
    }else{
-    const message={technical:t.technicalAnswer,catalogue:t.catalogAnswer,contact:t.contactAnswer,unknown:t.ambiguous}[a.kind]||t.ambiguous;thread.append(element('p','bk-sg-bubble',message));
-    if(a.kind==='catalogue')thread.append(publicLink(t.catalogue,ROUTES.catalogue[lang]));
-    if(a.kind==='contact')thread.append(publicLink(t.contact,ROUTES.contact[lang]));
+    const message={technical:t.technicalAnswer,catalogue:t.catalogAnswer,contact:t.contactAnswer,docs:t.docsAnswer,unknown:t.ambiguous}[a.kind]||t.ambiguous;thread.append(element('p','bk-sg-bubble',message));
+    if(a.kind==='catalogue'||a.kind==='docs')thread.append(publicLink(t.catalogue,ROUTES.catalogue[lang]));
    }
   }
-  content.append(thread);
-  const form=element('form','bk-sg-input-row');const input=element('input','bk-sg-input');input.id='bk-support-question';input.type='text';input.maxLength=160;input.autocomplete='off';input.placeholder=t.placeholder;input.setAttribute('aria-label',t.placeholder);
-  const send=element('button','bk-sg-send',t.send);send.type='submit';form.append(input,send);form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim().slice(0,160);if(!q)return;question=q;answer=classify(q);render();dialog.querySelector('#bk-support-question')?.focus()});content.append(form,element('p','bk-sg-note',t.noPII),button(t.technical,'bk-sg-secondary',()=>{mode='human';render();focusHeading()}));
+  content.append(thread,questionField(t,true),whatsapp(t.wa),button(t.technical,'bk-sg-secondary',()=>{if(!draftQuestion&&question)draftQuestion=question;go('human')}),element('p','bk-sg-note',t.caption));
  }else{
-  content.append(element('p','bk-sg-lead',t.humanText),whatsapp(t.wa),publicLink(t.contact,ROUTES.contact[lang],'bk-sg-secondary'),element('h3','bk-sg-section-title',t.callback),element('p','bk-sg-lead',t.callbackText),whatsapp(t.callbackAction,true));
+  content.append(element('p','bk-sg-lead',t.humanText),questionField(t));
+  const preview=element('div','bk-sg-preview');const pre=element('p','bk-sg-draft',messageText());pre.id='bk-sg-draft';preview.append(element('strong','',t.draftLabel),pre);content.append(preview,whatsapp(t.wa),whatsapp(t.callbackAction,true),element('p','bk-sg-note',t.callbackNote),publicLink(t.contact,ROUTES.contact[lang],'bk-sg-secondary'));
  }
  shell.append(content);dialog.replaceChildren(shell);
 }
@@ -192,7 +231,7 @@ function ensureDialog(){
  dialog.addEventListener('click',e=>{if(e.target===dialog)closeGuide()});
  dialog.addEventListener('close',()=>{
   // Abandon local typed text and choices when the visitor closes or navigates away.
-  question='';answer=null;selection={animal:null,stage:null,goal:null};mode='menu';dialog.replaceChildren();
+  reset();mode='menu';dialog.replaceChildren();
   if(opener?.isConnected){opener.setAttribute('aria-expanded','false');if(allowed())opener.focus()}
   opener=null;
  });
@@ -200,7 +239,7 @@ function ensureDialog(){
 }
 function openGuide(trigger,locale){
  if(!allowed())return;
- ensureDialog();if(dialog.open)return;opener=trigger;lang=LANGS.includes(locale)?locale:'tr';mode='menu';selection={animal:null,stage:null,goal:null};question='';answer=null;
+ ensureDialog();if(dialog.open)return;opener=trigger;lang=LANGS.includes(locale)?locale:'tr';mode='menu';reset();
  render();dialog.showModal();trigger?.setAttribute('aria-expanded','true');trigger?.setAttribute('aria-controls','bk-support-dialog');focusHeading();
 }
 function closeGuide(){if(dialog?.open)dialog.close()}
