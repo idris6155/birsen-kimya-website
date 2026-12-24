@@ -47,7 +47,7 @@ document.addEventListener('click',async e=>{
  }else if(a.hostname==='birsenkimya.com'&&/^\/(kvkk|calisan-adayi-.*-metni|gizlilik-ve-guvenlik|kullanim-sartlari-2|cerez-politikasi)\/$/.test(a.pathname)){
  e.preventDefault();const article=el('article'),body=el('div'),orig=el('a','bk-out','');orig.href=a.href;orig.target='_blank';orig.rel='noopener'
  article.append(el('h2','',a.textContent),body);content.replaceChildren(article);dialog.showModal();dialog.scrollTop=0;body.textContent='…'
- try{legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js';s.onload=ok;s.onerror=fail;document.head.append(s)});await legal;body.innerHTML=bkLegal[a.pathname.split('/')[1]]}catch{legal=null;body.textContent=trLabel(activePage(),['Metin yüklenemedi.','Unable to load document.','تعذر تحميل المستند.']);orig.textContent=trLabel(activePage(),['Belgeyi aç','Open document','فتح المستند']);article.append(orig)}
+ try{legal??=new Promise((ok,fail)=>{const s=el('script');s.src='legal.js?v=20261224-entity';s.onload=ok;s.onerror=fail;document.head.append(s)});await legal;body.innerHTML=bkLegal[a.pathname.split('/')[1]]}catch{legal=null;body.textContent=trLabel(activePage(),['Metin yüklenemedi.','Unable to load document.','تعذر تحميل المستند.']);orig.textContent=trLabel(activePage(),['Belgeyi aç','Open document','فتح المستند']);article.append(orig)}
  }
 })
 document.addEventListener('submit',async e=>{

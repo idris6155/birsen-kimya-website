@@ -14,7 +14,7 @@ for(const id of [...revisedIds,'sayfa-hakkimizda','sayfa-en--home','sayfa-ar--ho
 assert(html.includes('--bk-factory-first:url("assets/factory-fast-mobile.webp")'));
 assert(html.includes('background-image:var(--bk-factory-first,url(assets/factory-fast-desktop.webp))'));
 assert(!html.includes('style="background-image:url(assets/factory-fast-desktop.webp)"'));
-for(const id of revisedIds)assert.match(vm.runInNewContext(loadExpression,{id}),/\?v=20261224r6$/);
+for(const id of revisedIds)assert.match(vm.runInNewContext(loadExpression,{id}),/\?v=20261224r7$/);
 console.log('PASS route preload matches fetch URLs in three locales, all '+revisedIds.length+' revised routes versioned; responsive initial hero');
 for(const [name,code] of [['current',read('script-06.js')]]){
  const piece=extract(code,'async function cloudInit(){',"admin.addEventListener('submit'");
