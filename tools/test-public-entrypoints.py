@@ -1,0 +1,50 @@
+import importlib.util, json, re, subprocess, tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from lxml import html
+spec=importlib.util.spec_from_file_location("generator",Path(__file__).with_name("build-public-entrypoints.py"))
+g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
+files=[g.ROOT/(p.strip("/")+"/index.html" if p!="/" else "index.html") for group in g.GROUPS for p,_,_,_ in group]
+files += [g.ROOT/"sitemap.xml",g.ROOT/"robots.txt",g.ROOT/"en/homepage/index.html"]
+first={str(f):f.read_bytes() for f in files}
+g.build()
+assert all(f.read_bytes()==first[str(f)] for f in files),"Generation is not idempotent"
+for group in g.GROUPS:
+    for route in group:
+        p,rid,lang,title=route
+        f=g.ROOT/(p.strip("/")+"/index.html" if p!="/" else "index.html")
+        raw=f.read_text()
+        doc=html.fromstring(raw)
+        assert doc.xpath('//link[@rel="canonical"]/@href')==[g.ORIGIN+p],p
+        assert doc.xpath('//meta[@name="robots"]/@content')==["index,follow"],p
+        assert doc.xpath('//title/text()')==[title],p
+        assert doc.xpath('//html/@lang')==[lang],p
+        assert doc.xpath('//section[@id=$rid]/main',rid=rid),p
+        assert doc.xpath('//section[@id=$rid]//h1',rid=rid),p
+        assert set(doc.xpath('//link[@hreflang]/@href'))=={g.ORIGIN+x[0] for x in group},p
+        assert "route-loader.js?v=67" in raw,p
+        if p!="/":
+            assert doc.xpath('//base/@href')==["/"],p
+            assert 'location.pathname+location.search+"#'+rid+'"' in raw,p
+        # Check every inline JavaScript script still parses.
+        for script in doc.xpath('//script[not(@src)]'):
+            if script.get("type") not in (None,"text/javascript","module","application/javascript"):continue
+            text=script.text or ""
+            if text.strip():
+                q=subprocess.run(["node","--check"],input=text,text=True,capture_output=True)
+                assert q.returncode==0,(p,q.stderr[:200])
+        for href in doc.xpath('//a[@data-bk-public-route]'):
+            rid2=href.get("data-bk-public-route")
+            assert href.get("href")==g.ROUTES[rid2][0],(p,rid2)
+            assert doc.xpath('//section[@id=$r]',r=rid2),rid2
+root=html.parse(str(g.ROOT/"index.html"))
+assert set(root.xpath('//a[@data-bk-public-route]/@href'))>={'/urunler/','/iletisim/','/hakkimizda/','/katalog/'}
+xml=ET.parse(g.ROOT/"sitemap.xml")
+loc=[x.text for x in xml.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+assert len(loc)==len(set(loc))==15
+assert set(loc)=={g.ORIGIN+x[0] for group in g.GROUPS for x in group}
+robots=(g.ROOT/"robots.txt").read_text()
+assert "Disallow: /\n" not in robots and "Sitemap: "+g.ORIGIN+"/sitemap.xml" in robots
+assert "Disallow: /seo/" in robots and "Disallow: /yonetim.html" in robots
+notfound=html.parse(str(g.ROOT/"404.html"));assert notfound.xpath('//meta[@name="robots"]/@content')==["noindex,follow"]
+print("PASS 15 canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")

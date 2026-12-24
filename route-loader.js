@@ -557,12 +557,18 @@ function bkLoading(show,hold=false){
 function bkReleaseRoute(){document.querySelectorAll('.bk-route-hold').forEach(n=>n.classList.remove('bk-route-hold'));bkLoading(false)}
 let bkNavigation=0,bkLastPage='sayfa-giris',bkBooted=false,bkPendingHash='',bkClickTicket=0;
 document.addEventListener('click',e=>{
- const a=e.target.closest?.('a[href^="#sayfa-"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank'||document.body.classList.contains('bk-pick'))return;
- const id=bkCanonicalProduct(a.hash.slice(1)),ticket=++bkClickTicket;
+ const a=e.target.closest?.('a[href^="#sayfa-"],a[data-bk-public-route]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target==='_blank'||document.body.classList.contains('bk-pick'))return;
+ const id=bkCanonicalProduct(a.dataset.bkPublicRoute||a.hash.slice(1)),ticket=++bkClickTicket;
+ // Entry pages use clean public paths; normal SPA navigation resumes at the root without reload.
+ if(location.pathname!==bkRoot.pathname){
+  if(id===bkTarget()){e.preventDefault();return}
+  history.replaceState(history.state,'',bkRoot.pathname+location.search+location.hash);
+ }
+
  if(!bkBooted){e.preventDefault();e.stopImmediatePropagation();bkPendingHash='#'+id;bkLoad(id).catch(()=>{});return}
  const node=document.getElementById(id);if(!node)return;
- if(node.querySelector('main')){bkReleaseRoute();return}
- if(bkPages[id]){bkMount(id);bkReleaseRoute();return;}
+ if(node.querySelector('main')){bkReleaseRoute();if(a.dataset.bkPublicRoute){e.preventDefault();location.hash=id}return}
+ if(bkPages[id]){bkMount(id);bkReleaseRoute();if(a.dataset.bkPublicRoute){e.preventDefault();location.hash=id}return;}
  e.preventDefault();
  // Keep the current page interactive until the new route is ready.
  bkLoading(true,true);
