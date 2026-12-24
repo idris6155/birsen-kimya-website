@@ -5,7 +5,7 @@ from lxml import html
 from urllib.parse import urlparse
 from legal_locales import LANGS,SLUGS,ORIGIN,path,localize_links
 ROOT=Path(__file__).resolve().parents[1]
-BASE='0f9deac308e7a54d90d35214b7610b7f7ea2fcfd'
+BASE='a89a35d0946d095c083c472345ec45cfb0a45645'
 spec=importlib.util.spec_from_file_location('generator',ROOT/'tools/build-legal-pages.py')
 g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
 def old(path):
@@ -71,7 +71,7 @@ for lang in LANGS:
   assert (ROOT/file).read_text()==old(file),file
 for url in urls:
  p=urlparse(url).path.strip('/');f=p+'/index.html' if p else 'index.html'
- expected=old(f).replace('motion.js?v=36','motion.js?v=37').replace('route-loader.js?v=81','route-loader.js?v=82').replace('motion.css?v=17l','motion.css?v=17m')
+ expected=old(f).replace('motion.js?v=37','motion.js?v=38').replace('route-loader.js?v=82','route-loader.js?v=83').replace('motion.css?v=17m','motion.css?v=17n')
  assert (ROOT/f).read_text()==expected,f
 assert (ROOT/'404.html').read_text()==old('404.html')
 assert html.document_fromstring((ROOT/'404.html').read_text()).xpath('//meta[@name="robots"]/@content')==['noindex,follow']

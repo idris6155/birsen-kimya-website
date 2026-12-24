@@ -84,11 +84,22 @@ const words={
  fish:['balik','fish','aquaculture','اسماك','سمك']
 };
 const contains=(value,list)=>list.some(word=>value.includes(normalized(word)));
+// Weight/rate or application queries must reach a person, not a catalogue recommendation.
+function dosageIntent(value){
+ const asks=/(?:how much|how many|\bkac\b|ne kadar|كم|هل\s*اضيف)/u.test(value);
+ const unit=/(?:\b(?:kg|g|mg|ml|litre|liter|ton|tonne|kilogram|gram)s?\b|كغ|كجم|كيلوغرام|كيلو|غرام|جرام|مل|لتر|طن)/u.test(value);
+ const rate=/(?:\/\s*(?:ton|tonne|kg|l\b|1000|طن|كغ|كجم|لتر)|\bper\s|\beach\s|لكل|في كل|basina)/u.test(value);
+ const apply=/(?:\b(?:add|mix|include|apply|kullan\w*|ekle\w*|karistir\w*)\b|اضيف|اضف|خلط|استخدم)/u.test(value);
+ const numeric=/[0-9\u0660-\u0669\u06f0-\u06f9]/u.test(value);
+ const price=contains(value,['price','cost','quote','fiyat','ucret','tutar','سعر','تكلفة']);
+ if(price&&!apply)return false;
+ return (asks&&(rate||unit||apply))||(apply&&(unit||rate))||(numeric&&unit&&rate);
+}
 function classify(query){
  const value=normalized(query);
  if(!value)return {kind:'unknown'};
  // Technical/medical questions never receive a product or dose recommendation.
- if(contains(value,words.technical))return {kind:'technical'};
+ if(contains(value,words.technical)||dosageIntent(value))return {kind:'technical'};
  if(contains(value,words.contact))return {kind:'contact'};
  if(contains(value,words.catalogue))return {kind:'catalogue'};
  const kinds=['raw','liquid','other'].filter(k=>contains(value,words[k]));

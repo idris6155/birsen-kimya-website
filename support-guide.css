@@ -1,7 +1,7 @@
 /* Loaded only after the single support trigger is opened. Scoped, responsive, RTL-friendly. */
 .bk-support-dialog{--sg-navy:#0e3567;--sg-blue:#09387d;--sg-ink:#172c47;--sg-muted:#62758a;--sg-line:#d9e3ee;--sg-pale:#f2f6fa;--sg-green:#1c744f;box-sizing:border-box;border:0;padding:0;border-radius:18px;background:#fff;color:var(--sg-ink);font-family:inherit;width:min(900px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 36px);overflow:auto;margin:auto;box-shadow:0 20px 80px #142b4d40;overscroll-behavior:contain}
 .bk-support-dialog::backdrop{background:#10274465}
-.bk-support-dialog[data-mode=chat]{position:fixed;inset:auto 20px max(80px,calc(env(safe-area-inset-bottom) + 74px)) auto;margin:0;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 100px)}
+.bk-support-dialog[data-mode=chat]{position:fixed;inset:auto 20px calc(max(20px,env(safe-area-inset-bottom)) + 136px) auto;margin:0;width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 168px)}
 .bk-support-dialog[dir=rtl][data-mode=chat]{inset-inline-end:20px;inset-inline-start:auto}
 .bk-support-dialog *{box-sizing:border-box}
 .bk-sg-shell{padding:24px}

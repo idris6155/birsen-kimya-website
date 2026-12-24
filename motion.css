@@ -134,7 +134,6 @@ html body .screen .corp-press-card .corp-btn{margin-top:auto}
    fallback if the optional on-demand guide cannot be loaded. */
 body a.bk-chat[hidden],body .bk-support-launcher[hidden]{display:none!important}
 body .bk-support-launcher{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:20px;z-index:1000;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;max-width:calc(100vw - 40px);padding:12px 18px;background:#0e3567;color:white;border:0;border-radius:28px;box-shadow:0 5px 16px #001b3840;font:inherit;font-size:14px;font-weight:700;line-height:1.2;text-transform:none;cursor:pointer;text-align:center;transition:transform .25s ease,background .2s ease}
-body .bk-support-launcher:before{content:'…';display:grid;place-items:center;width:25px;height:21px;border:1.8px solid currentColor;border-radius:7px;font:700 19px/1 Arial,sans-serif;flex:none;padding-bottom:5px}
 body .bk-support-launcher:hover{background:#09387d;transform:translateY(-2px)}
 body .bk-support-launcher:focus-visible{outline:3px solid #b68d40;outline-offset:3px}
 body:is(.bk-admin-mode,.bk-tools,.bk-pick) .bk-support-launcher{display:none!important}
@@ -143,3 +142,8 @@ body:is(.bk-admin-mode,.bk-tools,.bk-pick) .bk-support-launcher{display:none!imp
 
 body .bk-support-launcher[dir=rtl]{left:20px;right:auto}
 @media(max-width:640px){body .bk-support-launcher[dir=rtl]{left:12px;right:auto}}
+
+body a.bk-chat.bk-support-general{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 68px)}
+body a.bk-chat.bk-support-general[dir=rtl]{left:20px;right:auto}
+body.bk-pick a.bk-chat{display:none!important}
+@media(max-width:640px){body a.bk-chat.bk-support-general{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 62px)}body a.bk-chat.bk-support-general[dir=rtl]{left:12px;right:auto}}

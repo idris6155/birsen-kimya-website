@@ -7,13 +7,14 @@ close.type='button';close.onclick=()=>dialog.close();dialog.append(close,content
 dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905396110188';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 539 611 01 88';document.body.append(wa)
-// One public support launcher. The existing WhatsApp anchor remains as a resilient fallback.
+// Separate general WhatsApp and lazy product support; restore original placement if loading fails.
 const supportLauncher=el('button','bk-support-launcher');supportLauncher.type='button';supportLauncher.setAttribute('aria-haspopup','dialog');supportLauncher.setAttribute('aria-expanded','false');
 const supportNames={tr:['Ürün Rehberi / Destek','Yükleniyor…'],en:['Product Guide / Support','Loading…'],ar:['دليل المنتجات / الدعم','جارٍ التحميل…']};
 let supportLoad=null,supportLoading=false;
 function supportLanguage(){const lang=activePage()?.lang;return Object.prototype.hasOwnProperty.call(supportNames,lang)?lang:'tr'}
 function updateSupportLauncher(){
  const lang=supportLanguage();supportLauncher.lang=lang;supportLauncher.dir=lang==='ar'?'rtl':'ltr';
+ wa.lang=lang;wa.dir=supportLauncher.dir;wa.title=wa.ariaLabel=({tr:'Genel WhatsApp',en:'General WhatsApp',ar:'واتساب العام'})[lang]+' +90 539 611 01 88';
  const text=supportNames[lang][supportLoading?1:0];supportLauncher.textContent=text;supportLauncher.setAttribute('aria-label',text);
 }
 function loadSupportGuide(){
@@ -21,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=1';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=1';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=2';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=2';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;
@@ -34,10 +35,10 @@ supportLauncher.addEventListener('click',async()=>{
  try{const guide=await loadSupportGuide();if(supportAllowed())guide.open(supportLauncher,supportLanguage())}
  catch{
   // Fail closed: restore the original explicit WhatsApp link; do not open it automatically.
-  supportLauncher.hidden=true;wa.hidden=false;if(supportAllowed())wa.focus();
+  supportLauncher.hidden=true;wa.hidden=false;wa.classList.remove('bk-support-general');if(supportAllowed())wa.focus();
  }finally{supportLoading=false;supportLauncher.removeAttribute('aria-busy');updateSupportLauncher()}
 });
-wa.hidden=true;document.body.append(supportLauncher);updateSupportLauncher();
+wa.hidden=false;wa.classList.add('bk-support-general');document.body.append(supportLauncher);updateSupportLauncher();
 
 let legal,warmMedia=null,mediaTicket=0,videoConnectionReady=false;
 let legalTranslations;
