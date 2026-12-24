@@ -1,5 +1,4 @@
 User-agent: *
 Disallow: /yonetim.html
 Disallow: /sifre-yenile.html
-Disallow: /seo/
 Sitemap: https://birsenkimya.com/sitemap.xml

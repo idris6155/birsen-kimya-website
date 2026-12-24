@@ -469,9 +469,6 @@ html{background:var(--bk-paper);scroll-behavior:smooth}body{background:var(--bk-
 .screen .news input,.screen .news button{border-radius:5px!important}.screen .foot{gap:22px!important}.screen .wave{height:20px!important;margin-top:0!important;}
 .screen .cert-card,.screen .corp-press-card,.screen .card,.screen .cat,.screen .legal-grid article{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
 @media(hover:hover) and (pointer:fine){.screen .card:hover,.screen .cat:hover,.screen .cert-card:hover,.screen .corp-press-card:hover,.screen .corp-category:hover,.screen .legal-grid article:hover{transform:translateY(-3px)!important;box-shadow:0 9px 24px #17365115!important;border-color:#b8a174!important}.screen .card:hover .pic img{transform:scale(1.035)!important}.screen .btn:hover,.screen .corp-btn:hover{transform:translateY(-1px)!important;box-shadow:0 4px 10px #16334d15!important}}
-@keyframes bkEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-.screen.v3-enter main>.corp-home-hero .corp-home-copy,.screen.v3-enter main>.hero h1,.screen.v3-enter main>.corp-shell,.screen.v3-enter .seo-group:first-of-type .card,.screen.v3-enter .homegrid>.cat,.screen.v3-enter .detail{animation:bkEnter .42s cubic-bezier(.2,.65,.3,1) both!important;}
-.screen.v3-enter .card:nth-child(2),.screen.v3-enter .cat:nth-child(2){animation-delay:45ms!important}.screen.v3-enter .card:nth-child(3),.screen.v3-enter .cat:nth-child(3){animation-delay:90ms!important}
 .v3-filter{display:flex;align-items:center;gap:12px;justify-content:space-between;width:min(91%,1360px);margin:20px auto 8px;background:#fff;border:1px solid var(--bk-line);border-radius:7px;padding:10px 14px;box-shadow:var(--bk-shadow);}
 .v3-filter label{font-size:13px;font-weight:700;color:#0a3673;white-space:nowrap}.v3-filter input{flex:1;max-width:440px;min-width:0;border:1px solid #d5dce4;border-radius:5px;padding:10px 12px;font:inherit;font-size:14px;background:#f8fafb;color:#18324d}.v3-filter output{font-size:12px;color:#667785;white-space:nowrap;margin-inline-start:auto}.v3-filter-hide{display:none!important}.v3-archived{display:none!important;}
 #bk-admin-open{position:fixed;bottom:18px;right:20px;z-index:80;background:#18324d;color:#fff;border:1px solid #ffffff35;box-shadow:0 4px 18px #142b4e30;border-radius:6px;padding:11px 15px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
@@ -741,8 +738,6 @@ html body .screen[data-corp-page="home"] .corp-main .bk-slide .corp-btn:hover{ba
 html body .screen .head .menu .langs .v3-lang-text{display:none!important}
 html body .screen .head .menu .langs a{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:1fr!important;align-items:center!important;justify-items:center!important}
 html body .screen .head .menu>a[aria-label]:first-child{font-size:24px!important;line-height:1!important}
-html body .screen[data-corp-page].v3-enter .corp-main,
-html body .screen[data-corp-page].v3-enter .corp-main *,
 html body .screen[data-corp-page] .corp-main .bk-slide *{animation:none!important;transition:none!important}
 html body .screen[data-corp-page] .corp-main .corp-hero h1,
 html body .screen[data-corp-page] .corp-main .corp-block,

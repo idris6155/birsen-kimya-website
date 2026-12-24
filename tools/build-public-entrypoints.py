@@ -95,5 +95,5 @@ def build():
     # The legacy English homepage also appears in search. Redirect only that known equivalent.
     legacy=ROOT/"en/homepage/index.html";legacy.parent.mkdir(parents=True,exist_ok=True)
     legacy.write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=/en/"><title>Birsen Kimya | Homepage</title><link rel="canonical" href="https://birsenkimya.com/en/"><a href="/en/">Go to the English homepage</a></html>')
-    (ROOT/"robots.txt").write_text("User-agent: *\nDisallow: /yonetim.html\nDisallow: /sifre-yenile.html\nDisallow: /seo/\nSitemap: "+ORIGIN+"/sitemap.xml\n")
+    (ROOT/"robots.txt").write_text("User-agent: *\nDisallow: /yonetim.html\nDisallow: /sifre-yenile.html\nSitemap: "+ORIGIN+"/sitemap.xml\n")
 if __name__=="__main__":build()

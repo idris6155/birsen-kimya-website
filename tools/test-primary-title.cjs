@@ -31,5 +31,5 @@ context.activate();assert.equal(document.title,'PRODUCT BRAND ABC | Birsen Kimya
 page={id:'sayfa-ar--product-test',lang:'ar',heading:'بيرميكس',querySelector:q=>q==='h1'?{textContent:'بيرميكس'}:null,querySelectorAll:()=>[]};
 context.activate();assert.equal(document.title,'بيرميكس | بيرسن كيميا');context.showRoute();assert.equal(document.title,'بيرميكس | بيرسن كيميا');context.bkSEO(page);assert.equal(document.title,'بيرميكس | بيرسن كيميا');
 assert.match(read('routes-v19/sayfa-hakkimizda.json'),/>Hakkımızda<\/h1>/);assert.match(read('site.css'),/#sayfa-hakkimizda \.bk-intro-copy \.bk-section-heading\{text-transform:uppercase\}/);
-assert.match(read('route-loader.js'),/script-00.js\?v=17d/);assert.match(read('route-loader.js'),/script-06.js\?v=36/);assert.match(read('route-loader.js'),/public-enhance.js\?v=35/);
+assert.match(read('route-loader.js'),/script-00.js\?v=17d/);assert.match(read('route-loader.js'),/script-06.js\?v=38/);assert.match(read('route-loader.js'),/public-enhance.js\?v=35/);
 console.log('PASS: 5 TR primary titles survive all 3 runtime writers; primary canonical/hreflang/OG links unique and stable; product name casing unchanged; About H1 text normalized while visual uppercase retained');

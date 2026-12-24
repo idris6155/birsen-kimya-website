@@ -49,7 +49,25 @@ function applyAll(){if(state.newProducts.length)bkAll();for(const x of state.new
 function refreshVisibleAssets(){const p=document.querySelector('.screen:target')||pageId(home.tr);if(!p)return;for(const im of $$('[data-corp-asset]',p)){const src=state.assets[im.dataset.corpAsset];if(validImage(src))im.src=src;}for(const el of $$('[data-corp-bg]',p)){const src=state.assets[el.dataset.corpBg];if(validImage(src))el.style.backgroundImage=`url("${src}")`;}}
 const labels={tr:{find:'Ürün ara',placeholder:'Ürün adı ile ara…',count:'ürün',empty:'Sonuç bulunamadı'},en:{find:'Find a product',placeholder:'Search product names…',count:'products',empty:'No results'},ar:{find:'البحث عن منتج',placeholder:'ابحث باسم المنتج…',count:'منتج',empty:'لا توجد نتائج'}};
 function enhancePage(p){if(!p)return;const lg=p.lang||'tr';$$('.langs a',p).forEach((a,i)=>{const l=['tr','en','ar'][i];if(!a.querySelector('.v3-lang-text')){const s=document.createElement('span');s.className='v3-lang-text';s.textContent=['TR','EN','AR'][i];a.append(s)}a.setAttribute('aria-current',lg===l?'page':'false');if([products.tr,products.en,products.ar].includes(p.id))a.href='#'+products[l];});if(categories.some(c=>c[lg]===p.id)&&!p.classList.contains('bk-raw-photo-only')&&!$('.v3-filter',p)){const hero=$('main>.hero',p);const box=document.createElement('div');box.className='v3-filter';const label=document.createElement('label');label.textContent=labels[lg].find;const input=document.createElement('input');input.type='search';input.placeholder=labels[lg].placeholder;input.id='find-'+p.id;label.htmlFor=input.id;const output=document.createElement('output');box.append(label,input,output);hero?.after(box);const run=()=>{const q=input.value.trim().toLocaleLowerCase(lg==='tr'?'tr':'en');let n=0;for(const c of $$('.card',p)){const yes=!q||c.textContent.toLocaleLowerCase(lg==='tr'?'tr':'en').includes(q);c.classList.toggle('v3-filter-hide',!yes);if(yes&&!c.classList.contains('v3-archived'))n++}for(const g of $$('.seo-group',p))g.classList.toggle('v3-filter-hide',!$$('.card',g).some(c=>!c.classList.contains('v3-filter-hide')&&!c.classList.contains('v3-archived')));output.textContent=n?`${n} ${labels[lg].count}`:labels[lg].empty;};input.addEventListener('input',run);box._run=run;run();}else $('.v3-filter',p)?._run?.();}
-function animatePage(p){$$('.screen.v3-enter').forEach(el=>el.classList.remove('v3-enter'));if(!p)return;p.classList.add('v3-enter');}
+// A route transition is cosmetic only: never hide the initial page, wait for it,
+ // or replay when a publication, search, filter or editor refresh arrives.
+let bkLastMotionRoute='',bkRouteMotion=null;
+const bkRouteMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+bkRouteMotionPreference.addEventListener?.('change',()=>{if(bkRouteMotionPreference.matches){bkRouteMotion?.cancel();bkRouteMotion=null}});
+function animatePage(p){
+ $$('.screen.v3-enter').forEach(el=>el.classList.remove('v3-enter'));
+ if(!p){bkRouteMotion?.cancel();bkRouteMotion=null;bkLastMotionRoute='';return}
+ const target=p.querySelector('main'),id=p.id,actual=location.hash.slice(1)||home.tr;
+ if(!target||!id.startsWith('sayfa-')||actual!==id||p.classList.contains('bk-route-hold'))return;
+ const previous=bkLastMotionRoute;bkLastMotionRoute=id;
+ if(!previous||previous===id)return;
+ bkRouteMotion?.cancel();bkRouteMotion=null;
+ if(document.body.classList.contains('bk-admin-mode')||document.body.classList.contains('bk-tools')||document.body.classList.contains('bk-pick')||bkRouteMotionPreference.matches||typeof target.animate!=='function')return;
+ // Visible content remains present throughout; no fade from zero, filling, or layout animation.
+ if(target.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'))return;
+ try{bkRouteMotion=target.animate([{opacity:.96,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:270,easing:'cubic-bezier(.22,.72,.3,1)'})}catch{}
+}
+
 const navs=[['dashboard','Genel Bakış','dashboard'],['products','Ürün Yönetimi','products'],['pages','Kurumsal Sayfalar','pages'],['media','Görsel ve Belgeler','media'],['catalog','Katalog Yönetimi','book'],['inbox','Gelen Mesajlar','pages'],['history','Sürüm Geçmişi','pages'],['settings','Ayarlar ve Yedek','settings']];
 $('#ad-navs').innerHTML=navs.map(([k,n,i])=>`<button class="ad-nav" data-tab="${k}">${icon(i)}<span>${n}</span></button>`).join('');
 function header(title,sub,actions=''){return `<div class="ad-heading"><div><h1>${esc(title)}</h1><p class="ad-muted">${esc(sub)}</p></div><div class="ad-quick">${actions}</div></div>`;}
@@ -106,7 +124,7 @@ async function versionHistory(offset=0){
 }
 function render(){if(cloudMode&&!cloudAuthorized){cloudGate();return;}selected=null;pendingImage=null;$$('.ad-nav',admin).forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')overview();else if(tab==='products')renderList(true);else if(tab==='pages')renderList(false);else if(tab==='media')media();else if(tab==='catalog')media(true);else if(tab==='inbox')inbox();else if(tab==='history')versionHistory();else settings();cloudActions();window.scrollTo(0,0);}
 function openTab(t){if(cloudMode&&!cloudAuthorized)return;if(!navs.some(n=>n[0]===t))return;tab=t;search='';pageNo=1;listLang='tr';listCat='all';side.classList.remove('open');render();}
-function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=typeof bkPublicPageTitle==='function'?bkPublicPageTitle(p):getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true);if(!adminMode)window.bkPrioritizeImages?.();}
+function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){animatePage(null);document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=typeof bkPublicPageTitle==='function'?bkPublicPageTitle(p):getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true);if(!adminMode)window.bkPrioritizeImages?.();}
 const IMAGE_UPLOAD_LIMIT=3*1024*1024, IMAGE_TARGET_BYTES=320*1024;
 function readImage(file){
  return new Promise((resolve,reject)=>{
@@ -302,6 +320,16 @@ function safeLink(v){
 function visualKeyValid(k){
  return typeof k==='string'&&k.length<=300&&(/^(sayfa-[\w-]+|tr|en|ar|all):(main|head|top|news|footer)x?(?:\.\d+)*$/.test(k)||/^sayfa-[\w-]+:card\.sayfa-[\w-]+(?:\.\d+)*$/.test(k)||/^(?:tr|en|ar|all):mega\.(?:poultry|fish|ruminant|liquid|raw|other)\.(?:photo|title|link|all|sub\.\d+(?:\.photo)?)$/.test(k));
 }
+// Retire only the two known old liquid-card overrides; the new default supplies the new card. Leave the category hero and all other
+// published content unchanged. This works for static and editor state without changing a remote
+// publication revision or discarding future custom images on either key.
+const bkJourneyLiquidCardLegacy={
+ 'all:mega.liquid.photo':'assets/published/04b8e39a10f16eef08447d8cc3c89fac1e6f8c19c4ad3ef1fc1a66617b4a360e.webp',
+ 'sayfa-urunler:main.2.0.3.0.0':'assets/published/5a80082ca2bc1a86fc2b2427b1ee763de1b43a47c323030e8287323d41a8739c.webp'
+};
+function bkJourneyVisualImage(key,image,allowStatic){
+ return allowStatic&&Object.hasOwn(bkJourneyLiquidCardLegacy,key)&&image===bkJourneyLiquidCardLegacy[key]?null:image;
+}
 function cleanVisual(raw,allowStatic=false){const acceptImage=allowStatic?validImage:validDataImage;
  const out={};
  for(const [k,v] of Object.entries(raw||{})){
@@ -312,7 +340,7 @@ function cleanVisual(raw,allowStatic=false){const acceptImage=allowStatic?validI
   for(const [i,t] of Object.entries(v.parts||{}))if(/^\d{1,3}$/.test(i)&&typeof t==='string'&&t.trim()&&t.length<=12000&&length+t.length<=12000){parts[i]=t;length+=t.length}
   if(Object.keys(parts).length)x.parts=parts;
   if(safeLink(v.href))x.href=v.href;
-  if(acceptImage(v.image))x.image=v.image;
+  const image=bkJourneyVisualImage(k,v.image,allowStatic);if(acceptImage(image))x.image=image;
   if(typeof v.alt==='string'&&v.alt.length<=1000)x.alt=v.alt;
   if(typeof v.placeholder==='string'&&v.placeholder.length<=500)x.placeholder=v.placeholder;
   if(typeof v.label==='string'&&v.label.trim()&&v.label.length<=200)x.label=v.label;

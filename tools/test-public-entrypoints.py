@@ -61,6 +61,45 @@ assert len(loc)==len(set(loc))==18
 assert set(loc)=={g.ORIGIN+x[0] for group in g.GROUPS for x in group}
 robots=(g.ROOT/"robots.txt").read_text()
 assert "Disallow: /\n" not in robots and "Sitemap: "+g.ORIGIN+"/sitemap.xml" in robots
-assert "Disallow: /seo/" in robots and "Disallow: /yonetim.html" in robots
+assert "Disallow: /seo/" not in robots and "Disallow: /yonetim.html" in robots and "Disallow: /sifre-yenile.html" in robots
+# Retired public snapshots must stay excluded from the index, but Google must be
+# allowed to fetch and see their noindex directives. No other files live here.
+retired=sorted(x for x in (g.ROOT/"seo").rglob("*") if x.is_file())
+assert len(retired)==255
+assert all(p.suffix==".html" for p in retired)
+for f in retired:
+    tags=html.parse(str(f)).xpath('//meta[@name="robots"]/@content')
+    assert tags and all("noindex" in {v.strip() for v in x.lower().split(",")} for x in tags),f
+assert not any("/seo/" in p for p in loc)
+# Visible, crawlable title-case links on the correct locale footer in all shells.
+expected_links={
+ "tr":{"/urunler/":"Ürünler","/iletisim/":"İletişim","/hakkimizda/":"Hakkımızda","/kariyer/":"Kariyer","/katalog/":"Katalog"},
+ "en":{"/en/products/":"Products","/en/contact/":"Contact","/en/about-us/":"About Us","/en/career/":"Careers","/en/catalog/":"Catalogue"},
+ "ar":{"/ar/products/":"المنتجات","/ar/contact/":"اتصل بنا","/ar/about-us/":"من نحن","/ar/career/":"الوظائف","/ar/catalog/":"الكتالوج"}
+}
+for group in g.GROUPS:
+    for p,rid,lang,title in group:
+        f=g.ROOT/(p.strip("/")+"/index.html" if p!="/" else "index.html")
+        doc=html.parse(str(f))
+        main=doc.xpath('//section[@id=$rid]',rid=rid)[0]
+        pairs={a.get("href"):" ".join(a.text_content().split()) for a in main.xpath('.//footer//a[@data-bk-public-route]')}
+        for href,label in expected_links[lang].items():assert pairs.get(href)==label,(p,href,pairs)
+        assert doc.xpath('//html/@lang')==[lang]
+        assert main.xpath('.//main//h1/text()'),p
+        legal=main.xpath('.//footer//a[contains(@href,"/kvkk/") or contains(@href,"/cerez-politikasi/")]/@href')
+        assert len(legal)==2,p
+assert root.xpath('//a[@class="corp-btn" and @data-bk-public-route="sayfa-katalog"]/text()')==["Katalog"]
+# The dynamic footer catalogue links use the same existing SPA data route key.
+shared=g.get_shared()
+for row in (x for x in shared if "<footer>" in x):
+    doc=html.fromstring(row)
+    cat=doc.xpath('//a[contains(@data-bk-public-route,"katalog")]')
+    assert len(cat)==1
+    route=cat[0].get("data-bk-public-route")
+    assert g.ROUTES[route][0]==cat[0].get("href")
+    assert expected_links[g.ROUTES[route][2]][cat[0].get("href")]==cat[0].text_content()
+assert 'a[data-bk-public-route]' in (g.ROOT/"route-loader.js").read_text()
+assert 'route-shared.js?v=21' in (g.ROOT/"index.html").read_text()
+print("PASS 255 retired noindex-only pages crawlable, five localized canonical footer links on 18 entries, catalogue anchor title case and dynamic SPA route retained")
 notfound=html.parse(str(g.ROOT/"404.html"));assert notfound.xpath('//meta[@name="robots"]/@content')==["noindex,follow"]
 print("PASS 18 canonical pages: route content, metadata, 3-language alternates, real links, inline JavaScript, idempotent generation, sitemap and non-indexable 404")

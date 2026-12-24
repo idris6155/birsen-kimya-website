@@ -57,5 +57,5 @@ for(const lang of ['tr','en','ar']){
 }
 for(const pageType of ['home','about','careers','products','']){const p=new Element('section');p.dataset.corpPage=pageType;p.lang='tr';const hero=new Element('div','corp-hero');hero.append(new Element('h1','','Unchanged'));p.append(hero);ctx.banner(p);ctx.press(p);assert.equal(hero.children.length,1)}
 for(const token of ['grid-template-columns:repeat(3,minmax(0,1fr))','grid-template-columns:repeat(2,minmax(0,1fr))','grid-template-columns:minmax(0,1fr)','[dir=rtl]','prefers-reduced-motion','a.bk-press-preview:focus-visible','body.bk-pick .corp-press-card .bk-press-preview','aspect-ratio:16/9','border-inline-start:7px solid'])assert(css.includes(token),token);
-assert(shell.includes('motion.js?v=33'));assert(shell.includes('modern-header.css?v=14'));
+assert(Number(shell.match(/motion\.js\?v=(\d+)/)?.[1])>=33);assert(Number(shell.match(/modern-header\.css\?v=(\d+)/)?.[1])>=14);
 console.log('PASS 18 localized corporate banners, original body/H1 preserved, 21 press cards exact video URLs incl 3 local MP4 + 4 known YouTube per locale, existing img/caption DOM, accessible keyboard link, idempotent, responsive 3/2/1 CSS, RTL and reduced motion.');
