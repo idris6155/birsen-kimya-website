@@ -28,5 +28,5 @@ assert.ok(oldRemoved>0);
 assert.match(css,/--bk-fluid-time:270ms/);assert.match(css,/bk-fluid-menu 220ms/);assert.match(css,/bk-top-disclosure-enter 330ms/);assert.match(css,/prefers-reduced-motion:no-preference/);
 assert.match(css,/\.screen \.menu \.drop a:after,html body \.screen \.corp-main a\.corp-btn:after\{[^}]*transition:translate \.22s/);assert.match(css,/\.screen \.menu \.drop a:hover:after,\.screen \.corp-main a\.corp-btn:hover:after\{translate:3px\}/);
 assert.doesNotMatch(css,/bk-phone-arrival|bk-contact-reveal/);assert.doesNotMatch(site,/\.screen\.v3-enter main[^\{]*\{animation:bkEnter/);
-assert.match(shell,/motion.css\?v=17l/);assert.match(shell,/site.css\?v=17d/);assert(Number(shell.match(/route-loader\.js\?v=(\d+)/)?.[1])>=72);assert.match(shell,/script-06.js\?v=39/);assert.match(loader,/script-06.js\?v=39/);
+assert.match(shell,/motion.css\?v=17m/);assert.match(shell,/site.css\?v=17d/);assert(Number(shell.match(/route-loader\.js\?v=(\d+)/)?.[1])>=72);assert.match(shell,/script-06.js\?v=39/);assert.match(loader,/script-06.js\?v=39/);
 console.log('PASS: 270ms visible-only route motion, initial/async/invalid/editor/focus skip, rapid cancellation, reduced motion toggles, 330ms top menu and 220ms mobile menu entrance, existing arrows and versioned assets preserved');

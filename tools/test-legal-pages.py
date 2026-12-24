@@ -5,7 +5,7 @@ from lxml import html
 from urllib.parse import urlparse
 from legal_locales import LANGS,SLUGS,ORIGIN,path,localize_links
 ROOT=Path(__file__).resolve().parents[1]
-BASE='c23065e63734b35ce5ba0e0aba44875309c73971'
+BASE='0f9deac308e7a54d90d35214b7610b7f7ea2fcfd'
 spec=importlib.util.spec_from_file_location('generator',ROOT/'tools/build-legal-pages.py')
 g=importlib.util.module_from_spec(spec);spec.loader.exec_module(g)
 def old(path):
@@ -62,68 +62,20 @@ for url in urls:
  foot=section.xpath('.//footer//a[contains(@href,"/kvkk/") or contains(@href,"/cerez-politikasi/")]/@href')
  assert set(foot)=={ORIGIN+path(lang,s) for s in ('kvkk','cerez-politikasi')},(f,foot)
 assert not subprocess.check_output(['git','-C',str(ROOT),'diff','--name-only',BASE,'--','published-content.json','script-06.js','liquid-catalogue.js'])
-EN="Birsen Kimya Industrial Joint Stock Company"
-AR="شركة بيرسن كيميا الصناعية المساهمة"
-mapping={
- 'sayfa-en--home':('Birsen Kimya A.Ş. was founded',EN+' was founded'),
- 'sayfa-en--hakkimizda':('Birsen Kimya A.Ş. was founded',EN+' was founded'),
- 'sayfa-en--iletisim':('BİRSEN KİMYA SAN. A.Ş.',EN),
- 'sayfa-ar--home':('تأسست شركة بيرسن كيميا لتوفير','تأسست '+AR+' لتوفير'),
- 'sayfa-ar--hakkimizda':('تأسست شركة بيرسن كيميا لتوفير','تأسست '+AR+' لتوفير'),
- 'sayfa-ar--iletisim':('بيرسن كيميا للصناعة',AR),
-}
-changed_routes=set(subprocess.check_output(['git','-C',str(ROOT),'diff','--name-only',BASE,'--','routes-v19']).decode().splitlines())
-assert changed_routes=={'routes-v19/'+key+'.json' for key in mapping}
-expected_legacy=set()
-for key,(u,v) in mapping.items():
- file='routes-v19/'+key+'.json'
- assert (ROOT/file).read_text()==old(file).replace(u,v),file
- lang=key.split('--')[0].split('-')[-1];name=key.split('--')[1];file=f'seo/{lang}/{name}.html'
- expected_legacy.add(file)
- assert (ROOT/file).read_text()==old(file).replace(u,v),file
- assert 'noindex' in html.document_fromstring((ROOT/file).read_text()).xpath('//meta[@name="robots"]/@content')[0]
-assert set(subprocess.check_output(['git','-C',str(ROOT),'diff','--name-only',BASE,'--','seo']).decode().splitlines())==expected_legacy
-raw=old('pages-data.js');prefix,tail=raw.split('=',1);data,end=json.JSONDecoder().raw_decode(tail)
-for key,(u,v) in mapping.items():data[1][key][2]=data[1][key][2].replace(u,v)
-assert (ROOT/'pages-data.js').read_text()==prefix+'='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+tail[end:]
-# Every public shell is byte-identical apart from the cache version/list and, for
-# the six authorized EN/AR identity-bearing routes, that exact title phrase.
+# Support guide introduces no legal, product, form, route, publishing or SEO data edits.
+assert not subprocess.check_output(['git','-C',str(ROOT),'diff','--name-only',BASE,'--','routes-v19','seo','published-content.json','pages-data.js','script-06.js','liquid-catalogue.js'])
+assert (ROOT/'legal-translations.json').read_text()==old('legal-translations.json')
+for lang in LANGS:
+ for slug in SLUGS:
+  file=path(lang,slug).strip('/')+'/index.html'
+  assert (ROOT/file).read_text()==old(file),file
 for url in urls:
  p=urlparse(url).path.strip('/');f=p+'/index.html' if p else 'index.html'
- previous=old(f);current=(ROOT/f).read_text()
- start=previous.index('20261224r7');a=previous.rfind('[',0,start);b=previous.rfind(']',0,start)+1
- ids=json.loads(previous[a:b]);assert len(ids)==208
- expected_shell=previous[:a]+json.dumps(sorted(set(ids)|set(mapping)),ensure_ascii=False,separators=(',',':'))+previous[b:]
- expected_shell=expected_shell.replace('20261224r7','20261224r8').replace('motion.js?v=35','motion.js?v=36').replace('route-loader.js?v=80','route-loader.js?v=81')
- original=html.document_fromstring(previous)
- meta=json.loads(original.xpath('//script[@id="bk-primary-meta"]/text()')[0])
- rid=next(k for k,v in meta.items() if v['canonical']==url)
- if rid in mapping:
-  u,v=mapping[rid];assert expected_shell.count(u)==1,(rid,u,expected_shell.count(u));expected_shell=expected_shell.replace(u,v)
- assert expected_shell==current,f
+ expected=old(f).replace('motion.js?v=36','motion.js?v=37').replace('route-loader.js?v=81','route-loader.js?v=82').replace('motion.css?v=17l','motion.css?v=17m')
+ assert (ROOT/f).read_text()==expected,f
 assert (ROOT/'404.html').read_text()==old('404.html')
 assert html.document_fromstring((ROOT/'404.html').read_text()).xpath('//meta[@name="robots"]/@content')==['noindex,follow']
-
-# Compare exact translated source bodies before/after, no change to clause labels, numbers,
-# communication data, rights, formatting, references, or generic brand occurrences.
-expected=json.loads(old('legal-translations.json'))
-for lang,entries in expected.items():
- t=EN if lang=='en' else AR
- for slug,item in entries.items():
-  v=item['body'].replace(title,t).replace(upper,t)
-  if lang=='ar' and slug=='kullanim-sartlari-2':v=v.replace('لشركة شركة بيرسن كيميا الصناعية المساهمة','لشركة بيرسن كيميا الصناعية المساهمة')
-  item['body']=v
-assert json.loads((ROOT/'legal-translations.json').read_text())==expected
-assert (ROOT/'motion.js').read_text()==old('motion.js').replace('legal-translations.json?v=1','legal-translations.json?v=2')
-for slug in SLUGS:
- file=slug+'/index.html'
- assert (ROOT/file).read_text()==old(file),file
- for lang in ('en','ar'):
-  file=path(lang,slug).strip('/')+'/index.html'
-  before_doc=html.document_fromstring(old(file))
-  after_doc=html.document_fromstring((ROOT/file).read_text())
-  assert before_doc.xpath('//p[@class="legal-note"]//a/@href')==after_doc.xpath('//p[@class="legal-note"]//a/@href')==['/'+slug+'/']
-print('PASS exact six corporate identity positions and fallback/retired parity, exact localized legal title-only bodies, unchanged TR six pages and reference links.')
+print('PASS all 18 legal documents, TR official source and translated identities, 90 public shells cache-only vs prior live release.')
 g.build()
 assert all(p.read_bytes()==b for p,b in before.items()),'Legal direct page generation not deterministic'
 print('PASS: 18 legal pages, 90 public page links, original Turkish unchanged, no sitemap additions and original form/route data preserved.')
