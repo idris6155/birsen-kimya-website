@@ -11,7 +11,7 @@ function bkPublicFullText(id){
 }
 function bkPublicLoad(lang){
  if(bkPublicProducts[lang])return Promise.resolve();
- return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=28';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
+ return bkPublicLoads[lang]??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='search-'+lang+'.js?v=29';s.onload=ok;s.onerror=fail;document.head.append(s)}).catch(e=>{delete bkPublicLoads[lang];throw e})
 }
 // Public catalogue search, SEO metadata, consent-based usage measurements, and administrator audit.
 const bkCopy={

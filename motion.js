@@ -133,6 +133,65 @@ window.addEventListener('hashchange',()=>{
  if(!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.9,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'})
 })
 
+// Corporate banner refresh: only existing plain corporate headers; body/content stays untouched.
+const bkCorporateBannerCopy={
+ policies:{tr:'Kurumsal politikalarımız ve yönetim sistemi ilkelerimiz.',en:'Our corporate policies and management system principles.',ar:'سياساتنا المؤسسية ومبادئ أنظمة الإدارة.'},
+ certificates:{tr:'Belge ve geçerlilik tarihleri.',en:'Certificates and validity dates.',ar:'الشهادات وتواريخ صلاحيتها.'},
+ press:{tr:'Tanıtım filmleri, röportajlar ve fuar kayıtları.',en:'Company films, interviews and exhibition recordings.',ar:'أفلام تعريفية ومقابلات وتسجيلات المعارض.'},
+ catalogue:{tr:'Ürün kataloğumuzu inceleyin.',en:'Explore our product catalogue.',ar:'استعرض كتالوج منتجاتنا.'},
+ legal:{tr:'Yasal belgeler ve bilgilendirme metinleri.',en:'Legal documents and information notices.',ar:'المستندات القانونية ونصوص المعلومات.'},
+ contact:{tr:'Bizimle iletişime geçin.',en:'Get in touch with us.',ar:'تواصل معنا.'}
+};
+function refreshCorporateBanner(page){
+ const copy=bkCorporateBannerCopy[page.dataset.corpPage],hero=page.querySelector('.corp-hero'),heading=hero?.querySelector(':scope > h1');
+ if(!copy||!heading)return;
+ if(hero.classList.contains('bk-corp-banner-refresh')){
+  const current=hero.querySelector('.bk-corp-breadcrumb [aria-current="page"]');
+  if(current)current.textContent=heading.textContent.trim();
+  return;
+ }
+ const lang=page.lang||'tr',labels={tr:['Ana Sayfa','Kurumsal','İçerik yolu','sayfa-giris'],en:['Home','Corporate','Breadcrumb','sayfa-en--home'],ar:['الرئيسية','الشركة','مسار التنقل','sayfa-ar--home']}[lang]||['Ana Sayfa','Kurumsal','İçerik yolu','sayfa-giris'];
+ const breadcrumb=el('nav','bk-corp-breadcrumb'),home=el('a','',labels[0]),group=el('span','',labels[1]),current=el('span','',heading.textContent.trim());
+ home.href='#'+labels[3];breadcrumb.setAttribute('aria-label',labels[2]);current.setAttribute('aria-current','page');
+ const sep=()=>{const span=el('span','bk-corp-breadcrumb-separator','/');span.setAttribute('aria-hidden','true');return span};
+ breadcrumb.append(home,sep(),group,sep(),current);
+ // Keep the existing h1 first in DOM to preserve on-page editor paths.
+  // Decorative description is a div, not a p: preserve all saved editor field indices.
+ hero.append(breadcrumb,el('div','bk-corp-banner-description',copy[lang]||copy.tr));hero.classList.add('bk-corp-banner-refresh');
+ if(typeof MutationObserver==='function')new MutationObserver(()=>{current.textContent=heading.textContent.trim()}).observe(heading,{childList:true,subtree:true,characterData:true});
+}
+function refreshPressPreview(page){
+ if(page.dataset.corpPage!=='press')return;
+ const grid=page.querySelector('.corp-press-grid');
+ if(grid&&!grid.querySelector('.bk-press-heading')){
+  // Append rather than insert, so saved visual paths and h1/h2/p field indices never shift.
+  const heading=el('div','bk-press-heading',trLabel(page,['Videolar','Videos','الفيديوهات']));
+  heading.setAttribute('role','heading');heading.setAttribute('aria-level','2');grid.append(heading);
+ }
+ for(const card of page.querySelectorAll('.corp-press-card')){
+  const im=card.querySelector('img'),btn=card.querySelector('a.corp-btn');
+  if(!im||!btn||btn.classList.contains('bk-press-preview'))continue;
+  const local=btn.hasAttribute('data-bk-local-video');
+  const id=im.dataset.corpAsset?films[im.dataset.corpAsset.slice(6)]:new URL(btn.href).searchParams.get('v');
+  if(!local&&!Object.values(films).includes(id))continue;
+  // Preserve exactly the existing individual-video resolution and modal handlers.
+  if(!local&&btn.href.includes('@BirsenKimya'))btn.href=url(id);
+  const title=card.querySelector('h2')?.textContent.trim()||im.alt||btn.dataset.videoTitle||'';
+  const label=trLabel(page,['Videoyu oynat','Play video','تشغيل الفيديو']);
+  btn.classList.add('bk-press-preview');btn.setAttribute('aria-label',title?label+': '+title:label);btn.setAttribute('aria-haspopup','dialog');
+  btn.dataset.videoTitle=btn.dataset.videoTitle||title;btn.removeAttribute('title');
+  const play=el('span','bk-press-play');play.setAttribute('aria-hidden','true');btn.replaceChildren(play);
+  if(im.dataset.corpAsset==='press-factory'){
+   const featured=el('span','bk-press-featured',trLabel(page,['Tanıtım filmi','Company film','فيلم تعريفي']));
+   const cover=el('span','bk-press-cover-title','HYGIENE AND NUTRITION');cover.lang='en';cover.dir='ltr';
+   featured.setAttribute('aria-hidden','true');cover.setAttribute('aria-hidden','true');btn.append(featured,cover);
+  }
+  // The anchor overlays the image, is focusable, and opens the existing video modal.
+  // The original img and caption remain in place for the visual editor and search.
+  card.classList.add('bk-press-card-refresh');im.onclick=null;
+ }
+}
+
 function setup(){
  clearInterval(cycle);heroObserver?.disconnect()
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
@@ -145,14 +204,7 @@ function setup(){
  page.querySelectorAll('.social a').forEach((a,i)=>{a.ariaLabel=['Facebook','Instagram','LinkedIn','YouTube'][i];a.target='_blank';a.rel='noopener noreferrer'})
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
  const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
- page.querySelectorAll('.corp-press-card').forEach(c=>{
- const im=c.querySelector('img'),btn=c.querySelector('a.corp-btn');if(!im||!btn)return;
- if(btn.hasAttribute('data-bk-local-video')){if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}return;}
- const id=im.dataset.corpAsset?films[im.dataset.corpAsset.slice(6)]:new URL(btn.href).searchParams.get('v');if(!Object.values(films).includes(id))return
- if(!id||!btn)return
- if(btn.href.includes('@BirsenKimya')){btn.href=url(id);btn.textContent=({tr:'Videoyu izle',en:'Watch video',ar:'شاهد الفيديو'})[lang]}
- if(!im.dataset.play){im.dataset.play='1';im.onclick=()=>btn.click()}
- })
+ refreshCorporateBanner(page);refreshPressPreview(page);
  const map=page.querySelector('.bk-global')
  if(!map||reduced.matches||navigator.connection?.saveData)return
  video=map.querySelector('video')

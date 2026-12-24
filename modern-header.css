@@ -285,3 +285,118 @@ html body .screen[data-corp-page="home"] .corp-main .bk-intro-copy .bk-section-h
 html body .screen[data-corp-page="home"] .corp-main .bk-intro-copy p{color:#48564f!important}
 html body .screen[data-corp-page="home"] .corp-main .bk-banner{background-color:#416b56!important}
 @media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main .bk-slide:not([hidden]) .corp-home-photo{animation:none!important;transform:none!important}}
+
+
+/* A modest shared corporate header refresh, and video cards only.
+   Existing corporate text, policy rows, certificate grids and navigation are unchanged. */
+html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh{
+ position:relative!important;isolation:isolate;overflow:hidden;
+ display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;
+ min-height:clamp(160px,14vw,230px)!important;height:auto!important;
+ padding:clamp(24px,3vw,46px) max(5%,calc((100% - 1500px)/2))!important;
+ border:0!important;border-inline-start:7px solid var(--bk-original-blue,#09387d)!important;
+ background-color:#edf3fa!important;
+ background-image:linear-gradient(110deg,#f8fafd 0%,#e4edf8 65%,#d6e3f4 100%)!important;
+ background-size:cover!important;color:var(--bk-original-blue,#09387d)!important;
+ text-align:start!important;box-sizing:border-box;
+}
+html body .screen[dir=rtl][data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh{
+ background-image:linear-gradient(250deg,#f8fafd 0%,#e4edf8 65%,#d6e3f4 100%)!important;
+}
+html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:1!important;
+ background:repeating-radial-gradient(circle at 91% 52%,transparent 0 50px,#b4c8df55 51px 52px,transparent 53px 105px)!important;
+}
+html body .screen[dir=rtl][data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh::before{
+ background:repeating-radial-gradient(circle at 9% 52%,transparent 0 50px,#b4c8df55 51px 52px,transparent 53px 105px)!important;
+}
+html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh h1{
+ margin:0!important;color:var(--bk-original-blue,#09387d)!important;text-align:start!important;
+ font-size:clamp(31px,3.9vw,56px)!important;font-weight:800!important;
+ line-height:1.13!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;
+}
+html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh h1::after{
+ content:"";display:block;width:clamp(40px,5vw,65px);height:3px;margin-block:11px 0;
+ background:var(--bk-original-gold,#b89d68);border-radius:1px;
+}
+.bk-corp-banner-refresh .bk-corp-breadcrumb{
+ order:-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+ margin:0 0 12px;color:#5d7088;font:600 clamp(12px,1.05vw,15px)/1.4 "BK Saira",Arial,sans-serif;
+}
+.bk-corp-banner-refresh .bk-corp-breadcrumb a{color:inherit;text-decoration:none}
+.bk-corp-banner-refresh .bk-corp-breadcrumb a:hover,.bk-corp-banner-refresh .bk-corp-breadcrumb a:focus-visible{text-decoration:underline}
+html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh .bk-corp-banner-description{
+ margin:13px 0 0!important;max-width:64ch;color:#173651!important;text-align:start!important;
+ font:400 clamp(14px,1.3vw,19px)/1.5 "BK Saira",Arial,sans-serif!important;text-shadow:none!important;
+}
+/* Video cards: original thumbnail and description stay in the DOM. The existing
+   anchor covers the thumbnail only, so native keyboard activation and modal stay intact. */
+html body .screen[data-corp-page="press"] .corp-main .bk-press-heading{
+ color:var(--bk-original-blue,#09387d)!important;text-align:start!important;
+ grid-column:1/-1;order:-1;font-size:clamp(24px,2.1vw,32px)!important;font-weight:700!important;margin:0 0 3px!important;
+}
+.bk-press-heading::after{content:"";display:block;margin-top:6px;width:50px;height:3px;background:var(--bk-original-gold,#b89d68)}
+html body .screen[data-corp-page="press"] .corp-press-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:clamp(15px,1.55vw,23px)!important}
+html body .screen[data-corp-page="press"] .corp-press-card.bk-press-card-refresh{
+ position:relative;isolation:isolate;overflow:hidden;border:1px solid #dce3eb!important;border-radius:10px!important;
+ box-shadow:0 2px 8px #1736510c!important;background:white;min-width:0;
+}
+html body .screen[data-corp-page="press"] .corp-press-card.bk-press-card-refresh>img{
+ aspect-ratio:16/9!important;display:block;width:100%!important;height:auto!important;object-fit:cover!important;
+ border-radius:0!important;transform:none!important;scale:1!important;clip-path:none!important;cursor:pointer;
+}
+html body .screen[data-corp-page="press"] .corp-press-card.bk-press-card-refresh>div{
+ padding:15px 16px 20px!important;min-width:0;
+}
+html body .screen[data-corp-page="press"] .corp-press-card.bk-press-card-refresh>div h2{
+ color:#143153!important;font-size:clamp(16px,1.3vw,19px)!important;line-height:1.3!important;
+ font-weight:700!important;margin:0 0 8px!important;text-align:start!important;
+}
+html body .screen[data-corp-page="press"] .corp-press-card.bk-press-card-refresh>div p{
+ color:#697a8e!important;font-size:clamp(13px,1.05vw,15px)!important;line-height:1.5!important;
+ margin:0!important;text-align:start!important;
+}
+html body .screen[data-corp-page="press"] .corp-press-card a.bk-press-preview{
+ position:absolute!important;inset:0 0 auto!important;width:100%!important;height:auto!important;aspect-ratio:16/9!important;
+ min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;
+ display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:#0b183025!important;color:white!important;z-index:2;cursor:pointer;
+ text-decoration:none!important;overflow:hidden!important;box-sizing:border-box;transform:none!important;
+ transition:background-color .2s ease!important;
+}
+html body .screen[data-corp-page="press"] .corp-press-card a.bk-press-preview:hover{background:#0b183045!important}
+html body .screen[data-corp-page="press"] .corp-press-card a.bk-press-preview:focus-visible{
+ outline:3px solid var(--bk-original-gold,#b89d68)!important;outline-offset:-4px!important;
+}
+.bk-press-preview .bk-press-play{
+ position:relative;display:block;pointer-events:none;
+ width:clamp(45px,4vw,58px);aspect-ratio:1;border-radius:50%;background:white;color:var(--bk-original-blue,#09387d);
+ box-shadow:0 0 0 7px #17365145;transition:transform .2s ease;
+}
+.bk-press-play::after{
+ content:"";position:absolute;inset:50% auto auto 53%;transform:translate(-43%,-50%);
+ border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:19px solid currentColor;
+}
+.bk-press-preview:is(:hover,:focus-visible) .bk-press-play{transform:scale(1.075)}
+.bk-press-preview .bk-press-featured,.bk-press-preview .bk-press-cover-title{
+ position:absolute;color:#fff!important;pointer-events:none;font-family:"BK Saira",Arial,sans-serif;font-weight:700;
+}
+.bk-press-preview .bk-press-featured{
+ inset-block-start:12px;inset-inline-start:12px;border-radius:4px;padding:4px 9px;
+ background:var(--bk-original-blue,#09387d);font-size:clamp(10px,.9vw,12px);
+}
+.bk-press-preview .bk-press-cover-title{
+ inset:auto 0 0;padding:6px 14px;background:#143153d9;text-align:left;
+ font-size:clamp(13px,1.5vw,20px);line-height:1.45;letter-spacing:.015em;
+}
+body.bk-pick .corp-press-card .bk-press-preview{pointer-events:none!important}
+@media(max-width:950px){html body .screen[data-corp-page="press"] .corp-press-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){
+ html body .screen[data-corp-page="press"] .corp-press-grid{grid-template-columns:minmax(0,1fr)!important}
+ html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh{min-height:148px!important;padding:20px 22px!important;border-inline-start-width:5px!important}
+ .bk-corp-banner-refresh .bk-corp-breadcrumb{margin-bottom:8px}
+ html body .screen[data-corp-page] .corp-main .corp-hero.bk-corp-banner-refresh .bk-corp-banner-description{margin-top:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .bk-press-preview,.bk-press-preview .bk-press-play{transition:none!important;transform:none!important}
+}
