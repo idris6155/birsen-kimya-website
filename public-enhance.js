@@ -98,5 +98,5 @@ async function bkPublicRoute(){
  }
 }
 window.addEventListener('hashchange',bkPublicRoute);bkPublicRoute();
-function bkRegisterWorker(){if('serviceWorker' in navigator&&location.protocol==='https:')setTimeout(()=>navigator.serviceWorker.register('performance-sw.js').catch(()=>{}),2000)}
+function bkRegisterWorker(){if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('performance-sw.js').catch(()=>{})}
 if(document.readyState==='complete')bkRegisterWorker();else window.addEventListener('load',bkRegisterWorker,{once:true});

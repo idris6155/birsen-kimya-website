@@ -24,5 +24,5 @@ const BK_CLOUD = (()=>{
 })();
 
 // The public site loads only its static published snapshot. No database fallback.
-async function bkReadStaticPublication(fresh=false){const target=new URL('published-content.json',document.baseURI);if(fresh)target.searchParams.set('check',Date.now());const response=await fetch(target,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!response.ok)throw Error('Statik yayın alınamadı ('+response.status+').');const row=await response.json();if(!Number.isSafeInteger(Number(row?.revision))||row?.content?.version!==1)throw Error('Statik yayın geçersiz.');return row;}
+async function bkReadStaticPublication(fresh=false){const target=new URL('published-content.json',document.baseURI);if(fresh)target.searchParams.set('check',Date.now());const response=await (!fresh&&window.bkEarlyPublication?window.bkEarlyPublication.then(x=>{if(x.error)throw x.error;return x.response.clone()}):fetch(target,{cache:'no-store',signal:AbortSignal.timeout(12000)}));if(!response.ok)throw Error('Statik yayın alınamadı ('+response.status+').');const row=await response.json();if(!Number.isSafeInteger(Number(row?.revision))||row?.content?.version!==1)throw Error('Statik yayın geçersiz.');return row;}
 const bkInitialPublication=/^https?:$/.test(location.protocol)?bkReadStaticPublication().then(row=>({row}),error=>({error})):null;

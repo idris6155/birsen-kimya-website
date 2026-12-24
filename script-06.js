@@ -38,7 +38,7 @@ function validImage(s){return validDataImage(s)||validStaticImage(s)}
 function validNew(x){return x&&/^bk-[a-z0-9-]{5,70}$/.test(x.key)&&Number.isInteger(x.cat)&&categories[x.cat]&&['tr','en','ar'].every(l=>typeof x.names?.[l]==='string'&&x.names[l].trim()&&x.names[l].length<=200&&typeof x.descs?.[l]==='string'&&x.descs[l].length<=12000);}
 function imageUrl(img){if(!img)return '';const c=getComputedStyle(img).content;const match=c?.match(/^url\(["']?(.*?)["']?\)$/);if(match&&match[1].startsWith('data:image/'))return match[1];const key=img.dataset.img;return (key&&typeof restoredPackageImages==='object'&&restoredPackageImages[key])||img.getAttribute('src')||'';}
 function productImage(el){const im=$('.pack .frame img',el);return state.edits[el.id]?.image||imageUrl(im);}
-function updateImage(img,src){if(!img||!validImage(src))return;img.src=src;img.removeAttribute('data-img');img.style.setProperty('content','normal','important');img.style.objectFit='contain';img.loading='eager';}
+function updateImage(img,src){if(!img||!validImage(src))return;img.loading='lazy';img.decoding='async';img.src=src;img.removeAttribute('data-img');img.style.setProperty('content','normal','important');img.style.objectFit='contain';}
 function matchingCards(id){return $$('.card').filter(c=>cardIdentifier(c)===id);}
 function applyEdit(id){const el=pageId(id), rec=state.edits[id];if(!el||!rec)return;if(!el.querySelector('main')){for(const card of matchingCards(id)){card.classList.toggle('v3-archived',!!rec.hidden);const a=$('h3 a,h2 a',card);if(a&&rec.title)a.textContent=rec.title;const im=$('.pic img',card);if(im&&validImage(rec.image))updateImage(im,rec.image)}return;}const isProduct=!!$('.detail',el);if(isProduct&&typeof rec.title==='string'&&rec.title.trim()){const title=rec.title.trim();const crumb=$('.crumb',el)?.lastChild;if(crumb?.nodeType===3&&crumb.textContent.includes('›'))crumb.replaceWith(crumb.textContent.slice(0,crumb.textContent.lastIndexOf('›')+1)+' '+title);[$('h1',el),$('.pack h2',el),$('.copy h2',el)].forEach(t=>{if(t)t.textContent=title});for(const card of matchingCards(id)){const a=$('h3 a,h2 a',card);if(a)a.textContent=title;const im=$('.pic img',card);if(im)im.alt=title;}const im=$('.pack .frame img',el);if(im)im.alt=title;const offer=$('.offer',el);if(offer?.href?.startsWith('mailto:'))offer.href='mailto:info@birsenkimya.com?subject='+encodeURIComponent(title);}
 const fields=getFields(el);for(const [key,val] of Object.entries(rec.fields||{})){const x=fields[Number(key)];if(x&&typeof val==='string'&&val.trim())x.textContent=val;}
@@ -106,12 +106,12 @@ async function versionHistory(offset=0){
 }
 function render(){if(cloudMode&&!cloudAuthorized){cloudGate();return;}selected=null;pendingImage=null;$$('.ad-nav',admin).forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')overview();else if(tab==='products')renderList(true);else if(tab==='pages')renderList(false);else if(tab==='media')media();else if(tab==='catalog')media(true);else if(tab==='inbox')inbox();else if(tab==='history')versionHistory();else settings();cloudActions();window.scrollTo(0,0);}
 function openTab(t){if(cloudMode&&!cloudAuthorized)return;if(!navs.some(n=>n[0]===t))return;tab=t;search='';pageNo=1;listLang='tr';listCat='all';side.classList.remove('open');render();}
-function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true)}
-const IMAGE_UPLOAD_LIMIT=3*1024*1024, IMAGE_TARGET_BYTES=450*1024;
+function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true);if(!adminMode)window.bkPrioritizeImages?.();}
+const IMAGE_UPLOAD_LIMIT=3*1024*1024, IMAGE_TARGET_BYTES=320*1024;
 function readImage(file){
  return new Promise((resolve,reject)=>{
   if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('PNG, JPEG veya WebP biçiminde bir görsel seç.'));return}
-  if(file.size>IMAGE_UPLOAD_LIMIT){reject(new Error('Görsel 3 MB sınırını aşıyor. Daha küçük bir dosya seç.'));return}
+  if(file.size>IMAGE_UPLOAD_LIMIT){reject(new Error('Görsel 3 MB sınırını aşıyor.'));return}
   const fr=new FileReader();
   fr.onerror=()=>reject(new Error('Dosya okunamadı.'));
   fr.onload=()=>{
@@ -119,20 +119,23 @@ function readImage(file){
    img.onerror=()=>reject(new Error('Görsel açılamadı.'));
    img.onload=()=>{
     try{
-     if(file.size<=IMAGE_TARGET_BYTES&&validImage(raw)){resolve(raw);return}
-     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Görsel optimize edilemedi.');
-     let scale=Math.min(1,2400/Math.max(img.naturalWidth,img.naturalHeight));
-     const maxLength=Math.ceil(IMAGE_TARGET_BYTES/3)*4+24;
-     for(let pass=0;pass<7;pass++){
-      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-      ctx.drawImage(img,0,0,canvas.width,canvas.height);
-      for(const q of [.94,.88,.82,.75,.68]){
-       const optimized=canvas.toDataURL('image/webp',q);
-       if(validImage(optimized)&&optimized.length<=maxLength){resolve(optimized);return}
-      }
-      scale*=.8;
+     if(file.size<=IMAGE_TARGET_BYTES&&validDataImage(raw)){resolve(raw);return}
+     const width=img.naturalWidth,height=img.naturalHeight;
+     if(!width||!height||width*height>50000000)throw Error('Görselin piksel sayısı tarayıcı için çok büyük. Daha küçük dosya seç.');
+     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+     const ctx=canvas.getContext('2d');if(!ctx)throw Error('Görsel optimize edilemedi.');
+     ctx.drawImage(img,0,0,width,height);
+     const target=Math.ceil(IMAGE_TARGET_BYTES/3)*4+24;
+     let best=validDataImage(raw)?raw:null;
+     for(const q of [.94,.90,.86,.82,.78,.74]){
+      const optimized=canvas.toDataURL('image/webp',q);
+      if(!optimized.startsWith('data:image/webp;')||!validDataImage(optimized))continue;
+      if(!best||optimized.length<best.length)best=optimized;
+      if(best.length<=target)break;
      }
-     throw Error('Görsel yayın için optimize edilemedi. Daha küçük bir dosya seç.');
+     // Keep full pixel dimensions, even when the target size cannot be reached.
+     if(!best)throw Error('Görsel çözünürlüğü korunarak yayın sınırına indirilemedi. Daha iyi sıkıştırılmış bir dosya seç.');
+     resolve(best);
     }catch(err){reject(err)}
    };
    img.src=raw;
@@ -506,7 +509,7 @@ function openVisual(el){
  const styleFields='<div class="pair"><label>Yazı boyutu (px)<input id="size" type="number" min="10" max="100" placeholder="Otomatik"></label><label>Yazı rengi<input id="color" type="color" style="height:42px;padding:3px"></label></div><div class="pair"><label>Yazı kalınlığı<select id="weight"><option value="">Otomatik</option><option value="400">Normal</option><option value="500">Orta</option><option value="600">Yarı kalın</option><option value="700">Kalın</option><option value="800">Çok kalın</option></select></label><label>Hizalama<select id="align"><option value="">Otomatik</option><option value="start">Başlangıç</option><option value="center">Orta</option><option value="end">Son</option></select></label></div>';
  if(photo){
   const imageMeta=el.matches('img')&&!el.matches('.book-page');
-  area.innerHTML='<img alt="Görsel ön izleme"><label>PNG, JPEG veya WebP · En fazla 3 MB<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="hint">Büyük fotoğraflar site hızı için otomatik optimize edilir.</p>'+(categoryPeers.length===2?'<label style="display:flex;align-items:center;gap:8px"><input id="allImageLanguages" type="checkbox" checked style="display:inline-block;width:auto;margin:0;accent-color:#104c86">Üç dile birden uygula (TR / EN / AR)</label>':'')+(imageMeta?'<label>Görsel açıklaması<input id="imageAlt" maxlength="1000"></label><label>Görsel yerleşimi<select id="fit"><option value="">Otomatik</option><option value="contain">Tamamı görünsün</option><option value="cover">Alanı doldursun</option><option value="scale-down">Küçült ve sığdır</option></select></label>':'');
+  area.innerHTML='<img alt="Görsel ön izleme"><label>PNG, JPEG veya WebP · En fazla 3 MB<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="hint">Görseller piksel çözünürlüğü korunarak otomatik sıkıştırılır.</p>'+(categoryPeers.length===2?'<label style="display:flex;align-items:center;gap:8px"><input id="allImageLanguages" type="checkbox" checked style="display:inline-block;width:auto;margin:0;accent-color:#104c86">Üç dile birden uygula (TR / EN / AR)</label>':'')+(imageMeta?'<label>Görsel açıklaması<input id="imageAlt" maxlength="1000"></label><label>Görsel yerleşimi<select id="fit"><option value="">Otomatik</option><option value="contain">Tamamı görünsün</option><option value="cover">Alanı doldursun</option><option value="scale-down">Küçült ve sığdır</option></select></label>':'');
   const preview=U('img'),file=U('#file'),cs=getComputedStyle(el),v=cs.getPropertyValue('--v4-photo').trim();
   const bg=cs.backgroundImage&&cs.backgroundImage!=='none'?cs.backgroundImage:v;
   const src=shared?corpAssets[asset]:el.matches('img')?imageUrl(el):(bg||'').replace(/^url\(["']?|["']?\)$/g,'');
