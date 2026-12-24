@@ -14,6 +14,7 @@ html body .screen .top .bk-top-languages a[aria-current=page]{background:#123b70
 html body .screen .top .bk-top-languages a:hover{background:#e5eef8!important;color:#143865!important}
 html body .screen .top .bk-top-languages img{display:none!important}
 html body .screen .top .bk-top-languages .v3-lang-text{display:block!important;color:inherit!important;font-size:inherit!important}
+html body .screen .top .bk-top-languages .v3-lang-text[lang=ar]{white-space:nowrap!important;font-size:11px!important;line-height:1.15!important;letter-spacing:normal!important;font-family:Arial,sans-serif!important}
 html body .screen .head .menu [data-bk-open="1"] .bk-product-caret{transform:rotate(180deg)!important}
 html body .screen .head .menu .bk-product-caret{transition:transform .18s ease!important}
 html body .screen .head .menu .bk-mega-drop{width:min(850px,70vw)!important;max-width:min(850px,70vw)!important;min-width:0!important;background:#fff!important;border-top:3px solid #bda371!important;border-radius:0 0 12px 12px!important;padding:0!important;box-shadow:0 16px 38px #102d5340!important;color:#14385f!important}

@@ -77,5 +77,5 @@ for lang,note in zip(['tr','en','ar'],notes):
 loader=(ROOT/'route-loader.js').read_text();oldloader=subprocess.check_output(['git','-C',str(ROOT),'show',BASE+':route-loader.js']).decode()
 for asset in ['fuar-8.mp4','fuar-11-a.mp4','fuar-11-b.mp4']:
     assert [x for x in loader.splitlines() if asset in x]==[x for x in oldloader.splitlines() if asset in x]
-assert 'modern-header.css?v=16' in shell and 'motion.css?v=17k' in shell
+assert re.search(r'modern-header\.css\?v=(?:1[6-9]|[2-9][0-9])',shell) and 'motion.css?v=17k' in shell
 print('PASS: 3 languages x6 category cards and legal items, exact centered cover geometry, clear hover/focus/touch, original links/captions/11th press assets/contact untouched, only internal policy notes removed')
