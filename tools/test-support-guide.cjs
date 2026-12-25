@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const guide=fs.readFileSync('support-guide.js','utf8'),css=fs.readFileSync('support-guide.css','utf8'),motion=fs.readFileSync('motion.js','utf8'),motionCSS=fs.readFileSync('motion.css','utf8');
-const source=guide.replace('window.BK_SUPPORT=Object.freeze({open:openGuide,close:closeGuide});','window.BK_SUPPORT=Object.freeze({open:openGuide,close:closeGuide});this.fixture={TEXT,C,ROUTES,STAGES,GOALS,guideKey,classify,WA};');
+const source=guide.replace('window.BK_SUPPORT=Object.freeze({open:openGuide,close:closeGuide});','window.BK_SUPPORT=Object.freeze({open:openGuide,close:closeGuide});this.fixture={TEXT,C,ROUTES,STAGES,GOALS,guideKey,classify,WA,menus,ui,fields,paths,GUIDE_PRODUCTS};');
 let document;
 class Node{
  constructor(tag='',cls='',text=''){Object.assign(this,{tag,className:cls,textContent:text,children:[],attrs:{},dataset:{},events:{},isConnected:true,open:false,value:'',hidden:false});this.classList={contains:()=>false}}
@@ -21,7 +21,7 @@ class Node{
 const walk=n=>[n,...n.children.flatMap(walk)];
 document={baseURI:'https://birsenkimya.com/',body:new Node('body'),focused:null,createElement:tag=>new Node(tag)};
 let fetches=0,stores=0;const context=vm.createContext({document,window:{},location:{hash:'#sayfa-giris'},URL,console,fetch(){fetches++;throw Error('Unexpected network')},localStorage:{setItem(){stores++;throw Error('Unexpected storage')}}});
-vm.runInContext(source,context);const api=context.window.BK_SUPPORT,f=context.fixture;
+vm.runInContext(fs.readFileSync("liquid-catalogue.js","utf8"),context);vm.runInContext(source,context);const api=context.window.BK_SUPPORT,f=context.fixture;
 const opener=new Node('button');const clickText=(d,text)=>{const n=walk(d).find(n=>n.tag==='button'&&(n.textContent===text||walk(n).some(c=>c.textContent===text)));assert(n,text);n.click()};
 function anchor(d,href){return walk(d).find(n=>n.tag==='a'&&n.href===href)}
 for(const lang of ['tr','en','ar']){
@@ -55,6 +55,36 @@ for(const lang of ['tr','en','ar']){
  wa=walk(d).filter(n=>n.tag==='a'&&n.href.startsWith(f.WA));assert.equal(wa.length,2);
  message=decodeURIComponent(wa[0].href.split('?text=')[1]);assert(message.includes(nxt.value));assert(!message.includes(t.animals.poultry));assert(!message.includes(t.animals.cattle));assert(anchor(d,f.ROUTES.contact[lang][0]));
  d.close();assert.equal(opener.attrs['aria-expanded'],'false');assert.equal(document.focused,opener);assert.equal(d.children.length,0);
+
+ // All 12 menu entries, nine request paths, correct handoff & no stale answers.
+ api.open(opener,lang);d=document.body.children.at(-1);
+ const menu=(id)=>{const b=walk(d).find(n=>n.dataset.menuChoice===id);assert(b,id);b.click()};
+ assert.equal(walk(d).filter(n=>n.dataset.menuChoice).length,12);
+ const act=(k,id)=>{const b=walk(d).find(n=>n.dataset.flowChoice===k+'-'+id);assert(b,k+'-'+id);b.click()};
+ function select(k,id){const ctl=walk(d).find(n=>n.dataset.flowSelect===k);assert(ctl,k);ctl.value=id;clickText(d,f.ui.next[lang])}
+ function textStep(value){const ctl=walk(d).find(n=>n.tag==='input');assert(ctl);ctl.value=value;clickText(d,f.ui.next[lang])}
+ function verifyFlow(id,data){
+  const input=d.querySelector('#bk-support-question');assert(input,id);input.value='Sample question 123';input.dispatch('input');
+  const a=walk(d).find(n=>n.tag==='a'&&n.href.startsWith(f.WA));assert(a,id);const msg=decodeURIComponent(a.href.split('?text=')[1]);
+  for(const str of [f.menus[id][lang],'Sample question 123',...data])assert(msg.includes(str),id+' '+str);
+  assert.equal(d.querySelector('#bk-sg-draft').textContent,msg);
+  clickText(d,t.edit+' · '+t.back);
+ }
+ menu('quote');act('group','fish');select('product','0');select('country','TR');act('amount','1');verifyFlow('quote',[f.C.fish[lang][0],f.GUIDE_PRODUCTS[lang].fish[0]]);
+ menu('distributor');select('country','NG');act('business','0');act('group','poultry');verifyFlow('distributor',[f.C.poultry[lang][0]]);
+ menu('private');act('form','0');act('pack','0');select('country','TR');verifyFlow('private',[]);
+ menu('export');select('country','TR');act('exportTopic','0');verifyFlow('export',[]);
+ menu('order');act('orderTopic','0');textStep('BSF-TEST');verifyFlow('order',['BSF-TEST']);
+ menu('technical');act('animal','poultry');act('need','0');verifyFlow('technical',[t.animals.poultry]);
+ menu('docs');act('group','liquid');select('product','0');act('doc','1');verifyFlow('docs',[f.GUIDE_PRODUCTS[lang].liquid[0],'COA']);
+ menu('lot');act('group','liquid');select('product','0');textStep('LOT-TEST-001');verifyFlow('lot',['LOT-TEST-001']);
+ menu('callback');act('callbackTopic','0');verifyFlow('callback',[t.callbackMessage]);
+ menu('compare');let one=d.querySelector('#bk-sg-cmp-first'),two=d.querySelector('#bk-sg-cmp-second');assert(one&&two);assert.equal(one.children.length,19);one.value='biracidplus';two.value='bircid';two.dispatch('change');const compareLinks=walk(d).filter(n=>n.tag==='a');assert.equal(compareLinks.length,2);assert(compareLinks.every(a=>a.href.includes('bir-acid-plus/')||a.href.includes('bircid/')));assert(compareLinks.every(a=>fs.existsSync(a.href.slice(1)+'index.html')));
+ clickText(d,t.edit+' · '+t.back);
+ menu('chat');const typed=d.querySelector('#bk-support-question');typed.value='Buyer exact question';typed.dispatch('input');clickText(d,t.quickTechnical);assert.equal(d.querySelector('#bk-support-question').value,'Buyer exact question');clickText(d,t.quickDocs);assert.equal(d.querySelector('#bk-support-question').value,'Buyer exact question');clickText(d,t.technical);
+ for(const a of walk(d).filter(n=>n.tag==='a'&&n.href.startsWith(f.WA))){const msg=decodeURIComponent(a.href.split('?text=')[1]);assert(msg.includes('Buyer exact question'));assert(msg.includes(t.quickDocs));}
+ d.close();
+
 }
 assert.equal(fetches,0);assert.equal(stores,0);
 // Validate every real generated route identifier/canonical, not only the internal mapping.
@@ -66,13 +96,13 @@ for(const lang of ['tr','en','ar']){
 document.body.classList.contains=k=>k==='bk-admin-mode';
 api.open(opener,'tr');assert.equal(document.body.children.at(-1).open,false);document.body.classList.contains=()=>false;
 
-assert.equal(f.WA,'https://wa.me/905424204906');assert(motion.includes("wa.href='https://wa.me/905396110188'"));assert(!guide.includes('905396110188'));assert(motion.includes('8000'));
+assert.equal(f.WA,'https://wa.me/905424204906');assert(motion.includes("wa.href='https://wa.me/905424204906'"));assert(!guide.includes('905396110188'));assert(motion.includes('8000'));
 for(const [q,kind,key] of [['fish feed','category','fish'],['Balık yem katkısı','category','fish'],['أعلاف الأسماك','category','fish'],['Süt premiksi','category','ruminant'],['liquid products','category','liquid'],['hammadde','category','raw'],['مواد خام','category','raw'],['other additives','category','other'],['dose for cattle','technical',null],['How much fish premix per tonne?','technical',null],['Balık premiksi kaç kg/ton?','technical',null],['هل أضيف ٢ كغ من بريميكس الأسماك لكل طن؟','technical',null],['2 kg/ton fish premix','technical',null],['price per tonne fish premix','contact',null],['balık premiksi kg fiyatı','contact',null],['سعر بريميكس الأسماك لكل طن','contact',null],['fiyat','contact',null],['catalogue','catalogue',null],['something unknown','unknown',null],['raw materials liquid','unknown',null]]){
  const a=f.classify(q);assert.equal(a.kind,kind,q);if(key)assert.equal(a.key,key,q)
 }
 assert.match(css,/@media\(max-width:640px\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/max-height:calc\(100dvh - 14px\)/);assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/min-height:44px/);assert.match(css,/focus-visible/);assert.match(css,/inset-inline-end/);assert.match(motionCSS,/body a\.bk-chat\[hidden\]/);
-assert.match(motion,/support-guide\.js\?v=3/);assert.match(motion,/support-guide\.css\?v=3/);
+assert.match(motion,/support-guide\.js\?v=4/);assert.match(motion,/support-guide\.css\?v=4/);
 assert.match(motion,/wa\.hidden=false;wa\.classList\.add\('bk-support-general'\)/);assert(!motionCSS.includes('.bk-support-launcher:before'));assert.match(motionCSS,/bottom:calc\(max\(20px,env\(safe-area-inset-bottom\)\) \+ 68px\)/);assert.match(motionCSS,/bottom:calc\(max\(12px,env\(safe-area-inset-bottom\)\) \+ 62px\)/);assert.match(motion,/supportLauncher\.hidden=true;wa\.hidden=false/);
 assert.match(motion,/window\.BK_SUPPORT\?\.close\(\)/);assert(!guide.includes('fetch(')&&!guide.includes('localStorage')&&!guide.includes('BK_CLOUD'));
 console.log('PASS all TR/EN/AR species/stage/goal mappings, exact category anchors, selected options & reset, local FAQ and technical/unknown fallback, safe text, explicit WhatsApp drafts with current question and selection, modal close/focus/RTL, responsive/reduced-motion CSS, no network or storage.');

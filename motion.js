@@ -6,7 +6,7 @@ const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=
 close.type='button';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
 dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-const wa=el('a','bk-chat');wa.href='https://wa.me/905396110188';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 539 611 01 88';document.body.append(wa)
+const wa=el('a','bk-chat');wa.href='https://wa.me/905424204906';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 542 420 49 06';document.body.append(wa)
 // Separate general WhatsApp and lazy product support; restore original placement if loading fails.
 const supportLauncher=el('button','bk-support-launcher');supportLauncher.type='button';supportLauncher.setAttribute('aria-haspopup','dialog');supportLauncher.setAttribute('aria-expanded','false');
 const supportNames={tr:['Ürün Rehberi / Destek','Yükleniyor…'],en:['Product Guide / Support','Loading…'],ar:['دليل المنتجات / الدعم','جارٍ التحميل…']};
@@ -14,7 +14,7 @@ let supportLoad=null,supportLoading=false;
 function supportLanguage(){const lang=activePage()?.lang;return Object.prototype.hasOwnProperty.call(supportNames,lang)?lang:'tr'}
 function updateSupportLauncher(){
  const lang=supportLanguage();supportLauncher.lang=lang;supportLauncher.dir=lang==='ar'?'rtl':'ltr';
- wa.lang=lang;wa.dir=supportLauncher.dir;wa.title=wa.ariaLabel=({tr:'Genel WhatsApp',en:'General WhatsApp',ar:'واتساب العام'})[lang]+' +90 539 611 01 88';
+ wa.lang=lang;wa.dir=supportLauncher.dir;wa.title=wa.ariaLabel=({tr:'Genel WhatsApp',en:'General WhatsApp',ar:'واتساب العام'})[lang]+' +90 542 420 49 06';
  const text=supportNames[lang][supportLoading?1:0];supportLauncher.textContent=text;supportLauncher.setAttribute('aria-label',text);
 }
 function loadSupportGuide(){
@@ -22,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=3';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=3';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=4';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=4';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;
@@ -168,7 +168,7 @@ function updateMapPause(page,pause,paused){
 }
 
 const mapURL='https://www.google.com/maps/place/Birsen+Kimya/@40.217356,32.6982307,17z/data=!3m1!4b1!4m6!3m5!1s0x40827031ba296f69:0x3a3c50f2fa92f071!8m2!3d40.217356!4d32.700811!16s%2Fg%2F11bwl3l1y4?entry=ttu'
-let cycle,heroObserver
+let cycle,heroObserver,heroAutoCleanup
 function extras(page){
  const top=page.querySelector('.contact-top')
  if(top&&!top.parentElement.querySelector('.bk-location')){
@@ -186,36 +186,50 @@ function extras(page){
  const hero=page.querySelector('[data-bk-carousel]')
  if(!hero)return
  const slides=[...hero.querySelectorAll('[data-bk-slide]')]
- let visible=false
+ if(slides.length<2)return
+ let visible=false,active=true
+ const hoverable=matchMedia('(hover:hover)')
  const show=(step)=>{
+ if(step!==1&&step!==-1)return
  const prev=slides.findIndex(x=>!x.hidden),next=slides[(prev+step+slides.length)%slides.length]
  slides.forEach(s=>s.hidden=s!==next)
- if(!reduced.matches)next.animate([{opacity:.2},{opacity:1}],{duration:540,easing:'ease-out'})
+ if(!reduced.matches)next.animate?.([{opacity:.2},{opacity:1}],{duration:540,easing:'ease-out'})
  }
  let pause=hero.querySelector('.bk-auto')
- if(!pause){
- pause=el('button','bk-auto','Ⅱ');pause.type='button';pause.setAttribute('aria-pressed','false')
+ const fresh=!pause
+ if(fresh){pause=el('button','bk-auto','Ⅱ');pause.type='button';hero.append(pause)}
  const toggle=paused=>{pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(paused));pause.ariaLabel=trLabel(page,paused?['Slaytları oynat','Play slides','تشغيل الشرائح']:['Slaytları duraklat','Pause slides','إيقاف الشرائح'])}
- toggle(reduced.matches)
- pause.onclick=()=>toggle(pause.getAttribute('aria-pressed')!=='true')
- hero.append(pause)
- hero.addEventListener('click',e=>{
+ const blocked=()=>!visible||document.hidden||document.body.classList.contains('bk-tools')||pause.getAttribute('aria-pressed')==='true'||hero.matches(':focus-within')||(hoverable.matches&&hero.matches(':hover'))
+ const restart=()=>{
+ if(!active)return
+ clearInterval(cycle)
+ if(blocked())return
+ cycle=setInterval(()=>{if(blocked())return;show(1)},4000)
+ }
+ toggle(reduced.matches||(!fresh&&pause.getAttribute('aria-pressed')==='true'))
+ pause.onclick=()=>{toggle(pause.getAttribute('aria-pressed')!=='true');restart()}
+ const handles=[]
+ const listen=(target,event,fn,options)=>{target.addEventListener(event,fn,options);handles.push(()=>target.removeEventListener(event,fn,options))}
+ listen(hero,'click',e=>{
  const step=e.target.closest('[data-bk-step]');if(!step)return
- e.stopPropagation();toggle(true);show(Number(step.dataset.bkStep))
+ e.stopPropagation();show(Number(step.dataset.bkStep));restart()
  })
  let start
- hero.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true})
- hero.addEventListener('touchend',e=>{
- if(!start||document.body.classList.contains('bk-tools'))return
+ listen(hero,'touchstart',e=>{start=e.touches[0]},{passive:true})
+ listen(hero,'touchcancel',()=>{start=null},{passive:true})
+ listen(hero,'touchend',e=>{
+ if(!start||document.body.classList.contains('bk-tools')){start=null;return}
  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null
- if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){toggle(true);show(dx<0?1:-1)}
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){show(dx<0?1:-1);restart()}
  },{passive:true})
- }
- heroObserver=new IntersectionObserver(([e])=>visible=e.isIntersecting);heroObserver.observe(hero)
- cycle=setInterval(()=>{
- if(!visible||document.hidden||document.body.classList.contains('bk-tools')||pause.getAttribute('aria-pressed')==='true'||hero.matches(':focus-within')||(matchMedia('(hover:hover)').matches&&hero.matches(':hover')))return
- show(1)
- },5500)
+ listen(hero,'mouseenter',restart)
+ listen(hero,'mouseleave',restart)
+ listen(hero,'focusin',restart)
+ listen(hero,'focusout',e=>{if(!hero.contains(e.relatedTarget))queueMicrotask(restart)})
+ listen(document,'visibilitychange',restart)
+ listen(reduced,'change',()=>{if(reduced.matches)toggle(true);restart()})
+ heroObserver=new IntersectionObserver(([e])=>{visible=e.isIntersecting;restart()});heroObserver.observe(hero)
+ heroAutoCleanup=()=>{handles.forEach(fn=>fn());pause.onclick=null;visible=false;active=false}
 }
 function dismissMenu(page){
  const m=page.querySelector('.menu.open');if(!m)return
@@ -293,7 +307,7 @@ function refreshPressPreview(page){
 }
 
 function setup(){
- clearInterval(cycle);heroObserver?.disconnect()
+ heroAutoCleanup?.();heroAutoCleanup=null;clearInterval(cycle);heroObserver?.disconnect()
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  window.BK_SUPPORT?.close()
  if(location.hash==='#site-yonetim')return

@@ -215,8 +215,8 @@ function bkMoveHeaderContacts(node,top){
  if(!column)return;
  if(addr){const heading=column.querySelector('h3'),textNodes=[...column.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());if(textNodes.length)textNodes[0].replaceWith(addr);else heading?.after(addr);addr.className='bk-footer-map';}
  const whatsapp=wa||column.querySelector('a[href*="wa.me/"]')||document.createElement('a');
- whatsapp.className='bk-footer-whatsapp';whatsapp.href='https://wa.me/905396110188';whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.setAttribute('aria-label','WhatsApp +90 539 611 01 88');
- const label=document.createElement('span'),number=document.createElement('strong');label.textContent='WhatsApp:';number.textContent='+90 539 611 01 88';number.dir='ltr';whatsapp.replaceChildren(label,number);mail.after(whatsapp);
+ whatsapp.className='bk-footer-whatsapp';whatsapp.href='https://wa.me/905424204906';whatsapp.target='_blank';whatsapp.rel='noopener noreferrer';whatsapp.setAttribute('aria-label','WhatsApp +90 542 420 49 06');
+ const label=document.createElement('span'),number=document.createElement('strong');label.textContent='WhatsApp:';number.textContent='+90 542 420 49 06';number.dir='ltr';whatsapp.replaceChildren(label,number);mail.after(whatsapp);
 }
 
 function bkModernForms(node){
@@ -369,8 +369,8 @@ function bkDecorateHeader(node){
   a.append(make('pin'),full,short);address.replaceWith(a);
  }
  if(phone){
-  phone.classList.add('bk-top-whatsapp');phone.href='https://wa.me/905396110188';phone.target='_blank';phone.rel='noopener noreferrer';phone.title='WhatsApp +90 539 611 01 88';phone.setAttribute('aria-label',phone.title);
-  phone.replaceChildren(make('phone'),document.createTextNode('WhatsApp +90 539 611 01 88'));
+  phone.classList.add('bk-top-whatsapp');phone.href='https://wa.me/905424204906';phone.target='_blank';phone.rel='noopener noreferrer';phone.title='WhatsApp +90 542 420 49 06';phone.setAttribute('aria-label',phone.title);
+  phone.replaceChildren(make('phone'),document.createTextNode('WhatsApp +90 542 420 49 06'));
  }
  bkModernHeader(node,menu,top);
 }

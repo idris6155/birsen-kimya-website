@@ -88,3 +88,17 @@ body:is(.bk-admin-mode,.bk-tools,.bk-pick) .bk-support-dialog{display:none!impor
  .bk-sg-choice{min-height:48px;font-size:14px;padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.bk-sg-option,.bk-sg-choice{transition:none}}
+
+/* Intent-first request menu; full-width touch targets and localized form steps. */
+.bk-sg-menu-section{margin:4px 0 0;font-size:14px;line-height:1.3;color:var(--sg-muted);font-weight:700}
+.bk-sg-menu-grid{gap:8px}
+.bk-sg-menu-grid .bk-sg-choice{min-height:56px;font-size:14px}
+.bk-sg-short-input{min-height:48px;height:auto}
+.bk-sg-field .bk-sg-form{gap:10px}
+.bk-sg-compare,.bk-sg-compare-output{display:grid;gap:12px;min-width:0}
+.bk-sg-cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bk-sg-cmp-composition{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.bk-sg-cmp-composition li{display:grid;gap:2px;overflow-wrap:anywhere;font-size:13px}
+.bk-sg-cmp-composition li strong{unicode-bidi:isolate;direction:ltr;text-align:start}
+.bk-sg-compare select:focus-visible,.bk-sg-field select:focus-visible{outline:3px solid #b68d40;outline-offset:2px}
+@media(max-width:600px){.bk-sg-cmp-grid{grid-template-columns:minmax(0,1fr)}.bk-sg-menu-grid .bk-sg-choice{min-height:50px;font-size:13px}}

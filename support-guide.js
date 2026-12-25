@@ -79,6 +79,8 @@ const EXTRA={
 };
 for(const l of LANGS){Object.assign(TEXT[l],EXTRA[l]);Object.assign(TEXT[l].goals,EXTRA[l].extraGoals)}
 const stagesFor=animal=>animal==='poultry'||animal==='cattle'?STAGES[animal]:[];
+const GUIDE_PRODUCTS={"tr":{"poultry":["BIRMIX Broiler Başlatma Premiksi","BIRMIX Broiler Büyütme Premiksi","BIRMIX Broiler Bitirme Premiksi","BIRMIX Layer Başlatma Premiksi","BIRMIX Layer Büyütme Premiksi","BIRMIX Layer Bitirme Premiksi","BIRMIX Broiler Breeder Premiksi","BIRMIX Layer Breeder Premiksi"],"fish":["BIRMIX Balık Yemi Premiksi"],"ruminant":["BIRMIX Besi Premiksi","BIRMIX Süt Premiksi"],"liquid":["BIRMIX Bir Asit Plus","BIRMIX Birboost","BIRMIX Bircid","BIRMIX Birheat","BIRMIX Birliv","BIRMIX Birment","BIRMIX Birment Plus","BIRMIX Birsamin","BIRMIX Birvit AD3E","BIRMIX Birvit ADEK","BIRMIX Birvit Amino","BIRMIX Birvit B-Complex","BIRMIX Birvit C","BIRMIX Birvit E Sel","BIRMIX Broment","BIRMIX Electro Super","BIRMIX Garlibir","BIRMIX Megacholine","BIRMIX Pro Bir","BIRMIX ST Bir"],"other":["BIRMIX Birtox","BIRMIX Marshall Tox","BIRMIX Salcatch","BIRMIX Birbind","BIRMIX Probir","BIRMIX Liver Tonic","BIRMIX Birzim Phos 5000","BIRMIX Birzim Phos 500","BIRMIX Birzim Multi 1000","BIRMIX Birzim Multi"],"raw":["Vitamin A","Vitamin D","Vitamin E","Vitamin K","Vitamin B1 (Tiamin)","Vitamin B2 (Riboflavin)","Niasin","Pantotenik Asit","Vitamin B6","Biotin","Folik Asit","Vitamin B12","Vitamin C","Bakır Sülfat","Çinko Oksit","Demir Oksit","Demir Sülfat","Iyot","Magnezyum Oksit","Mangan Oksit","Mangan Sülfat","Selenyum"]},"en":{"poultry":["BIRMIX Broiler Starter Premix","BIRMIX Broiler Grower Premix","BIRMIX Broiler Finisher Premix","BIRMIX Layer Starter Premix","BIRMIX Layer Grower Premix","BIRMIX Layer Finisher Premix","BIRMIX Broiler Breeder Premix","BIRMIX Layer Breeder Premix"],"fish":["BIRMIX Fish Feed Premix"],"ruminant":["BIRMIX Beef Cattle Premix","BIRMIX Dairy Premix"],"liquid":["BIRMIX Bir Acid Plus","BIRMIX Birboost","BIRMIX Bircid","BIRMIX Birheat","BIRMIX Birliv","BIRMIX Birment","BIRMIX Birment Plus","BIRMIX Birsamin","BIRMIX Birvit AD3E","BIRMIX Birvit ADEK","BIRMIX Birvit Amino","BIRMIX Birvit B-Complex","BIRMIX Birvit C","BIRMIX Birvit E Sel","BIRMIX Broment","BIRMIX Electro Super","BIRMIX Garlibir","BIRMIX Megacholine","BIRMIX Pro Bir","BIRMIX ST Bir"],"other":["BIRMIX Birtox","BIRMIX Marshall Tox","BIRMIX Salcatch","BIRMIX Birbind","BIRMIX Probir","BIRMIX Liver Tonic","BIRMIX Birzim Phos 5000","BIRMIX Birzim Phos 500","BIRMIX Birzim Multi 1000","BIRMIX Birzim Multi"],"raw":["Vitamin A","Vitamin D","Vitamin E","Vitamin K","Vitamin B1 (thiamine)","Vitamin B2 (riboflavin)","Niacin","Pantothenic acid","Vitamin B6","Biotin","Folic acid","Vitamin B12","Vitamin C","Copper sulphate","Zinc oxide","Iron oxide","Ferrous sulphate","Iodine","Magnesium oxide","Manganese oxide","Manganese sulphate","Selenium"]},"ar":{"poultry":["بيرميكس بادئ دجاج التسمين","بيرميكس نامي دجاج التسمين","بيرميكس ناهي دجاج التسمين","بيرميكس بادئ الدجاج البياض","بيرميكس نامي الدجاج البياض","بيرميكس ناهي الدجاج البياض","بيرميكس أمهات دجاج التسمين","بيرميكس أمهات الدجاج البياض"],"fish":["بيرميكس أعلاف الأسماك"],"ruminant":["بيرميكس أبقار التسمين","بيرميكس الأبقار الحلوب"],"liquid":["بيرميكس بير أسيد بلس","بيرميكس بيربوست","بيرميكس بيرسيد","بيرميكس بيرهيت","بيرميكس بيرليف","بيرميكس بيرمنت","بيرميكس بيرمنت بلس","بيرميكس بيرسامين","بيرميكس بيرفيت أ د3 هـ","بيرميكس بيرفيت أ د هـ ك","بيرميكس بيرفيت أمينو","بيرميكس بيرفيت ب كومبلكس","بيرميكس بيرفيت سي","بيرميكس بيرفيت إي سيل","بيرميكس برومنت","بيرميكس إلكترو سوبر","بيرميكس غارليبير","بيرميكس ميغا كولين","بيرميكس برو بير","بيرميكس إس تي بير"],"other":["بيرميكس بيرتوكس","بيرميكس مارشال توكس","بيرميكس سالكاتش","بيرميكس بيربايند","بيرميكس برو بير","بيرميكس ليفر تونيك","بيرميكس بيرزيم فوس 5000","بيرميكس بيرزيم فوس 500","بيرميكس بيرزيم مالتي 1000","بيرميكس بيرزيم مالتي"],"raw":["فيتامين A","فيتامين D","فيتامين E","فيتامين K","فيتامين B1 (الثيامين)","فيتامين B2 (الريبوفلافين)","النياسين","حمض البانتوثنيك","فيتامين B6","البيوتين","حمض الفوليك","فيتامين B12","فيتامين C","كبريتات النحاس","أكسيد الزنك","أكسيد الحديد","كبريتات الحديدوز","اليود","أكسيد المغنيسيوم","أكسيد المنغنيز","كبريتات المنغنيز","السيلينيوم"]}};
+const REGION_CODES=["AC","AD","AE","AF","AG","AI","AL","AM","AO","AQ","AR","AS","AT","AU","AW","AX","AZ","BA","BB","BD","BE","BF","BG","BH","BI","BJ","BL","BM","BN","BO","BQ","BR","BS","BT","BW","BY","BZ","CA","CC","CD","CF","CG","CH","CI","CK","CL","CM","CN","CO","CR","CU","CV","CW","CX","CY","CZ","DE","DJ","DK","DM","DO","DZ","EC","EE","EG","EH","ER","ES","ET","FI","FJ","FK","FM","FO","FR","GA","GB","GD","GE","GF","GG","GH","GI","GL","GM","GN","GP","GQ","GR","GS","GT","GU","GW","GY","HK","HN","HR","HT","HU","ID","IE","IL","IM","IN","IO","IQ","IR","IS","IT","JE","JM","JO","JP","KE","KG","KH","KI","KM","KN","KP","KR","KW","KY","KZ","LA","LB","LC","LI","LK","LR","LS","LT","LU","LV","LY","MA","MC","MD","ME","MF","MG","MH","MK","ML","MM","MN","MO","MP","MQ","MR","MS","MT","MU","MV","MW","MX","MY","MZ","NA","NC","NE","NF","NG","NI","NL","NO","NP","NR","NU","NZ","OM","PA","PE","PF","PG","PH","PK","PL","PM","PN","PR","PS","PT","PW","PY","QA","RE","RO","RS","RU","RW","SA","SB","SC","SD","SE","SG","SH","SI","SJ","SK","SL","SM","SN","SO","SR","SS","ST","SV","SX","SY","SZ","TA","TC","TD","TF","TG","TH","TJ","TK","TL","TM","TN","TO","TR","TT","TV","TW","TZ","UA","UG","US","UY","UZ","VA","VC","VE","VG","VI","VN","VU","WF","WS","XK","YE","YT","ZA","ZM","ZW"];
 const normalized=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').toLowerCase().replace(/ı/g,'i').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').trim();
 const words={
  technical:['doz','dose','dosage','formul','recete','prescription','treatment','tedavi','hastalik','disease','diagnos','teknik','technical','guvenli','safety','جرعة','جرعات','علاج','تشخيص','وصفة','مرض','فني','استخدام','use rate'],
@@ -130,8 +132,90 @@ function button(text,cls,fn){const b=element('button',cls,text);b.type='button';
 function publicLink(text,route,cls='bk-sg-primary'){
  const a=element('a',cls,text);a.href=route[0];a.dataset.bkPublicRoute=route[1];a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)closeGuide()});return a;
 }
+// Intent-first request flows. All data stays in memory until the visitor opens WhatsApp.
+const tri=(tr,en,ar)=>({tr,en,ar});
+const menus={
+ guide:tri('Ürün bul','Find products','ابحث عن المنتجات'),quote:tri('Fiyat ve teklif al','Request a quote','اطلب عرض سعر'),distributor:tri('Distribütör olmak istiyorum','Become a distributor','كن موزعًا'),private:tri('Özel üretim / kendi markam','Private label / custom production','التصنيع الخاص / العلامة الخاصة'),export:tri('İhracat ve teslimat','Export and delivery','التصدير والتسليم'),order:tri('Mevcut siparişim','My existing order','طلبي الحالي'),technical:tri('Teknik danışmanlık','Technical consultation','الاستشارة الفنية'),docs:tri('Teknik doküman iste','Request technical documents','اطلب الوثائق الفنية'),compare:tri('Ürünleri karşılaştır','Compare products','قارن المنتجات'),lot:tri('Parti belgesi iste','Request batch documentation','اطلب وثائق التشغيلة'),chat:tri('Katalog ve sık sorular','Catalogue and FAQ','الكتالوج والأسئلة الشائعة'),callback:tri('Geri arama / diğer','Callback / other','معاودة الاتصال / أخرى')};
+for(const l of LANGS){TEXT[l].guide=menus.guide[l];TEXT[l].chat=menus.chat[l]}
+const ui={
+ commercial:tri('Ticari talepler','Commercial enquiries','الاستفسارات التجارية'),technical:tri('Teknik destek','Technical support','الدعم الفني'),next:tri('Devam et','Continue','متابعة'),skip:tri('Atla','Skip','تخطي'),pick:tri('Seçiniz','Select','اختر'),unknown:tri('Emin değilim / diğer','Not sure / other','لست متأكدًا / أخرى'),summary:tri('Talebinizi kontrol edin','Review your request','راجع طلبك'),wa:tri('WhatsApp’ta talebi gönder','Open request in WhatsApp','افتح الطلب في واتساب'),request:tri('Talep türü','Request type','نوع الطلب'),lotNote:tri('Parti numarasıyla belge talebi. Doğrulama teknik ekip tarafından yapılır.','Request a document using the batch number. Verification is performed by our technical team.','اطلب وثيقة باستخدام رقم التشغيلة. يتولى الفريق الفني التحقق.'),privateNote:tri('Üretim ve ambalaj uygunluğu ekipçe teyit edilir.','Our team will confirm production and packaging feasibility.','يؤكد الفريق إمكانية التصنيع والتعبئة.'),orderNote:tri('Bu rehber sipariş kayıtlarına erişmez.','This guide does not access order records.','لا يصل هذا الدليل إلى سجلات الطلبات.'),techNote:tri('Doz ve reçete önerisi yerine uzman görüşü alınır.','A specialist provides advice; no dosage or prescription is generated.','يقدم المختص المشورة؛ لا يصدر الدليل جرعات أو وصفات.')};
+const fields={
+ group:tri('Hangi ürün grubuyla ilgileniyorsunuz?','Which product group interests you?','ما مجموعة المنتجات التي تهمك؟'),product:tri('Hangi ürün?','Which product?','أي منتج؟'),country:tri('Hangi ülke?','Which country?','أي دولة؟'),amount:tri('Tahmini sipariş miktarı?','Estimated order quantity?','ما الكمية التقريبية؟'),business:tri('Faaliyet alanınız?','Your business type?','ما مجال نشاطك؟'),form:tri('Ürün formu?','Product form?','شكل المنتج؟'),pack:tri('Ambalaj tercihi?','Packaging preference?','ما العبوة المفضلة؟'),exportTopic:tri('Hangi konuda destek?','What export support do you need?','ما دعم التصدير المطلوب؟'),orderTopic:tri('Siparişinizle ilgili konu?','What is your order enquiry?','ما موضوع استفسار الطلب؟'),reference:tri('Sipariş referansı (isteğe bağlı)','Order reference (optional)','مرجع الطلب (اختياري)'),animal:tri('Hangi hayvan türü?','Which animal species?','ما نوع الحيوان؟'),need:tri('Hangi teknik konuda?','What technical topic?','ما الموضوع الفني؟'),doc:tri('Hangi belge?','Which document?','أي وثيقة؟'),lot:tri('Ambalajdaki LOT / parti numarası','LOT / batch number on the package','رقم التشغيلة على العبوة'),callbackTopic:tri('Hangi konuda geri arama?','Callback topic?','ما موضوع معاودة الاتصال؟')
+};
+const opts={
+ amount:[tri('Numune / küçük miktar','Sample / small quantity','عينة / كمية صغيرة'),tri('1 tondan az','Under 1 tonne','أقل من طن'),tri('1–5 ton','1–5 tonnes','1–5 أطنان'),tri('5–20 ton','5–20 tonnes','5–20 طنًا'),tri('20 ton üzeri','Over 20 tonnes','أكثر من 20 طنًا')],
+ business:[tri('Distribütör / ithalatçı','Distributor / importer','موزع / مستورد'),tri('Yem fabrikası','Feed mill','مصنع أعلاف'),tri('Entegre üretici','Integrated producer','منتج متكامل'),tri('Çiftlik / yetiştirici','Farm / producer','مزرعة / مربٍ'),tri('Toptan satış','Wholesaler','تاجر جملة')],
+ form:[tri('Toz / premiks','Powder / premix','مسحوق / بريميكس'),tri('Sıvı ürün','Liquid product','منتج سائل'),tri('Diğer','Other','أخرى')],
+ pack:[tri('25 kg çuval','25 kg bag','كيس 25 كغ'),tri('500 ml şişe','500 ml bottle','عبوة 500 مل'),tri('Diğer ambalaj','Other packaging','عبوة أخرى')],
+ exportTopic:[tri('Teslimat ve nakliye','Delivery and freight','التسليم والشحن'),tri('İhracat belgeleri','Export documents','وثائق التصدير'),tri('Ülke / ithalat gereklilikleri','Country / import requirements','متطلبات الدولة / الاستيراد'),tri('Teslim şekli ve süre','Delivery terms and timing','شروط ومدة التسليم')],
+ orderTopic:[tri('Sipariş durumu','Order status','حالة الطلب'),tri('Sevkiyat / teslimat','Shipment / delivery','الشحن / التسليم'),tri('Sipariş belgesi','Order documents','وثائق الطلب'),tri('Ürün / kalite geri bildirimi','Product / quality feedback','ملاحظات المنتج / الجودة')],
+ need:[tri('Yem kalitesi ve besleme','Feed quality and nutrition','جودة الأعلاف والتغذية'),tri('Verimlilik / performans','Productivity / performance','الإنتاجية / الأداء'),tri('Yumurta kabuğu kalitesi','Eggshell quality','جودة قشرة البيض'),tri('Kullanım ve doz bilgisi','Use and dosage information','معلومات الاستخدام والجرعة'),tri('Ürün teknik uygunluğu','Product suitability','الملاءمة الفنية للمنتج')],
+ doc:[tri('Teknik föy (TDS)','Technical data sheet (TDS)','ورقة البيانات الفنية (TDS)'),tri('Analiz sertifikası (COA)','Certificate of analysis (COA)','شهادة التحليل (COA)'),tri('Etiket','Label','الملصق'),tri('Güvenlik bilgi formu (SDS)','Safety data sheet (SDS)','صحيفة بيانات السلامة (SDS)'),tri('Sertifika / diğer belge','Certificate / other document','شهادة / وثيقة أخرى')],
+ callbackTopic:[tri('Ürün ve teklif','Products and quotation','المنتجات وعرض السعر'),tri('Teknik danışmanlık','Technical consultation','الاستشارة الفنية'),tri('Distribütörlük','Distribution','التوزيع'),tri('Sipariş / teslimat','Order / delivery','الطلب / التسليم')]
+};
+const paths={
+ quote:['group','product','country','amount'],distributor:['country','business','group'],private:['form','pack','country'],export:['country','exportTopic'],order:['orderTopic','reference'],technical:['animal','need'],docs:['group','product','doc'],lot:['group','product','lot'],callback:['callbackTopic']
+};
+let flowId=null,flowStep=0,flowAnswers={},quickTopic='',compareNames=[];
+function loc(v){return v?.[lang]||v?.tr||''}
+function startFlow(id){reset();flowId=id;flowStep=0;mode='flow';render();focusHeading()}
+function fieldOptions(key){
+ const t=label();
+ if(key==='country'){
+  const dn=new Intl.DisplayNames([lang],{type:'region'});
+  return REGION_CODES.map(v=>[v,dn.of(v)||v]).sort((a,b)=>a[1].localeCompare(b[1],lang)).concat([['unknown',loc(ui.unknown)]]);
+ }
+ if(key==='group')return Object.entries(C).map(([k,v])=>[k,v[lang][0]]).concat([['unknown',loc(ui.unknown)]]);
+ if(key==='product')return (GUIDE_PRODUCTS[lang][flowAnswers.group?.id]||[]).map((v,i)=>[String(i),v]).concat([['unknown',loc(ui.unknown)]]);
+ if(key==='animal')return Object.entries(t.animals).concat([['unknown',loc(ui.unknown)]]);
+ return (opts[key]||[]).map((v,i)=>[String(i),loc(v)]).concat([['unknown',loc(ui.unknown)]]);
+}
+function setFlowAnswer(key,id,value){
+ const steps=paths[flowId];if(!steps||steps[flowStep]!==key)return;
+ if(flowAnswers[key]?.id!==id)for(const k of steps.slice(flowStep+1))delete flowAnswers[k];
+ flowAnswers[key]={id,value};flowStep++;render();focusHeading();
+}
+function renderFlow(content){
+ const t=label(),steps=paths[flowId],key=steps[flowStep];
+ if(!steps)return;
+ const progress=element('div','bk-sg-progress');progress.setAttribute('aria-label',t.step+' '+Math.min(flowStep+1,steps.length)+' / '+steps.length);
+ for(let i=0;i<steps.length;i++){const bar=element('span',i<=flowStep?'bk-sg-progress-current':'');bar.setAttribute('aria-hidden','true');progress.append(bar)}content.append(progress);
+ const chosen=steps.slice(0,flowStep).map(k=>flowAnswers[k]?.value).filter(Boolean);
+ if(chosen.length)content.append(element('p','bk-sg-crumb',chosen.join(' / ')));
+ if(key){
+  const field=element('fieldset','bk-sg-field'),legend=element('legend','',loc(fields[key]));field.append(legend);
+  const pick=(id,value)=>setFlowAnswer(key,id,value);
+  if(key==='lot'||key==='reference'){
+   const input=element('input','bk-sg-input bk-sg-short-input');input.type='text';input.maxLength=80;input.autocomplete='off';input.value=flowAnswers[key]?.value||'';input.setAttribute('aria-label',loc(fields[key]));input.dir='auto';
+   const next=button(loc(ui.next),'bk-sg-primary',()=>{const val=input.value.trim().slice(0,80);if(val||key==='reference')pick(val,val);else input.focus()});
+   const form=element('form','bk-sg-form');form.append(input,next);form.addEventListener('submit',e=>{e.preventDefault();next.click()});field.append(form);
+   if(key==='lot')field.append(element('p','bk-sg-note',loc(ui.lotNote)));
+   if(key==='reference')field.append(button(loc(ui.skip),'bk-sg-secondary',()=>pick('','')));
+  }else if(['country','product'].includes(key)){
+   const select=element('select','bk-sg-input bk-sg-short-input');select.setAttribute('aria-label',loc(fields[key]));select.dataset.flowSelect=key;
+   const blank=element('option','',loc(ui.pick));blank.value='';select.append(blank);
+   const options=fieldOptions(key);for(const [id,value] of options){const o=element('option','',value);o.value=id;select.append(o)}
+   select.value=flowAnswers[key]?.id||'';
+   const next=button(loc(ui.next),'bk-sg-primary',()=>{const opt=options.find(([id])=>id===select.value);if(opt)pick(...opt);else select.focus()});
+   const form=element('div','bk-sg-form');form.append(select,next);field.append(form);
+  }else{
+   const choices=element('div','bk-sg-choices-grid');
+   for(const [id,value] of fieldOptions(key)){const b=button('', 'bk-sg-choice',()=>pick(id,value));b.dataset.flowChoice=key+'-'+id;b.append(element('span','',value),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));choices.append(b)}field.append(choices);
+  }
+  content.append(field);
+ }else{
+  content.append(element('h3','bk-sg-section-title',loc(ui.summary)));
+  for(const k of ['private','order','lot','technical'])if(flowId===k)content.append(element('p','bk-sg-note',loc(ui[k+'Note'])));
+  content.append(questionField(t));const preview=element('div','bk-sg-preview'),pre=element('p','bk-sg-draft',messageText(flowId==='callback'));pre.id='bk-sg-draft';preview.dataset.callback=String(flowId==='callback');preview.append(element('strong','',t.draftLabel),pre);content.append(preview,whatsapp(flowId==='callback'?t.callbackAction:loc(ui.wa),flowId==='callback'),element('p','bk-sg-note',t.callbackNote));
+ }
+ if(flowStep>0){const actions=element('div','bk-sg-nav');actions.append(button(t.edit,'bk-sg-secondary',()=>{flowStep--;render();focusHeading()}),button(t.restart,'bk-sg-secondary',()=>startFlow(flowId)));content.append(actions)}
+}
+
 function messageText(callback=false){
  const t=label(),lines=[callback?t.callbackMessage:t.hello];
+ if(flowId){lines.push(loc(ui.request)+': '+loc(menus[flowId]));for(const k of paths[flowId]||[]){const a=flowAnswers[k];if(a?.value)lines.push(loc(fields[k])+': '+a.value)}}
+ if(quickTopic)lines.push(loc(ui.request)+': '+quickTopic);
+ if(compareNames.length)lines.push(loc(menus.compare)+': '+compareNames.join(' / '));
  if(selection.animal)lines.push(t.fieldAnimal+': '+t.animals[selection.animal]);
  if(selection.stage)lines.push(t.fieldStage+': '+t.stages[selection.stage]);
  if(selection.goal)lines.push(t.fieldGoal+': '+t.goals[selection.goal]);
@@ -148,31 +232,50 @@ function whatsapp(text,callback=false){
  a.dataset.sgCallback=String(callback);
  return a;
 }
-function reset(){selection={animal:null,stage:null,goal:null};question='';answer=null;draftQuestion=''}
+function reset(){selection={animal:null,stage:null,goal:null};question='';answer=null;draftQuestion='';quickTopic='';flowId=null;flowStep=0;flowAnswers={};compareNames=[]}
 function go(next,clear=false){if(clear)reset();mode=next;render();focusHeading()}
 function questionField(t,forChat=false){
  const field=element('div','bk-sg-form');
  const input=element('textarea','bk-sg-input');input.id='bk-support-question';input.maxLength=600;input.rows=3;input.autocomplete='off';input.placeholder=t.placeholder;input.value=draftQuestion;input.setAttribute('aria-label',t.questionOptional);
  const note=element('p','bk-sg-note',t.noPII);
- function update(){draftQuestion=input.value.slice(0,600);for(const link of Array.from(dialog.querySelectorAll('a[data-sg-callback]')))link.href=WA+'?text='+encodeURIComponent(messageText(link.dataset.sgCallback==='true'));const preview=dialog.querySelector('#bk-sg-draft');if(preview)preview.textContent=messageText()}
+ function update(){draftQuestion=input.value.slice(0,600);for(const link of Array.from(dialog.querySelectorAll('a[data-sg-callback]')))link.href=WA+'?text='+encodeURIComponent(messageText(link.dataset.sgCallback==='true'));const preview=dialog.querySelector('#bk-sg-draft');if(preview)preview.textContent=messageText(flowId==='callback')}
  input.addEventListener('input',update);
  if(forChat){
-  const form=element('form','bk-sg-form');const send=element('button','bk-sg-primary',t.send);send.type='submit';form.append(input,send);form.addEventListener('submit',e=>{e.preventDefault();update();const q=draftQuestion.trim();if(!q)return;question=q;answer=classify(q);render();dialog.querySelector('#bk-support-question')?.focus()});field.append(form);
+  const form=element('form','bk-sg-form');const send=element('button','bk-sg-primary',t.send);send.type='submit';form.append(input,send);form.addEventListener('submit',e=>{e.preventDefault();update();const q=draftQuestion.trim();if(!q)return;quickTopic='';question=q;answer=classify(q);render();dialog.querySelector('#bk-support-question')?.focus()});field.append(form);
  }else field.append(element('label','bk-sg-field-label',t.questionOptional),input);
  field.append(note);return field;
 }
+function renderProductCompare(locale,onHelp){
+ const l=['tr','en','ar'].includes(locale)?locale:'tr';
+ const tx={tr:{lead:'Katalogdaki 18 sıvı ürünün etiket bileşimlerini karşılaştırın.',first:'İlk ürün',second:'İkinci ürün',pick:'Ürün seçin',equal:'İki farklı ürün seçin.',composition:'Katalogdaki bileşim',detail:'Ürün ayrıntıları',note:'Bu tablo katalog bilgilerini gösterir. Ürünlerin performansına, eşdeğerliğine veya birlikte kullanımına dair öneri değildir.',unavailable:'Katalog henüz yüklenmedi. Lütfen ürün sayfasını açın.',help:'Teknik ekibe sorun'},en:{lead:'Compare the declared catalogue composition of 18 liquid products.',first:'First product',second:'Second product',pick:'Select a product',equal:'Select two different products.',composition:'Catalogue composition',detail:'Product details',note:'This table shows catalogue information. It is not a recommendation about performance, equivalence or combined use.',unavailable:'The catalogue has not loaded yet. Please open the product page.',help:'Ask the technical team'},ar:{lead:'قارن التركيب المعلن في الكتالوج لـ 18 منتجًا سائلاً.',first:'المنتج الأول',second:'المنتج الثاني',pick:'اختر منتجًا',equal:'اختر منتجين مختلفين.',composition:'التركيب حسب الكتالوج',detail:'تفاصيل المنتج',note:'يعرض الجدول بيانات الكتالوج ولا يُعد توصية بشأن الأداء أو التكافؤ أو الاستخدام المشترك.',unavailable:'لم يتم تحميل الكتالوج بعد. يرجى فتح صفحة المنتجات.',help:'اسأل الفريق الفني'}}[l];
+ const keys=['biracidplus','birboost','bircid','birheat','birliv','birment','birment-plus','birsamin','birvit-adek-2','birvit-ad3e','birvit-b-complex','birvit-c','birvit-e-sel','broment','electro-super','garlibir','megacholine','stbir'];
+ const parent={tr:'/urunler/sivi-urunler/',en:'/en/products/liquid-feed-additives/',ar:'/ar/products/liquid-feed-additives/'}[l],slug={biracidplus:'bir-acid-plus','birvit-adek-2':'birvit-adek',stbir:'st-bir'},prefix=l==='tr'?'':l+'--';
+ const root=element('div','bk-sg-compare');
+ if(typeof bkLiquidData==='undefined'){root.append(element('p','bk-sg-lead',tx.unavailable),publicLink(tx.detail,[parent,'sayfa-'+prefix+'category--liquid']));return root;}
+ const data=bkLiquidData,choices=keys.filter(k=>data[k]?.displayName?.[l]&&data[k]?.composition?.length);
+ root.append(element('p','bk-sg-lead',tx.lead));
+ const select=(labelText,id)=>{const lab=element('label','bk-sg-subtitle',labelText);lab.htmlFor=id;const ctl=element('select','bk-sg-input bk-sg-short-input');ctl.id=id;const placeholder=element('option','',tx.pick);placeholder.value='';ctl.append(placeholder);for(const key of choices){const opt=element('option','',data[key].displayName[l]);opt.value=key;ctl.append(opt)};const field=element('div','bk-sg-choices');field.append(lab,ctl);return {field,ctl}};
+ const a=select(tx.first,'bk-sg-cmp-first'),b=select(tx.second,'bk-sg-cmp-second');const row=element('div','bk-sg-cmp-grid');row.append(a.field,b.field);root.append(row);
+ const output=element('div','bk-sg-compare-output');output.setAttribute('aria-live','polite');root.append(output);
+ function update(){const x=a.ctl.value,y=b.ctl.value;output.replaceChildren();if(!choices.includes(x)||!choices.includes(y)||x===y){output.append(element('p','bk-sg-note',tx.equal));return}const grid=element('div','bk-sg-cmp-grid');for(const k of [x,y]){const item=data[k],card=element('section','bk-sg-result');card.append(element('h3','',item.displayName[l]),element('p','bk-sg-subtitle',tx.composition));const list=element('ul','bk-sg-cmp-composition');for(const r of item.composition){const li=element('li','');li.append(element('span','',r[{en:0,tr:1,ar:2}[l]]),element('strong','',r[3]));list.append(li)}card.append(list,publicLink(tx.detail,[parent+(slug[k]||k)+'/', 'sayfa-'+prefix+(k==='birvit-adek-2'?'diger-yem-katki--birvit-adek-2':'sivi-yeni--'+k)],'bk-sg-secondary'));grid.append(card)}output.append(grid,element('p','bk-sg-note',tx.note));if(typeof onHelp==='function')output.append(button(tx.help,'bk-sg-primary',()=>onHelp([data[x].displayName[l],data[y].displayName[l]])));}
+ a.ctl.addEventListener('change',update);b.ctl.addEventListener('change',update);update();return root;
+}
+
 function render(){
  if(!dialog)return;
  const t=label();dialog.lang=lang;dialog.dir=lang==='ar'?'rtl':'ltr';dialog.dataset.mode=mode;
- const shell=element('div','bk-sg-shell'),head=element('header','bk-sg-head'),title=element('h2','bk-sg-title',mode==='menu'?t.title:mode==='guide'?t.guide:mode==='chat'?t.chat:t.human);title.id='bk-support-title';
+ const shell=element('div','bk-sg-shell'),head=element('header','bk-sg-head'),title=element('h2','bk-sg-title',mode==='menu'?t.title:mode==='guide'?t.guide:mode==='chat'?loc(menus.chat):mode==='flow'?loc(menus[flowId]):mode==='compare'?loc(menus.compare):t.human);title.id='bk-support-title';
  const x=button('×','bk-sg-close',closeGuide);x.setAttribute('aria-label',t.close);head.append(title,x);shell.append(head);
  if(mode!=='menu')shell.append(button(t.edit+' · '+t.back,'bk-sg-back',()=>go('menu',true)));
  const content=element('div','bk-sg-body');
  if(mode==='menu'){
   content.append(element('p','bk-sg-lead',t.intro));
-  for(const [id,name,desc,icon] of [['guide',t.guide,t.guideDesc,'01'],['chat',t.chat,t.chatDesc,'02'],['human',t.human,t.humanDesc,'03']]){
-   const card=button('','bk-sg-option',()=>go(id,true));const mark=element('span','bk-sg-option-mark',icon);mark.setAttribute('aria-hidden','true');const body=element('span','bk-sg-option-body');body.append(element('strong','',name),element('span','',desc));const arrow=element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›');arrow.setAttribute('aria-hidden','true');card.append(mark,body,arrow);content.append(card);
+  for(const [title,ids] of [[ui.commercial,['guide','quote','distributor','private','export','order']],[ui.technical,['technical','docs','compare','lot','chat','callback']]]){
+   content.append(element('h3','bk-sg-menu-section',loc(title)));const group=element('div','bk-sg-choices-grid bk-sg-menu-grid');
+   for(const id of ids){const open=()=>['guide','chat','compare'].includes(id)?go(id,true):startFlow(id);const card=button('','bk-sg-choice',open);card.dataset.menuChoice=id;card.append(element('span','',loc(menus[id])),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));group.append(card)}content.append(group);
   }
+ }else if(mode==='flow'){renderFlow(content)
+ }else if(mode==='compare'){content.append(renderProductCompare(lang,names=>{compareNames=names;go('human')}));
  }else if(mode==='guide'){
   const stageNeeded=stagesFor(selection.animal).length>0,step=!selection.animal?'animal':stageNeeded&&!selection.stage?'stage':!selection.goal?'goal':'result';
   const n=step==='animal'?1:step==='stage'?2:step==='goal'?(stageNeeded?3:2):(stageNeeded?3:2),total=stageNeeded?3:2;
@@ -184,7 +287,7 @@ function render(){
    const field=element('fieldset','bk-sg-field'),legend=element('legend','',t[step]),choices=element('div','bk-sg-choices-grid');field.append(legend,choices);
    const options=step==='animal'?Object.entries(t.animals):step==='stage'?stagesFor(selection.animal).map(v=>[v,t.stages[v]]):GOALS.map(v=>[v,t.goals[v]]);
    for(const [value,name] of options){
-    const b=button('','bk-sg-choice',()=>{if(step==='animal'){selection={animal:value,stage:null,goal:null};draftQuestion='';question='';answer=null}else if(step==='stage'){selection.stage=value;selection.goal=null}else selection.goal=value;render();focusHeading()});
+    const b=button('','bk-sg-choice',()=>{if(step==='animal'){selection={animal:value,stage:null,goal:null};question='';answer=null}else if(step==='stage'){selection.stage=value;selection.goal=null}else selection.goal=value;render();focusHeading()});
     b.dataset.choice=step+'-'+value;b.append(element('span','',name),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));choices.append(b)
    }
    content.append(field);
@@ -200,12 +303,12 @@ function render(){
    }
    result.append(button(t.technical,'bk-sg-secondary',()=>go('human')));content.append(result);
   }
-  if(selection.animal){const actions=element('div','bk-sg-nav');actions.append(button(t.edit,'bk-sg-secondary',()=>{if(selection.goal)selection.goal=null;else if(selection.stage)selection.stage=null;else selection.animal=null;draftQuestion='';question='';answer=null;render();focusHeading()}),button(t.restart,'bk-sg-secondary',()=>go('guide',true)));content.append(actions)}
+  if(selection.animal){const actions=element('div','bk-sg-nav');actions.append(button(t.edit,'bk-sg-secondary',()=>{if(selection.goal)selection.goal=null;else if(selection.stage)selection.stage=null;else selection.animal=null;question='';answer=null;render();focusHeading()}),button(t.restart,'bk-sg-secondary',()=>go('guide',true)));content.append(actions)}
  }else if(mode==='chat'){
   content.append(element('p','bk-sg-lead',t.greeting));
   const quick=element('div','bk-sg-choices-grid bk-sg-quick');
-  const answerQuick=(q,a)=>{draftQuestion=q;question=q;answer=a;render();focusHeading()};
-  quick.append(button(t.quickCatalog,'bk-sg-choice',()=>answerQuick(t.quickCatalog,{kind:'catalogue'})),button(t.quickProduct,'bk-sg-choice',()=>go('guide',true)),button(t.quickQuote,'bk-sg-choice',()=>answerQuick(t.quickQuote,{kind:'contact'})),button(t.quickDocs,'bk-sg-choice',()=>answerQuick(t.quickDocs,{kind:'docs'})),button(t.quickTechnical,'bk-sg-choice',()=>answerQuick(t.quickTechnical,{kind:'technical'})));content.append(quick);
+  const answerQuick=(q,a)=>{quickTopic=q;question=q;answer=a;render();focusHeading()};
+  quick.append(button(t.quickCatalog,'bk-sg-choice',()=>answerQuick(t.quickCatalog,{kind:'catalogue'})),button(t.quickProduct,'bk-sg-choice',()=>{quickTopic=t.quickProduct;go('guide')}),button(t.quickQuote,'bk-sg-choice',()=>answerQuick(t.quickQuote,{kind:'contact'})),button(t.quickDocs,'bk-sg-choice',()=>answerQuick(t.quickDocs,{kind:'docs'})),button(t.quickTechnical,'bk-sg-choice',()=>answerQuick(t.quickTechnical,{kind:'technical'})));content.append(quick);
   const thread=element('div','bk-sg-thread');thread.setAttribute('aria-live','polite');
   if(question){
    thread.append(element('p','bk-sg-bubble bk-sg-user',question));const a=answer||{kind:'unknown'};
@@ -216,7 +319,7 @@ function render(){
     if(a.kind==='catalogue'||a.kind==='docs')thread.append(publicLink(t.catalogue,ROUTES.catalogue[lang]));
    }
   }
-  content.append(thread,questionField(t,true),whatsapp(t.wa),button(t.technical,'bk-sg-secondary',()=>{if(!draftQuestion&&question)draftQuestion=question;go('human')}),element('p','bk-sg-note',t.caption));
+  content.append(thread,questionField(t,true),whatsapp(t.wa),button(t.technical,'bk-sg-secondary',()=>go('human')),element('p','bk-sg-note',t.caption));
  }else{
   content.append(element('p','bk-sg-lead',t.humanText),questionField(t));
   const preview=element('div','bk-sg-preview');const pre=element('p','bk-sg-draft',messageText());pre.id='bk-sg-draft';preview.append(element('strong','',t.draftLabel),pre);content.append(preview,whatsapp(t.wa),whatsapp(t.callbackAction,true),element('p','bk-sg-note',t.callbackNote),publicLink(t.contact,ROUTES.contact[lang],'bk-sg-secondary'));
