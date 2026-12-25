@@ -139,12 +139,13 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(f.dataset.sending||document.body.classList.contains('bk-pick'))return
  const fields=Object.fromEntries(new FormData(f)),email=f.querySelector('[type=email]').value.trim(),kind=f.closest('.news')?'newsletter':f.elements.position?'career':'contact'
  delete fields.email;fields.lang=f.closest('.screen').lang
- if(kind==='contact'&&f.dataset.bkModernForm){const labels={tr:['Şirket','Ülke','Telefon'],en:['Company','Country','Phone'],ar:['الشركة','الدولة','الهاتف']}[fields.lang];fields.message=labels.map((label,i)=>label+': '+String(fields[['company','country','phone'][i]]||'').trim()).join('\n')+'\n\n'+fields.message;}
- if(f.querySelector('[type=checkbox]'))fields.consent=true
+ if(kind==='contact'&&f.dataset.bkModernForm){const labels={tr:['Şirket','Ülke','Telefon'],en:['Company','Country','Phone'],ar:['الشركة','الدولة','الهاتف']}[fields.lang];fields.message=labels.map((label,i)=>label+': '+String(fields[['company','country','phone'][i]]||'').trim()).join('\n')+'\n\n'+String(fields.message||'');delete fields.company;delete fields.country;}
+ if(kind==='newsletter'){fields.subject={tr:'E-bülten abonelik talebi',en:'Newsletter subscription request',ar:'طلب الاشتراك في النشرة البريدية'}[fields.lang];fields.message={tr:'Web sitesinden e-bülten abonelik talebi iletildi.',en:'A newsletter subscription request was submitted through the website.',ar:'تم إرسال طلب الاشتراك في النشرة البريدية عبر الموقع الإلكتروني.'}[fields.lang];}
+ if(f.querySelector('[type=checkbox]:checked'))fields.consent=true;else delete fields.consent
  const b=f.querySelector('button'),out=f.querySelector('.form-status')||f.closest('.news').querySelector('.notice')
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
  out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent=tr('Gönderiliyor…','Sending…','جارٍ الإرسال…');b.disabled=true;f.dataset.sending='1'
- try{await BK_CLOUD.submit({fields,email,kind});out.textContent=tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset()}
+ try{await BK_CLOUD.submit({fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset()}
  catch{out.textContent=tr('Kayıt doğrulanamadı. Bilgileri kontrol edip 20 saniye sonra tekrar deneyin.','Could not confirm receipt. Check your details and retry in 20 seconds.','تعذر تأكيد الطلب. حاول مرة أخرى بعد 20 ثانية.')}
  finally{delete f.dataset.sending;b.disabled=false}
 })
@@ -412,7 +413,7 @@ window.addEventListener('hashchange',setup);setup()
    for(const input of [name,company,country,phone,email]){if(!input.value.trim()){input.focus();return}}
    if(!form.reportValidity())return;
    pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
-   const fields={name:name.value.trim(),company:company.value.trim(),country:country.value.trim(),phone:intl.fullPhone.value,subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+intl.fullPhone.value+'\n\n'+message.value.trim(),lang};
+   const fields={name:name.value.trim(),phone:intl.fullPhone.value,subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+intl.fullPhone.value+'\n\n'+message.value.trim(),lang};
    try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
    catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
    finally{pending=false;x.disabled=false}
