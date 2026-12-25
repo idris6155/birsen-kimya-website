@@ -62,6 +62,7 @@ function animatePage(p){
  const previous=bkLastMotionRoute;bkLastMotionRoute=id;
  if(!previous||previous===id)return;
  bkRouteMotion?.cancel();bkRouteMotion=null;
+ if(window.bkLanguageScrollActive?.(p))return;
  if(document.body.classList.contains('bk-admin-mode')||document.body.classList.contains('bk-tools')||document.body.classList.contains('bk-pick')||bkRouteMotionPreference.matches||typeof target.animate!=='function')return;
  // Visible content remains present throughout; no fade from zero, filling, or layout animation.
  if(target.contains(document.activeElement)&&document.activeElement?.matches(':focus-visible'))return;
@@ -124,7 +125,7 @@ async function versionHistory(offset=0){
 }
 function render(){if(cloudMode&&!cloudAuthorized){cloudGate();return;}selected=null;pendingImage=null;$$('.ad-nav',admin).forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='dashboard')overview();else if(tab==='products')renderList(true);else if(tab==='pages')renderList(false);else if(tab==='media')media();else if(tab==='catalog')media(true);else if(tab==='inbox')inbox();else if(tab==='history')versionHistory();else settings();cloudActions();window.scrollTo(0,0);}
 function openTab(t){if(cloudMode&&!cloudAuthorized)return;if(!navs.some(n=>n[0]===t))return;tab=t;search='';pageNo=1;listLang='tr';listCat='all';side.classList.remove('open');render();}
-function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){animatePage(null);document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=typeof bkPublicPageTitle==='function'?bkPublicPageTitle(p):getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();animatePage(p);}}syncBar(true);if(!adminMode)window.bkPrioritizeImages?.();}
+function showRoute(){const adminMode=location.hash==='#site-yonetim';document.body.classList.toggle('bk-admin-mode',adminMode);if(adminMode){animatePage(null);document.documentElement.dir='ltr';document.documentElement.lang='tr';document.title='Site Yönetimi | Birsen Kimya';render();}else{const p=document.querySelector('.screen:target')||pageId(home.tr);if(p){if(cloudReady)applyAll();document.documentElement.dir=p.lang==='ar'?'rtl':'ltr';document.documentElement.lang=p.lang;document.title=typeof bkPublicPageTitle==='function'?bkPublicPageTitle(p):getTitle(p)+' | Birsen Kimya';enhancePage(p);refreshVisibleAssets();window.bkLanguageScrollRestore?.(p);animatePage(p);}}syncBar(true);if(!adminMode)window.bkPrioritizeImages?.();}
 const IMAGE_UPLOAD_LIMIT=3*1024*1024, IMAGE_TARGET_BYTES=320*1024;
 function readImage(file){
  return new Promise((resolve,reject)=>{

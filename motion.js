@@ -243,7 +243,7 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('hashchange',()=>{
  document.querySelectorAll('.screen .menu.open').forEach(m=>dismissMenu(m.closest('.screen')))
- if(!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.9,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'})
+ if(!window.bkLanguageScrollActive?.(activePage())&&!reduced.matches&&!document.body.classList.contains('bk-tools')&&location.hash!=='#site-yonetim')activePage().querySelector('main')?.animate([{opacity:.9,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'})
 })
 
 // Corporate banner refresh: only existing plain corporate headers; body/content stays untouched.

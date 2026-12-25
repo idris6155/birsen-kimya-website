@@ -127,8 +127,29 @@
       }else top=maxScroll()*state.progress;
     }
     top=clamp(top,0,maxScroll());
-    if(Math.abs((window.scrollY||0)-top)>1)window.scrollTo({top,left:0,behavior:'instant'});
+    if(Math.abs((window.scrollY||0)-top)>3)window.scrollTo({top,left:0,behavior:'instant'});
   }
+  // The core route handlers call this before the next paint. Do not hide
+  // the destination or reset it to the top while a locale intent is active.
+  function activeLocale(page) {
+    const state=intent;
+    return !!(state?.route && now()-state.created<=LOAD_LIMIT &&
+      page?.id===state.route && page.lang===state.lang &&
+      location.hash.slice(1)===state.route);
+  }
+  function restoreLocale(page) {
+    if(!activeLocale(page))return false;
+    const state=intent;
+    document.documentElement.dir=state.lang==='ar'?'rtl':'ltr';
+    const ready=pageFor(state);
+    if(ready){
+      if(!state.started)state.started=now();
+      apply(state,ready);
+    }
+    return true;
+  }
+  window.bkLanguageScrollActive=activeLocale;
+  window.bkLanguageScrollRestore=restoreLocale;
   function tick() {
     timer=0;
     const state=intent;if(!state)return;
@@ -138,11 +159,7 @@
       if(state.started){cancel();return}
       timer=setTimeout(tick,65);return;
     }
-    if(!state.started){
-      state.started=now();
-      // Wait for the native fragment jump and existing activate/showRoute handlers.
-      timer=setTimeout(tick,0);return;
-    }
+    if(!state.started)state.started=now();
     apply(state,page);
     if(now()-state.started>=SETTLE_LIMIT){cancel();return}
     timer=setTimeout(tick,110);
@@ -184,6 +201,6 @@
   // A direct legal language switch performs a same-tab document navigation.
   const saved=readStored();
   if(saved && Number.isFinite(saved.created) && now()-saved.created<LOAD_LIMIT && saved.path===location.pathname && saved.lang===document.documentElement.lang){
-    intent=saved;intent.started=0;timer=setTimeout(tick,0);
+    intent=saved;intent.started=0;tick();
   }
 })();

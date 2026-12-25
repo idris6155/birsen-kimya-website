@@ -664,7 +664,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['language-scroll.js?v=1'],['script-02.js?v=17b'],['script-03.js?v=20261225newshero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],[document.querySelector('link[rel="preload"][as="script"][href^="motion.js?v="]')?.getAttribute('href')||'motion.js?v=48'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=30']];
+ const scripts=[['script-00.js?v=17f'],['script-01.js?v=17b'],['language-scroll.js?v=2'],['script-02.js?v=17b'],['script-03.js?v=20261225newshero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=40','birsen-v3-admin'],['motion.js?v=49'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=30']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';
