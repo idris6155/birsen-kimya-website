@@ -43,9 +43,9 @@ for(const lang of ['tr','en','ar']){
  for(const label of [t.animals.poultry,t.stages.broiler,t.goals.premix,input.value])assert(message.includes(label),label);
  assert(decodeURIComponent(wa[1].href).includes(t.callbackMessage));
  assert(wa.every(n=>n.target==='_blank'&&n.rel==='noopener noreferrer'));
- clickText(d,t.edit+' · '+t.back);clickText(d,t.guide);choose('animal','fish');assert(!d.querySelector('[data-choice="stage-general"]'));choose('goal','premix');assert(anchor(d,f.C.fish[lang][1]));
+ clickText(d,f.ui.home[lang]);clickText(d,t.guide);choose('animal','fish');assert(!d.querySelector('[data-choice="stage-general"]'));choose('goal','premix');assert(anchor(d,f.C.fish[lang][1]));
  clickText(d,t.restart);choose('animal','cattle');choose('stage','beef');choose('goal','docs');assert(anchor(d,f.ROUTES.catalogue[lang][0]));assert(!anchor(d,f.C.poultry[lang][1]));
- clickText(d,t.edit+' · '+t.back);clickText(d,t.chat);assert.equal(d.dataset.mode,'chat');
+ clickText(d,f.ui.home[lang]);clickText(d,t.chat);assert.equal(d.dataset.mode,'chat');
  input=d.querySelector('#bk-support-question');assert.equal(input.maxLength,600);
  input.value={tr:'Etlik piliç premiksi',en:'Broiler premix',ar:'بريميكس دجاج التسمين'}[lang];walk(d).find(n=>n.tag==='form').dispatch('submit');assert(anchor(d,f.C.poultry[lang][1]));
  let nxt=d.querySelector('#bk-support-question');nxt.value={tr:'doz kaç ml',en:'what dose?',ar:'ما الجرعة؟'}[lang];walk(d).find(n=>n.tag==='form').dispatch('submit');assert(!anchor(d,f.C.poultry[lang][1]));assert(walk(d).some(n=>n.textContent===t.technicalAnswer));
@@ -68,7 +68,7 @@ for(const lang of ['tr','en','ar']){
   const a=walk(d).find(n=>n.tag==='a'&&n.href.startsWith(f.WA));assert(a,id);const msg=decodeURIComponent(a.href.split('?text=')[1]);
   for(const str of [f.menus[id][lang],'Sample question 123',...data])assert(msg.includes(str),id+' '+str);
   assert.equal(d.querySelector('#bk-sg-draft').textContent,msg);
-  clickText(d,t.edit+' · '+t.back);
+  clickText(d,f.ui.home[lang]);
  }
  menu('quote');act('group','fish');select('product','0');select('country','TR');act('amount','1');verifyFlow('quote',[f.C.fish[lang][0],f.GUIDE_PRODUCTS[lang].fish[0]]);
  menu('distributor');select('country','NG');act('business','0');act('group','poultry');verifyFlow('distributor',[f.C.poultry[lang][0]]);
@@ -80,7 +80,7 @@ for(const lang of ['tr','en','ar']){
  menu('lot');act('group','liquid');select('product','0');textStep('LOT-TEST-001');verifyFlow('lot',['LOT-TEST-001']);
  menu('callback');act('callbackTopic','0');verifyFlow('callback',[t.callbackMessage]);
  menu('compare');let one=d.querySelector('#bk-sg-cmp-first'),two=d.querySelector('#bk-sg-cmp-second');assert(one&&two);assert.equal(one.children.length,19);one.value='biracidplus';two.value='bircid';two.dispatch('change');const compareLinks=walk(d).filter(n=>n.tag==='a');assert.equal(compareLinks.length,2);assert(compareLinks.every(a=>a.href.includes('bir-acid-plus/')||a.href.includes('bircid/')));assert(compareLinks.every(a=>fs.existsSync(a.href.slice(1)+'index.html')));
- clickText(d,t.edit+' · '+t.back);
+ clickText(d,f.ui.home[lang]);
  menu('chat');const typed=d.querySelector('#bk-support-question');typed.value='Buyer exact question';typed.dispatch('input');clickText(d,t.quickTechnical);assert.equal(d.querySelector('#bk-support-question').value,'Buyer exact question');clickText(d,t.quickDocs);assert.equal(d.querySelector('#bk-support-question').value,'Buyer exact question');clickText(d,t.technical);
  for(const a of walk(d).filter(n=>n.tag==='a'&&n.href.startsWith(f.WA))){const msg=decodeURIComponent(a.href.split('?text=')[1]);assert(msg.includes('Buyer exact question'));assert(msg.includes(t.quickDocs));}
  d.close();
@@ -100,9 +100,9 @@ assert.equal(f.WA,'https://wa.me/905424204906');assert(motion.includes("wa.href=
 for(const [q,kind,key] of [['fish feed','category','fish'],['Balık yem katkısı','category','fish'],['أعلاف الأسماك','category','fish'],['Süt premiksi','category','ruminant'],['liquid products','category','liquid'],['hammadde','category','raw'],['مواد خام','category','raw'],['other additives','category','other'],['dose for cattle','technical',null],['How much fish premix per tonne?','technical',null],['Balık premiksi kaç kg/ton?','technical',null],['هل أضيف ٢ كغ من بريميكس الأسماك لكل طن؟','technical',null],['2 kg/ton fish premix','technical',null],['price per tonne fish premix','contact',null],['balık premiksi kg fiyatı','contact',null],['سعر بريميكس الأسماك لكل طن','contact',null],['fiyat','contact',null],['catalogue','catalogue',null],['something unknown','unknown',null],['raw materials liquid','unknown',null]]){
  const a=f.classify(q);assert.equal(a.kind,kind,q);if(key)assert.equal(a.key,key,q)
 }
-assert.match(css,/@media\(max-width:640px\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/max-height:calc\(100dvh - 14px\)/);assert.match(css,/prefers-reduced-motion:reduce/);
+assert.match(css,/\.bk-sg-back\{[^}]*text-decoration:none!important/);assert.match(css,/@media\(max-width:640px\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/max-height:calc\(100dvh - 14px\)/);assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/min-height:44px/);assert.match(css,/focus-visible/);assert.match(css,/inset-inline-end/);assert.match(motionCSS,/body a\.bk-chat\[hidden\]/);
-assert.match(motion,/support-guide\.js\?v=4/);assert.match(motion,/support-guide\.css\?v=4/);
+assert.match(motion,/support-guide\.js\?v=5/);assert.match(motion,/support-guide\.css\?v=5/);
 assert.match(motion,/wa\.hidden=false;wa\.classList\.add\('bk-support-general'\)/);assert(!motionCSS.includes('.bk-support-launcher:before'));assert.match(motionCSS,/bottom:calc\(max\(20px,env\(safe-area-inset-bottom\)\) \+ 68px\)/);assert.match(motionCSS,/bottom:calc\(max\(12px,env\(safe-area-inset-bottom\)\) \+ 62px\)/);assert.match(motion,/supportLauncher\.hidden=true;wa\.hidden=false/);
 assert.match(motion,/window\.BK_SUPPORT\?\.close\(\)/);assert(!guide.includes('fetch(')&&!guide.includes('localStorage')&&!guide.includes('BK_CLOUD'));
 console.log('PASS all TR/EN/AR species/stage/goal mappings, exact category anchors, selected options & reset, local FAQ and technical/unknown fallback, safe text, explicit WhatsApp drafts with current question and selection, modal close/focus/RTL, responsive/reduced-motion CSS, no network or storage.');
