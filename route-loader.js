@@ -159,7 +159,7 @@ const bkPoultryImages=['broiler','layer','breeder'];
 // Related but intentionally distinct overview, category hero and product-detail photographs.
 const bkJourneyCardKeys=new Set(['poultry','fish','ruminant','liquid','other','raw']);
 const bkJourneyDetailKeys=new Set(['broiler','fish','ruminant','liquid','other','raw']);
-const bkCategoryCardPhoto=key=>bkJourneyCardKeys.has(key)?'assets/category-journey-'+key+'-card-v1.webp':'assets/category-card-'+key+'-v1.webp';
+const bkCategoryCardPhoto=key=>bkJourneyCardKeys.has(key)?'assets/category-journey-'+key+'-card-v1.webp'+(key==='liquid'?'':'?v=20261225team1'):'assets/category-card-'+key+'-v1.webp';
 const bkCategoryDetailPhoto=kind=>bkJourneyDetailKeys.has(kind)?'assets/category-journey-'+kind+'-detail-v1.webp':kind==='layer'||kind==='breeder'?'assets/category-professional-'+kind+'-v1.webp':'assets/category-'+kind+'-detail-v2.webp';
 
 
@@ -654,7 +654,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224hero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],[document.querySelector('link[rel="preload"][as="script"][href^="motion.js?v="]')?.getAttribute('href')||'motion.js?v=45'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=28']];
+ const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261224hero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],[document.querySelector('link[rel="preload"][as="script"][href^="motion.js?v="]')?.getAttribute('href')||'motion.js?v=46'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=29']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

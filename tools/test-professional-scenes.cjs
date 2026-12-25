@@ -8,7 +8,7 @@ vm.runInNewContext(helpers+'\nfunction resolveScene(id,theme,liquid){const detai
 const img=s=>'assets/category-professional-'+s+'-v1.webp';
 const card=s=>'assets/category-journey-'+s+'-card-v1.webp';
 const detail=s=>'assets/category-journey-'+s+'-detail-v1.webp';
-for(const key of ['poultry','fish','ruminant','liquid','other','raw'])assert.equal(box.card(key),card(key));
+for(const key of ['poultry','fish','ruminant','liquid','other','raw'])assert.equal(box.card(key),card(key)+(key==='liquid'?'':'?v=20261225team1'));
 const newFiles=[...['poultry','fish','ruminant','liquid','other','raw'].map(card),...['broiler','fish','ruminant','liquid','other','raw'].map(detail)];
 assert.equal(new Set(newFiles).size,12);
 for(const f of newFiles){
