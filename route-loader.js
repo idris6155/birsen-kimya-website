@@ -180,6 +180,16 @@ function bkModernDetail(node){
  const productMeta=groupName?mk('p','bk-detail-group',groupName):null;
  const actions=mk('div','bk-detail-actions'),offer=pack.querySelector('.offer');
  if(offer)actions.append(offer);
+ const brochureKey=kind==='liquid'?bkLiquidSlug(id):null;
+ const brochureKeys=['biracidplus','birboost','bircid','birheat','birliv','birment','birment-plus','birsamin','birvit-ad3e','birvit-adek-2','birvit-b-complex','birvit-c','birvit-e-sel','broment','electro-super','garlibir','megacholine','stbir'];
+ if(offer&&brochureKeys.includes(brochureKey)){
+  const labels={tr:['Broşürü indir (PDF)','İngilizce ürün broşürünü indir'],en:['Download brochure (PDF)','Download the English product brochure'],ar:['تنزيل الكتيب (PDF)','تنزيل كتيب المنتج باللغة الإنجليزية']};
+  const [label,description]=labels[lang]||labels.tr;
+  const brochure=pack.querySelector('.bk-liquid-brochure')||mk('a','btn bk-detail-more bk-liquid-brochure',label);
+  brochure.href='/assets/brochures/liquid-'+brochureKey+'-en.pdf';brochure.download='Birsen-Kimya-'+brochureKey+'-brochure-en.pdf';
+  brochure.title=description;brochure.setAttribute('aria-label',description+' (PDF)');actions.append(brochure);
+ }
+
  const tabs=mk('div','bk-detail-tabs'),bar=mk('div','bk-detail-tabbar');bar.setAttribute('role','tablist');bar.setAttribute('aria-label',t.info);
  const panels=[t.info,t.usage,t.pack].map((text,i)=>{const pane=mk('div','bk-detail-pane');pane.id=node.id+'-tab-'+i;pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',pane.id+'-label');return pane});
  let paneIndex=0;
@@ -654,7 +664,7 @@ window.addEventListener('hashchange',()=>bkWarmNav());
 (async()=>{
  const canonical=bkCanonicalProduct(bkTarget());if(canonical!==bkTarget())location.replace('#'+canonical);
  for(const node of document.querySelectorAll('.screen'))if(node.querySelector('main'))bkRevisePage(node);
- const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['script-02.js?v=17b'],['script-03.js?v=20261225newshero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],[document.querySelector('link[rel="preload"][as="script"][href^="motion.js?v="]')?.getAttribute('href')||'motion.js?v=48'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=30']];
+ const scripts=[['script-00.js?v=17e'],['script-01.js?v=17b'],['language-scroll.js?v=1'],['script-02.js?v=17b'],['script-03.js?v=20261225newshero4','birsen-corporate-functionality'],['script-04.js?v=17b','birsen-shared-images'],['script-06.js?v=39','birsen-v3-admin'],[document.querySelector('link[rel="preload"][as="script"][href^="motion.js?v="]')?.getAttribute('href')||'motion.js?v=48'],['public-enhance.js?v=40'],['public-site-check.js?v=18p'],['public-analytics.js?v=30']];
  if(bkTarget()!=='sayfa-giris'&&bkTarget()!=='site-yonetim')bkLoading(true);
  try{await bkEnsure(bkTarget());if(bkTarget().startsWith('sayfa-'))await bkEnsure(bkTarget())}catch{location.hash='sayfa-giris'}
  bkLoading(false);bkLastPage=bkTarget().startsWith('sayfa-')?bkTarget():'sayfa-giris';

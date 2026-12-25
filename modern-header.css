@@ -485,3 +485,43 @@ html body #bk-quote-dialog textarea[name=message]{
 @media(max-width:600px){
  html body #bk-quote-dialog form{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Compact section title banners. Keep homepage, detailed product/category visual scenes and photo-led about section intact. */
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero,
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh{
+ min-height:116px!important;height:auto!important;padding:11px max(5%,calc((100% - 1500px)/2))!important;box-sizing:border-box!important;
+}
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh h1{
+ font-size:clamp(25px,2.6vw,38px)!important;line-height:1.1!important;margin:0!important;
+}
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh h1::after{
+ margin-block:4px 0!important;height:2px!important;width:42px!important;
+}
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero .bk-corp-breadcrumb{
+ margin:0 0 4px!important;font-size:12px!important;line-height:1.2!important;
+}
+html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh .bk-corp-banner-description{
+ margin:4px 0 0!important;font-size:13px!important;line-height:1.2!important;
+}
+/* Product index is a heading-only scene, unlike photographic category/product-detail heroes. */
+html body :is(#sayfa-urunler,#sayfa-en--products,#sayfa-ar--products) > main > .hero{
+ min-height:116px!important;height:auto!important;padding:11px 20px!important;
+}
+html body :is(#sayfa-urunler,#sayfa-en--products,#sayfa-ar--products) > main > .hero h1{
+ font-size:clamp(25px,2.6vw,38px)!important;line-height:1.1!important;
+}
+/* Careers title+image: keep the full authentic photo, with a restrained title band and no cropping. */
+html body .screen[data-corp-page="careers"] .corp-main > .career-hero{padding:12px 0!important}
+html body .screen[data-corp-page="careers"] .corp-main > .career-hero > .corp-shell{gap:18px!important}
+html body .screen[data-corp-page="careers"] .corp-main > .career-hero h1{font-size:clamp(25px,2.6vw,38px)!important;line-height:1.1!important}
+html body .screen[data-corp-page="careers"] .corp-main > .career-hero img{max-height:190px!important;object-fit:contain!important}
+@media(max-width:760px){
+ html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero,
+ html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh,
+ html body :is(#sayfa-urunler,#sayfa-en--products,#sayfa-ar--products) > main > .hero{min-height:100px!important;padding:10px 16px!important}
+ html body .screen:is([data-corp-page="policies"],[data-corp-page="certificates"],[data-corp-page="catalogue"],[data-corp-page="legal"],[data-corp-page="contact"]) .corp-main > .corp-hero.bk-corp-banner-refresh h1,
+ html body :is(#sayfa-urunler,#sayfa-en--products,#sayfa-ar--products) > main > .hero h1,
+ html body .screen[data-corp-page="careers"] .corp-main > .career-hero h1{font-size:24px!important}
+ html body .screen[data-corp-page="careers"] .corp-main > .career-hero img{max-height:130px!important}
+ html body .screen[data-corp-page="careers"] .corp-main > .career-hero > .corp-shell{gap:10px!important}
+}

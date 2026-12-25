@@ -24,7 +24,8 @@ for lang in LANGS:
   assert doc.xpath('//meta[@name="robots"]/@content')==['noindex,follow']
   assert doc.xpath('//link[@rel="canonical"]/@href')==[ORIGIN+path(lang,slug)]
   assert '<article id="legal-document" aria-label="'+heading+'">'+body+'</article>' in s,(lang,slug)
-  assert not doc.xpath('//script|//iframe|//form|//input|//meta[@http-equiv="refresh"]')
+  assert doc.xpath('//script/@src')==["/language-scroll.js?v=1"]
+  assert len(doc.xpath('//script'))==1 and not (doc.xpath('//script/text()') or doc.xpath('//iframe|//form|//input|//meta[@http-equiv="refresh"]'))
   assert set(doc.xpath('//nav[@class="legal-languages"]/a/@href'))=={path(l,slug) for l in LANGS}
   assert doc.xpath('//nav[@class="legal-languages"]/a[@aria-current="page"]/@href')==[path(lang,slug)]
   assert bool(doc.xpath('//p[@class="legal-note"]'))==(lang!='tr')

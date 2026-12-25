@@ -52,6 +52,7 @@ def build():
   <link rel="canonical" href="{ORIGIN}{path(lang,slug)}">
   <link rel="stylesheet" href="/legal-page.css?v=2">
   <link rel="icon" href="/favicon.ico">
+  <script defer src="/language-scroll.js?v=1"></script>
 </head>
 <body>
   <header class="legal-header">
