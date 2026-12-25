@@ -10,7 +10,8 @@ const BK_CLOUD = (()=>{
  return {
  userId(){return session?.user?.id||null},
  recordView(data){return request('/rest/v1/website_pageviews',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(data)})},
- async analytics(days){if(!await this.restore())throw Error('Yeniden giriş yapman gerekiyor.');return request('/rest/v1/rpc/website_analytics',{method:'POST',body:JSON.stringify({p_days:days})},session.access_token)},
+ recordUniqueVisit(token,device){return request('/rest/v1/rpc/website_record_unique_visit',{method:'POST',body:JSON.stringify({p_browser_token:token,p_device:device})})},
+ async analytics(days){if(!await this.restore())throw Error('Yeniden giriş yapman gerekiyor.');const options={method:'POST',body:JSON.stringify({p_days:days})},token=session.access_token;const [existing,unique]=await Promise.all([request('/rest/v1/rpc/website_analytics',options,token),request('/rest/v1/rpc/website_unique_analytics',options,token).catch(()=>({unique_error:true}))]);return {...existing,...unique}},
  submit(data){return request('/rest/v1/rpc/website_submit',{method:'POST',body:JSON.stringify(data)})},
  async versions(offset=0){if(!await this.restore())throw Error('Yeniden giriş yapman gerekiyor.');return request('/rest/v1/rpc/website_versions',{method:'POST',body:JSON.stringify({p_offset:offset})},session.access_token)},
  async restoreVersion(revision,expected){if(!await this.restore())throw Error('Yeniden giriş yapman gerekiyor.');const rows=await request('/rest/v1/rpc/website_restore',{method:'POST',body:JSON.stringify({p_revision:revision,p_expected:expected})},session.access_token);if(!Array.isArray(rows)||rows.length!==1)throw Error('Geri yükleme doğrulanamadı.');return rows[0]},
