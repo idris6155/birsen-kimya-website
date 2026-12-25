@@ -282,7 +282,7 @@ function makeRibbon(root,lang,openPhoto){
  return ()=>{stop=true;if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect()}
 }
 function archive(page){const lang=page.lang||'tr',c=localized(lang),i=langIndex(lang),grid=page.querySelector('.corp-press-grid');if(!grid)return ()=>{};
- const host=grid.parentElement,hero=page.querySelector('.corp-hero h1');if(hero)hero.textContent=c.title;
+ const host=grid.parentElement,hero=page.querySelector('.corp-hero h1');if(hero)hero.textContent=c.title;document.title=c.title+' | Birsen Kimya';
  const description=page.querySelector('.bk-corp-banner-description');if(description)description.textContent=c.sub;
  host.querySelectorAll('.bk-fair-archive').forEach(x=>x.remove());const root=n('section','bk-fair-archive fa-top'),lower=n('section','bk-fair-archive fa-editorial');root.setAttribute('aria-label',c.title);lower.setAttribute('aria-label',c.photo);host.append(root,lower);host.style.display='flex';host.style.flexDirection='column';
  const film=n('div','fa-film');root.append(film);
@@ -307,7 +307,7 @@ function archive(page){const lang=page.lang||'tr',c=localized(lang),i=langIndex(
  return ()=>{stop();if(dialog.open)dialog.close()}
 
 }
-function refresh(){let p;try{if(typeof activePage==='function')p=activePage()}catch{}p=p||document.getElementById(location.hash.slice(1)||'sayfa-giris')||document.querySelector('.screen:not([hidden])');if(!p||p.id==='site-yonetim'||document.body.classList.contains('bk-admin-mode')){cleanup();active=null;return}if(p===active&&p.querySelector('.bk-fair-home,.bk-fair-archive'))return;cleanup();active=p;p.querySelectorAll('.bk-fair-home').forEach(x=>x.remove());cleanup=p.dataset.corpPage==='press'?archive(p):()=>{}}
-const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=4',document.baseURI).href;document.head.append(style)}
+function refresh(){let p;try{if(typeof activePage==='function')p=activePage()}catch{}p=p||document.getElementById(location.hash.slice(1)||'sayfa-giris')||document.querySelector('.screen:not([hidden])');if(!p||p.id==='site-yonetim'||document.body.classList.contains('bk-admin-mode')){cleanup();active=null;return}if(p===active&&(p.dataset.corpPage==='press'?(p.querySelector('.bk-fair-archive.fa-top')&&p.querySelector('.bk-fair-archive.fa-editorial')):!p.querySelector('.bk-fair-home')))return;cleanup();active=p;p.querySelectorAll('.bk-fair-home').forEach(x=>x.remove());cleanup=p.dataset.corpPage==='press'?archive(p):()=>{}}
+const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=5',document.baseURI).href;document.head.append(style)}
 window.BK_FAIR={refresh};window.addEventListener('hashchange',refresh);document.addEventListener?.('bk:menu-rendered',refresh);if(typeof MutationObserver==='function')for(const page of document.querySelectorAll('.screen'))new MutationObserver(refresh).observe(page,{childList:true});refresh();
 })();
