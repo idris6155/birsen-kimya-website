@@ -139,14 +139,15 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();if(f.dataset.sending||document.body.classList.contains('bk-pick'))return
  const fields=Object.fromEntries(new FormData(f)),email=f.querySelector('[type=email]').value.trim(),kind=f.closest('.news')?'newsletter':f.elements.position?'career':'contact'
  delete fields.email;fields.lang=f.closest('.screen').lang
- if(kind==='contact'&&f.dataset.bkModernForm){const labels={tr:['Şirket','Ülke','Telefon'],en:['Company','Country','Phone'],ar:['الشركة','الدولة','الهاتف']}[fields.lang];fields.message=labels.map((label,i)=>label+': '+String(fields[['company','country','phone'][i]]||'').trim()).join('\n')+'\n\n'+String(fields.message||'');delete fields.company;delete fields.country;}
+ if(kind==='contact'&&(f.dataset.bkModernForm||Object.hasOwn(fields,'company')||Object.hasOwn(fields,'country'))){const labels={tr:['Şirket','Ülke','Telefon'],en:['Company','Country','Phone'],ar:['الشركة','الدولة','الهاتف']}[fields.lang];fields.message=labels.map((label,i)=>label+': '+String(fields[['company','country','phone'][i]]||'').trim()).join('\n')+'\n\n'+String(fields.message||'');delete fields.company;delete fields.country;}
  if(kind==='newsletter'){fields.subject={tr:'E-bülten abonelik talebi',en:'Newsletter subscription request',ar:'طلب الاشتراك في النشرة البريدية'}[fields.lang];fields.message={tr:'Web sitesinden e-bülten abonelik talebi iletildi.',en:'A newsletter subscription request was submitted through the website.',ar:'تم إرسال طلب الاشتراك في النشرة البريدية عبر الموقع الإلكتروني.'}[fields.lang];}
  if(f.querySelector('[type=checkbox]:checked'))fields.consent=true;else delete fields.consent
+ const allowedFields=new Set(['first','last','name','phone','address','position','subject','message','consent','lang']);for(const key of Object.keys(fields))if(!allowedFields.has(key))delete fields[key];
  const b=f.querySelector('button'),out=f.querySelector('.form-status')||f.closest('.news').querySelector('.notice')
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
  out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent=tr('Gönderiliyor…','Sending…','جارٍ الإرسال…');b.disabled=true;f.dataset.sending='1'
  try{await BK_CLOUD.submit({fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset()}
- catch{out.textContent=tr('Kayıt doğrulanamadı. Bilgileri kontrol edip 20 saniye sonra tekrar deneyin.','Could not confirm receipt. Check your details and retry in 20 seconds.','تعذر تأكيد الطلب. حاول مرة أخرى بعد 20 ثانية.')}
+ catch(error){const reason=String(error?.message||'');out.textContent=reason==='slow down'?tr('Çok sık talep gönderildi. 20 saniye sonra tekrar deneyin.','Too many requests. Please retry in 20 seconds.','تم إرسال طلبات كثيرة. أعد المحاولة بعد 20 ثانية.'):reason==='invalid'?tr('Form doğrulanamadı. Sayfayı yenileyip bilgilerinizi kontrol edin.','The form could not be validated. Refresh the page and check your details.','تعذر التحقق من النموذج. حدّث الصفحة وتحقق من بياناتك.'):tr('Kayıt doğrulanamadı. Bağlantınızı kontrol edin.','Could not confirm receipt. Check your connection.','تعذر تأكيد الطلب. تحقق من اتصالك.')}
  finally{delete f.dataset.sending;b.disabled=false}
 })
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -427,3 +428,4 @@ window.addEventListener('hashchange',setup);setup()
  },true);
  window.addEventListener('hashchange',()=>{if(dialog.open)close()});
 })();
+

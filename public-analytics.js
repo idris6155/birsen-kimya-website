@@ -36,20 +36,40 @@ async function bkAnalyticsPanel(view,header,esc){
  sel.onchange=load;await load();
 }
 function bkAnalyticsInit(){
- const key='bk-statistics-choice-v3',pendingKey='bk-statistics-accept-pending-v3';let previous='',choice,choiceAt=0,acceptNonce='',acceptSending=false,browserToken='',uniqueDay='',uniqueSending=false;
- try{const v=JSON.parse(localStorage.getItem(key)||'null');if(v&&['yes','no'].includes(v.choice)&&Date.now()-v.at<180*86400000){choice=v.choice;choiceAt=v.at;if(choice==='yes'){if(!/^[0-9a-f-]{36}$/.test(v.browserToken||''))choice=undefined;else{browserToken=v.browserToken;uniqueDay=v.uniqueDay||'';acceptNonce=localStorage.getItem(pendingKey)||''}}}else localStorage.removeItem(pendingKey)}catch{}
- function saveChoice(){try{localStorage.setItem(key,JSON.stringify(choice==='yes'?{choice,at:choiceAt,browserToken,uniqueDay}:{choice,at:choiceAt}));localStorage.removeItem('bk-statistics-choice-v1');localStorage.removeItem('bk-statistics-choice-v2');localStorage.removeItem('bk-statistics-accept-pending-v2')}catch{}}
+ const key='bk-statistics-choice-v3',pendingKey='bk-statistics-accept-pending-v3',visitDayKey='bk-statistics-unique-day-v1';
+ let previous='',choice,choiceAt=0,acceptSending=false,browserToken='',uniqueSending=false;
+ // Storage is authoritative across tabs. Only explicit UI choices write the consent key.
+ function readChoice(){try{const v=JSON.parse(localStorage.getItem(key)||'null');if(!v||!['yes','no'].includes(v.choice)||!Number.isFinite(v.at)||Date.now()-v.at>=180*86400000)return null;if(v.choice==='yes'&&!/^[0-9a-f-]{36}$/.test(v.browserToken||''))return null;return v}catch{return null}}
+ function syncChoice(){const v=readChoice(),next=v?.choice,token=next==='yes'?v.browserToken:'';if(choice!==next||choiceAt!==(v?.at||0)||browserToken!==token)previous='';choice=next;choiceAt=v?.at||0;browserToken=token;return v}
+ function sameConsent(token,at){const v=readChoice();return v?.choice==='yes'&&v.browserToken===token&&v.at===at}
+ function acceptedDay(v){try{const d=JSON.parse(localStorage.getItem(visitDayKey)||'null');return d?.at===v.at?d.day:v.uniqueDay||''}catch{return v.uniqueDay||''}}
+ function pendingNonce(){try{return localStorage.getItem(pendingKey)||''}catch{return ''}}
+ function chooseStored(next){const old=syncChoice();try{
+  if(next==='yes'&&old?.choice==='yes')return true;
+  const at=Date.now(),token=next==='yes'?crypto.randomUUID():'';
+  if(next==='no'){
+   localStorage.setItem(key,JSON.stringify({choice:next,at}));localStorage.removeItem(visitDayKey);localStorage.removeItem(pendingKey);
+  }else{
+   localStorage.removeItem(visitDayKey);localStorage.removeItem(pendingKey);localStorage.setItem(key,JSON.stringify({choice:next,at,browserToken:token}));
+   if(sameConsent(token,at))localStorage.setItem(pendingKey,crypto.randomUUID());
+  }
+  localStorage.removeItem('bk-statistics-choice-v1');localStorage.removeItem('bk-statistics-choice-v2');localStorage.removeItem('bk-statistics-accept-pending-v2');
+ }catch{}return syncChoice()?.choice===next}
+ syncChoice();
  const deviceType=()=>{const ua=navigator.userAgent||'';if(/iPad|Tablet/i.test(ua)||/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1||/Android/i.test(ua)&&!/Mobile/i.test(ua))return 'tablet';if(navigator.userAgentData?.mobile===true||/Mobile|iPhone|iPod/i.test(ua))return 'mobile';return 'desktop'};
  const dayKey=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  let timer;
  function measure(){
-  const p=activePage();if(!p||location.hash==='#site-yonetim'||document.body.classList.contains('bk-tools')||choice!=='yes'||previous===p.id)return;
+  const v=syncChoice(),p=activePage();if(!p||location.hash==='#site-yonetim'||document.body.classList.contains('bk-tools')||v?.choice!=='yes'||previous===p.id)return;
   if(document.querySelector('.v4-cloud-actions')||document.body.classList.contains('bk-tools'))return;
+  const token=v.browserToken,at=v.at;
   previous=p.id;const region=(navigator.language||'').match(/-([A-Za-z]{2})(?:-|$)/)?.[1]?.toUpperCase()||'--';const device=deviceType();
   const payload={page_id:p.id,language:p.lang,device,locale_region:region,consent_version:2};
-  BK_CLOUD.recordView({...payload,event_kind:'view'}).catch(()=>{previous=''});
-  const day=dayKey();if(choice==='yes'&&browserToken&&uniqueDay!==day&&!uniqueSending&&BK_CLOUD.recordUniqueVisit){uniqueSending=true;const token=browserToken;BK_CLOUD.recordUniqueVisit(token,device).then(ok=>{if(ok===true&&choice==='yes'&&browserToken===token){uniqueDay=day;saveChoice()}}).catch(()=>{}).finally(()=>{uniqueSending=false})}
-  if(acceptNonce&&!acceptSending){acceptSending=true;const nonce=acceptNonce;BK_CLOUD.recordView({...payload,event_kind:'consent',event_nonce:nonce}).then(()=>{if(acceptNonce===nonce){acceptNonce='';try{localStorage.removeItem(pendingKey)}catch{}}}).catch(()=>{}).finally(()=>{acceptSending=false})}
+  if(!sameConsent(token,at))return;
+  BK_CLOUD.recordView({...payload,event_kind:'view'}).catch(()=>{if(sameConsent(token,at)&&previous===p.id)previous=''});
+  const day=dayKey();
+  if(sameConsent(token,at)&&acceptedDay(v)!==day&&!uniqueSending&&BK_CLOUD.recordUniqueVisit){uniqueSending=true;BK_CLOUD.recordUniqueVisit(token,device).then(ok=>{if(ok===true&&sameConsent(token,at)){try{localStorage.setItem(visitDayKey,JSON.stringify({at,day}))}catch{}}}).catch(()=>{}).finally(()=>{uniqueSending=false})}
+  const nonce=pendingNonce();if(nonce&&!acceptSending&&sameConsent(token,at)){acceptSending=true;BK_CLOUD.recordView({...payload,event_kind:'consent',event_nonce:nonce}).then(()=>{if(sameConsent(token,at)&&pendingNonce()===nonce){try{localStorage.removeItem(pendingKey)}catch{}}}).catch(()=>{}).finally(()=>{acceptSending=false})}
  }
  function banner(){
   if(location.hash==='#site-yonetim'||document.body.classList.contains('bk-tools'))return;
@@ -62,14 +82,16 @@ function bkAnalyticsInit(){
   const box=bkNode('aside',undefined,'bk-consent'),yes=bkNode('button',copy.yes,'bk-consent-action'),no=bkNode('button',copy.no,'bk-consent-action'),actions=bkNode('div',undefined,'bk-consent-actions');
   box.lang=p.lang||'tr';box.dir=p.lang==='ar'?'rtl':'ltr';box.setAttribute('aria-label',title);box.setAttribute('role','region');yes.type=no.type='button';
   const content=bkNode('div',undefined,'bk-consent-copy');content.append(bkNode('strong',title,'bk-consent-title'),bkNode('p',copy.detail||copy.description,'bk-consent-detail'),bkNode('p',copy.note,'bk-consent-note'));actions.append(yes,no);box.append(content,actions);
-  function choose(v){const was=choice;choice=v;choiceAt=Date.now();box.remove();if(v==='yes'){if(was!=='yes'||!browserToken){browserToken=crypto.randomUUID();uniqueDay='';acceptNonce=crypto.randomUUID();try{localStorage.setItem(pendingKey,acceptNonce)}catch{}previous=''}saveChoice();measure()}else{previous='';acceptNonce='';browserToken='';uniqueDay='';try{localStorage.removeItem(pendingKey)}catch{}saveChoice()}}
+  function choose(v){box.remove();if(chooseStored(v)&&v==='yes')measure()}
+
   yes.onclick=()=>choose('yes');no.onclick=()=>choose('no');document.body.append(box);
  }
  function route(){
   if(location.hash==='#site-yonetim'){document.querySelector('.bk-consent')?.remove();return}
   const p=activePage(),t=bkCopy[p.lang]||bkCopy.tr;p.querySelector('footer .bk-consent-link')?.remove();if(p.dataset.corpPage==='legal'){const main=p.querySelector('main .corp-block')||p.querySelector('main');if(main&&!main.querySelector('.bk-consent-link')){const b=bkNode('button',t.privacy,'bk-consent-link');b.type='button';b.onclick=banner;const notice={tr:'İsteğe bağlı ziyaret istatistikleri: kabulünüzden sonra sayfa, dil, cihaz, tarayıcı bölgesi, ağdan türetilen yaklaşık ülke ve ayrı kabul işlemi sayısı kaydedilir. Ülke tahminidir; analiz kayıtlarında IP adresi veya kişi kimliği tutulmaz. Aynı tarayıcı günde bir kez sayılır. Onayınızla cihazda rastgele bir kod oluşturulur; sunucuda yalnızca tek yönlü kriptografik özeti tutulur. Yetkili yönetim kullanıcıları toplamları görür. Tercihiniz 180 gün geçerlidir ve aşağıdaki düğmeden değiştirilebilir.',en:'Optional visit statistics: after acceptance, we record page views, language, device, browser region, approximate country derived from the network, and separate acceptance counts. Country is an estimate; analytics records do not contain stored IP addresses or personal identities. The same browser is counted once per day. With consent, a random code is created on your device and only its one-way hash is stored on the server. Authorized administrators see totals. Your choice lasts 180 days and can be changed below.',ar:'إحصاءات الزيارات الاختيارية: بعد الموافقة، نسجل مشاهدات الصفحات واللغة ونوع الجهاز ومنطقة المتصفح والبلد التقريبي المستنتج من الشبكة وعدد مرات الموافقة بشكل منفصل. البلد تقديري؛ ولا تحتوي سجلات التحليلات على عناوين IP مخزنة أو هويات شخصية. يُحسب المتصفح نفسه مرة واحدة يوميًا. وبموافقتكم، يُنشأ رمز عشوائي على جهازكم ويُخزن على الخادم فقط تجزئته أحادية الاتجاه. يرى المسؤولون المخولون الإجماليات. يسري تفضيلكم لمدة 180 يومًا ويمكن تغييره أدناه.'}[p.lang]||'';main.append(bkNode('p',notice,'bk-analytics-notice'),b)}}
-  clearTimeout(timer);document.querySelector('.bk-consent')?.remove();if(choice==='yes')timer=setTimeout(measure,1000);else if(!choice)timer=setTimeout(banner,1000);
+  clearTimeout(timer);syncChoice();document.querySelector('.bk-consent')?.remove();if(choice==='yes')timer=setTimeout(measure,1000);else if(!choice)timer=setTimeout(()=>{if(!syncChoice())banner()},1000);
  }
+ window.addEventListener('storage',event=>{if(event.key!==key&&event.key!==null)return;route()});
  window.addEventListener('hashchange',route);route();
 }
 

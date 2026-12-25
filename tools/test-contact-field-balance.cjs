@@ -19,6 +19,7 @@ class Node {
  setCustomValidity(v){this.validity=v}
  get selectedOptions(){return this.children.filter(c=>c.value===this.value)}
  reportValidity(){return !this.validity}
+ focus(){this.focused=true}
 }
 const part=route.slice(route.indexOf('const bkCallingGroups='),route.indexOf('const bkDetailText='));
 const context=vm.createContext({Intl,document:{createElement:t=>new Node(t)},queueMicrotask:f=>f()});
@@ -47,6 +48,11 @@ for(const lang of ['tr','en','ar']){
   phone.value='abc';phone.dispatch('input');
   assert.equal(result.fullPhone.value,'');assert(phone.validity.length>0);
  }
+ // A manual choice of phone prefix may differ from the customer residence.
+ const chosenCountry=result.country.value;dial.value='AF';dial.dispatch('change');assert.equal(result.country.value,chosenCountry);assert.equal(dial.value,'AF');
+ phone.value='';let prevented=false;form.dispatch('submit',{preventDefault(){prevented=true},stopImmediatePropagation(){}});
+ assert(prevented&&phone.focused&&phone.validity.length>0);assert.equal(result.fullPhone.value,'');
+ phone.value='5551234567';phone.dispatch('input');assert.equal(phone.validity,'');
  email.value='invalid';email.dispatch('input');assert(email.validity.length>0);
  email.value='a@example.com';email.dispatch('input');assert.equal(email.validity,'');
  form.dispatch('reset');assert.equal(dial.value,'');assert.equal(result.fullPhone.value,'');
