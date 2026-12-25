@@ -11,7 +11,7 @@ async function test(locale,fail=false){
  assert.equal(children.length,2);assert(!wa.hidden);assert(wa.classList.contains('bk-support-general'));assert(!supportLauncher.hidden);assert.equal(wa.href,'https://wa.me/905424204906');
  assert.equal(requests.length,0,'no support asset request before intentional click');
  assert.equal(wa.lang,locale);assert.equal(wa.dir,locale==='ar'?'rtl':'ltr');assert.equal(wa.title,{tr:'Genel WhatsApp',en:'General WhatsApp',ar:'واتساب العام'}[locale]+' +90 542 420 49 06');assert.equal(supportLauncher.lang,locale);assert.equal(supportLauncher.dir,locale==='ar'?'rtl':'ltr');assert.equal(supportLauncher.textContent,{tr:'Birsen Destek',en:'Birsen Support',ar:'دعم بيرسن'}[locale]);
- await supportLauncher.events.click();assert.equal(requests.length,2);assert.equal(requests[0].href,'support-guide.css?v=6');assert.equal(requests[1].src,'support-guide.js?v=6');
+ await supportLauncher.events.click();assert.equal(requests.length,2);assert.equal(requests[0].href,'support-guide.css?v=7');assert.equal(requests[1].src,'support-guide.js?v=7');
  assert.equal(timers,1);
  if(fail){assert(supportLauncher.hidden);assert(!wa.hidden);assert(wa.focused);assert(!wa.classList.contains('bk-support-general'));assert.equal(calls.length,0);return}
  assert.equal(calls.length,1);assert.equal(calls[0][0],supportLauncher);assert.equal(calls[0][1],locale);

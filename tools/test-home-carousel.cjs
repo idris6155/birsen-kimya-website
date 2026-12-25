@@ -6,15 +6,15 @@ function emitter(){const handlers=new Map();return {addEventListener(k,f){const 
 const reduced=Object.assign(emitter(),{matches:false}),hoverable={matches:true},body={classList:{contains:()=>false}},doc=Object.assign(emitter(),{hidden:false,body}),timers=new Map();let serial=0,lastIO,animated=0;
 const makeButton=()=>{const a=new Map;return{setAttribute:(k,v)=>a.set(k,v),getAttribute:k=>a.get(k),onclick:null}};
 const slides=Array.from({length:4},(_,i)=>({hidden:i>0,animate:(frames,opts)=>{assert.equal(opts.duration,540);animated++}}));
-const hero=Object.assign(emitter(),{pause:null,h:false,f:false,querySelector:k=>k==='.bk-auto'?hero.pause:null,querySelectorAll:k=>slides,append:p=>hero.pause=p,matches:k=>k===':hover'?hero.h:k===':focus-within'?hero.f:false,contains:x=>x===hero});
+const hero=Object.assign(emitter(),{pause:null,h:false,f:false,querySelector:k=>k==='.bk-auto'?hero.pause:null,querySelectorAll:k=>slides,append:p=>hero.pause=p,matches:k=>k===':hover'?hero.h:k===':has(:focus-visible)'?hero.f:false,contains:x=>x===hero});
 const page={lang:'tr',querySelector:k=>k==='[data-bk-carousel]'?hero:null};
-const ctx={document:doc,reduced,matchMedia:()=>hoverable,el:makeButton,trLabel:(p,a)=>a[0],queueMicrotask:f=>f(),clearInterval:n=>timers.delete(n),setInterval:(f,ms)=>{assert.equal(ms,4000);const id=++serial;timers.set(id,f);return id},IntersectionObserver:class{constructor(fn){this.fn=fn;lastIO=this}observe(){}disconnect(){}}};
+const ctx={document:doc,reduced,matchMedia:()=>hoverable,el:makeButton,trLabel:(p,a)=>a[0],queueMicrotask:f=>f(),clearInterval:n=>timers.delete(n),setInterval:(f,ms)=>{assert.equal(ms,2000);const id=++serial;timers.set(id,f);return id},IntersectionObserver:class{constructor(fn){this.fn=fn;lastIO=this}observe(){}disconnect(){}}};
 vm.createContext(ctx);vm.runInContext(piece,ctx);
 const shown=()=>slides.findIndex(s=>!s.hidden);
 const tick=()=>[...timers.values()].forEach(f=>f());const restart=()=>vm.runInContext('heroAutoCleanup?.();heroAutoCleanup=null;clearInterval(cycle);heroObserver?.disconnect()',ctx);
 ctx.extras(page);assert.equal(timers.size,0);lastIO.fn([{isIntersecting:true}]);assert.equal(timers.size,1);tick();assert.equal(shown(),1);tick();assert.equal(shown(),2);
 hero.fire('click',{target:{closest:()=>({dataset:{bkStep:'-1'}})},stopPropagation(){}});assert.equal(shown(),1);assert.equal(hero.pause.getAttribute('aria-pressed'),'false');tick();assert.equal(shown(),2);
-hero.h=true;hero.fire('mouseenter');assert.equal(timers.size,0);tick();assert.equal(shown(),2);hero.h=false;hero.fire('mouseleave');tick();assert.equal(shown(),3);
+hero.h=true;hero.fire('mouseenter');assert.equal(timers.size,1);tick();assert.equal(shown(),3);hero.h=false;hero.fire('mouseleave');
 hero.f=true;hero.fire('focusin');tick();assert.equal(shown(),3);hero.f=false;hero.fire('focusout',{relatedTarget:null});tick();assert.equal(shown(),0);
 doc.hidden=true;doc.fire('visibilitychange');tick();assert.equal(shown(),0);doc.hidden=false;doc.fire('visibilitychange');tick();assert.equal(shown(),1);
 hero.fire('touchstart',{touches:[{clientX:200,clientY:100}]});hero.fire('touchend',{changedTouches:[{clientX:100,clientY:100}]});assert.equal(shown(),2);tick();assert.equal(shown(),3);
@@ -23,4 +23,4 @@ reduced.matches=true;reduced.fire('change');assert.equal(hero.pause.getAttribute
 hero.fire('click',{target:{closest:()=>({dataset:{bkStep:'1'}})},stopPropagation(){}});assert.equal(shown(),1);assert.equal(animated,a);
 restart();assert.equal(hero.count('click'),0);assert.equal(doc.count('visibilitychange'),0);assert.equal(reduced.count('change'),0);assert.equal(timers.size,0);
 reduced.matches=false;ctx.extras(page);lastIO.fn([{isIntersecting:true}]);assert.equal(hero.count('click'),1);assert.equal(timers.size,0,'explicit or accessibility pause preserved');hero.pause.onclick();tick();assert.equal(shown(),2);restart();
-assert.equal(timers.size,0);console.log('PASS: 4000ms carousel; loop, smooth transition, manual navigation and swipe resume, hover/focus/document visibility, reduced motion, explicit pause, lifecycle cleanup');
+assert.equal(timers.size,0);console.log('PASS: 2000ms carousel; loop, smooth transition, manual navigation and swipe resume, continuous on pointer hover; keyboard focus/document visibility, reduced motion, explicit pause, lifecycle cleanup');

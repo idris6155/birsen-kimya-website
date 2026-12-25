@@ -22,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=6';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=6';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=7';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=7';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;
@@ -188,7 +188,6 @@ function extras(page){
  const slides=[...hero.querySelectorAll('[data-bk-slide]')]
  if(slides.length<2)return
  let visible=false,active=true
- const hoverable=matchMedia('(hover:hover)')
  const show=(step)=>{
  if(step!==1&&step!==-1)return
  const prev=slides.findIndex(x=>!x.hidden),next=slides[(prev+step+slides.length)%slides.length]
@@ -199,12 +198,12 @@ function extras(page){
  const fresh=!pause
  if(fresh){pause=el('button','bk-auto','Ⅱ');pause.type='button';hero.append(pause)}
  const toggle=paused=>{pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(paused));pause.ariaLabel=trLabel(page,paused?['Slaytları oynat','Play slides','تشغيل الشرائح']:['Slaytları duraklat','Pause slides','إيقاف الشرائح'])}
- const blocked=()=>!visible||document.hidden||document.body.classList.contains('bk-tools')||pause.getAttribute('aria-pressed')==='true'||hero.matches(':focus-within')||(hoverable.matches&&hero.matches(':hover'))
+ const blocked=()=>!visible||document.hidden||document.body.classList.contains('bk-tools')||pause.getAttribute('aria-pressed')==='true'||hero.matches(':has(:focus-visible)')
  const restart=()=>{
  if(!active)return
  clearInterval(cycle)
  if(blocked())return
- cycle=setInterval(()=>{if(blocked())return;show(1)},4000)
+ cycle=setInterval(()=>{if(blocked())return;show(1)},2000)
  }
  toggle(reduced.matches||(!fresh&&pause.getAttribute('aria-pressed')==='true'))
  pause.onclick=()=>{toggle(pause.getAttribute('aria-pressed')!=='true');restart()}
@@ -222,8 +221,6 @@ function extras(page){
  const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){show(dx<0?1:-1);restart()}
  },{passive:true})
- listen(hero,'mouseenter',restart)
- listen(hero,'mouseleave',restart)
  listen(hero,'focusin',restart)
  listen(hero,'focusout',e=>{if(!hero.contains(e.relatedTarget))queueMicrotask(restart)})
  listen(document,'visibilitychange',restart)

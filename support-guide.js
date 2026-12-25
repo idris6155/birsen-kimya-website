@@ -139,8 +139,10 @@ const menus={
 for(const l of LANGS){TEXT[l].guide=menus.guide[l];TEXT[l].chat=menus.chat[l]}
 const ui={
  home:tri('Ana menü','Main menu','القائمة الرئيسية'),
+ feedback:tri('Yorumunuz / şikâyetiniz','Your feedback / complaint','ملاحظتك / شكواك'),orderPlaceholder:tri('Yaşadığınız durumu veya önerinizi yazabilirsiniz…','Describe your experience or feedback…','صِف تجربتك أو ملاحظاتك…'),
  commercial:tri('Ticari talepler','Commercial enquiries','الاستفسارات التجارية'),technical:tri('Teknik destek','Technical support','الدعم الفني'),next:tri('Devam et','Continue','متابعة'),skip:tri('Atla','Skip','تخطي'),pick:tri('Seçiniz','Select','اختر'),unknown:tri('Emin değilim / diğer','Not sure / other','لست متأكدًا / أخرى'),summary:tri('Talebinizi kontrol edin','Review your request','راجع طلبك'),wa:tri('WhatsApp’ta talebi gönder','Open request in WhatsApp','افتح الطلب في واتساب'),request:tri('Talep türü','Request type','نوع الطلب'),lotNote:tri('Parti numarasıyla belge talebi. Doğrulama teknik ekip tarafından yapılır.','Request a document using the batch number. Verification is performed by our technical team.','اطلب وثيقة باستخدام رقم التشغيلة. يتولى الفريق الفني التحقق.'),privateNote:tri('Üretim ve ambalaj uygunluğu ekipçe teyit edilir.','Our team will confirm production and packaging feasibility.','يؤكد الفريق إمكانية التصنيع والتعبئة.'),orderNote:tri('Bu rehber sipariş kayıtlarına erişmez.','This guide does not access order records.','لا يصل هذا الدليل إلى سجلات الطلبات.'),techNote:tri('Doz ve reçete önerisi yerine uzman görüşü alınır.','A specialist provides advice; no dosage or prescription is generated.','يقدم المختص المشورة؛ لا يصدر الدليل جرعات أو وصفات.')};
 const fields={
+ orderProduct:tri('Ürün (isteğe bağlı)','Product (optional)','المنتج (اختياري)'),
  group:tri('Hangi ürün grubuyla ilgileniyorsunuz?','Which product group interests you?','ما مجموعة المنتجات التي تهمك؟'),product:tri('Hangi ürün?','Which product?','أي منتج؟'),country:tri('Hangi ülke?','Which country?','أي دولة؟'),amount:tri('Tahmini sipariş miktarı?','Estimated order quantity?','ما الكمية التقريبية؟'),business:tri('Faaliyet alanınız?','Your business type?','ما مجال نشاطك؟'),form:tri('Ürün formu?','Product form?','شكل المنتج؟'),pack:tri('Ambalaj tercihi?','Packaging preference?','ما العبوة المفضلة؟'),exportTopic:tri('Hangi konuda destek?','What export support do you need?','ما دعم التصدير المطلوب؟'),orderTopic:tri('Siparişinizle ilgili konu?','What is your order enquiry?','ما موضوع استفسار الطلب؟'),reference:tri('Sipariş referansı (isteğe bağlı)','Order reference (optional)','مرجع الطلب (اختياري)'),animal:tri('Hangi hayvan türü?','Which animal species?','ما نوع الحيوان؟'),need:tri('Hangi teknik konuda?','What technical topic?','ما الموضوع الفني؟'),doc:tri('Hangi belge?','Which document?','أي وثيقة؟'),lot:tri('Ambalajdaki LOT / parti numarası','LOT / batch number on the package','رقم التشغيلة على العبوة'),callbackTopic:tri('Hangi konuda geri arama?','Callback topic?','ما موضوع معاودة الاتصال؟')
 };
 const opts={
@@ -149,13 +151,13 @@ const opts={
  form:[tri('Toz / premiks','Powder / premix','مسحوق / بريميكس'),tri('Sıvı ürün','Liquid product','منتج سائل'),tri('Diğer','Other','أخرى')],
  pack:[tri('25 kg çuval','25 kg bag','كيس 25 كغ'),tri('500 ml şişe','500 ml bottle','عبوة 500 مل'),tri('Diğer ambalaj','Other packaging','عبوة أخرى')],
  exportTopic:[tri('Teslimat ve nakliye','Delivery and freight','التسليم والشحن'),tri('İhracat belgeleri','Export documents','وثائق التصدير'),tri('Ülke / ithalat gereklilikleri','Country / import requirements','متطلبات الدولة / الاستيراد'),tri('Teslim şekli ve süre','Delivery terms and timing','شروط ومدة التسليم')],
- orderTopic:[tri('Sipariş durumu','Order status','حالة الطلب'),tri('Sevkiyat / teslimat','Shipment / delivery','الشحن / التسليم'),tri('Sipariş belgesi','Order documents','وثائق الطلب'),tri('Ürün / kalite geri bildirimi','Product / quality feedback','ملاحظات المنتج / الجودة')],
+ orderTopic:[tri('Sipariş durumu','Order status','حالة الطلب'),tri('Sevkiyat / teslimat','Shipment / delivery','الشحن / التسليم'),tri('Sipariş belgesi','Order documents','وثائق الطلب'),tri('Ürün kalitesi / şikâyet','Product quality / complaint','جودة المنتج / شكوى'),tri('Distribütör / hizmet geri bildirimi','Distributor / service feedback','ملاحظات الموزع / الخدمة'),tri('Yorum / öneri','Feedback / suggestion','ملاحظات / اقتراح')],
  need:[tri('Yem kalitesi ve besleme','Feed quality and nutrition','جودة الأعلاف والتغذية'),tri('Verimlilik / performans','Productivity / performance','الإنتاجية / الأداء'),tri('Yumurta kabuğu kalitesi','Eggshell quality','جودة قشرة البيض'),tri('Kullanım ve doz bilgisi','Use and dosage information','معلومات الاستخدام والجرعة'),tri('Ürün teknik uygunluğu','Product suitability','الملاءمة الفنية للمنتج')],
  doc:[tri('Teknik föy (TDS)','Technical data sheet (TDS)','ورقة البيانات الفنية (TDS)'),tri('Analiz sertifikası (COA)','Certificate of analysis (COA)','شهادة التحليل (COA)'),tri('Etiket','Label','الملصق'),tri('Güvenlik bilgi formu (SDS)','Safety data sheet (SDS)','صحيفة بيانات السلامة (SDS)'),tri('Sertifika / diğer belge','Certificate / other document','شهادة / وثيقة أخرى')],
  callbackTopic:[tri('Ürün ve teklif','Products and quotation','المنتجات وعرض السعر'),tri('Teknik danışmanlık','Technical consultation','الاستشارة الفنية'),tri('Distribütörlük','Distribution','التوزيع'),tri('Sipariş / teslimat','Order / delivery','الطلب / التسليم')]
 };
 const paths={
- quote:['group','product','country','amount'],distributor:['country','business','group'],private:['form','pack','country'],export:['country','exportTopic'],order:['orderTopic','reference'],technical:['animal','need'],docs:['group','product','doc'],lot:['group','product','lot'],callback:['callbackTopic']
+ quote:['group','product','country','amount'],distributor:['country','business','group'],private:['form','pack','country'],export:['country','exportTopic'],order:['country','orderTopic'],technical:['animal','need'],docs:['group','product','doc'],lot:['group','product','lot'],callback:['callbackTopic']
 };
 let flowId=null,flowStep=0,flowAnswers={},quickTopic='',compareNames=[];
 function loc(v){return v?.[lang]||v?.tr||''}
@@ -175,6 +177,24 @@ function setFlowAnswer(key,id,value){
  const steps=paths[flowId];if(!steps||steps[flowStep]!==key)return;
  if(flowAnswers[key]?.id!==id)for(const k of steps.slice(flowStep+1))delete flowAnswers[k];
  flowAnswers[key]={id,value};flowStep++;render();focusHeading();
+}
+function refreshDraft(){
+ for(const link of Array.from(dialog.querySelectorAll('a[data-sg-callback]')))link.href=WA+'?text='+encodeURIComponent(messageText(link.dataset.sgCallback==='true'));
+ const preview=dialog.querySelector('#bk-sg-draft');if(preview)preview.textContent=messageText(flowId==='callback');
+}
+function orderOptionalFields(){
+ const root=element('div','bk-sg-form');
+ const productLabel=element('label','bk-sg-field-label',loc(fields.orderProduct));productLabel.htmlFor='bk-sg-order-product';
+ const product=element('select','bk-sg-input bk-sg-short-input');product.id='bk-sg-order-product';product.setAttribute('aria-label',loc(fields.orderProduct));
+ const blank=element('option','',loc(ui.pick));blank.value='';product.append(blank);
+ const names=[...new Set(Object.values(GUIDE_PRODUCTS[lang]).flat())].sort((a,b)=>a.localeCompare(b,lang));
+ for(const name of [...names,loc(ui.unknown)]){const option=element('option','',name);option.value=name;product.append(option)}
+ product.value=flowAnswers.orderProduct?.value||'';
+ product.addEventListener('change',()=>{const v=product.value;if(names.includes(v)||v===loc(ui.unknown))flowAnswers.orderProduct={id:v,value:v};else delete flowAnswers.orderProduct;refreshDraft()});
+ const refLabel=element('label','bk-sg-field-label',loc(fields.reference));refLabel.htmlFor='bk-sg-order-ref';
+ const ref=element('input','bk-sg-input bk-sg-short-input');ref.id='bk-sg-order-ref';ref.type='text';ref.maxLength=80;ref.autocomplete='off';ref.dir='auto';ref.value=flowAnswers.reference?.value||'';ref.setAttribute('aria-label',loc(fields.reference));
+ ref.addEventListener('input',()=>{const v=ref.value.trim().slice(0,80);if(v)flowAnswers.reference={id:v,value:v};else delete flowAnswers.reference;refreshDraft()});
+ root.append(productLabel,product,refLabel,ref);return root;
 }
 function renderFlow(content){
  const t=label(),steps=paths[flowId],key=steps[flowStep];
@@ -207,6 +227,7 @@ function renderFlow(content){
  }else{
   content.append(element('h3','bk-sg-section-title',loc(ui.summary)));
   for(const k of ['private','order','lot','technical'])if(flowId===k)content.append(element('p','bk-sg-note',loc(ui[k+'Note'])));
+  if(flowId==='order')content.append(orderOptionalFields());
   content.append(questionField(t));const preview=element('div','bk-sg-preview'),pre=element('p','bk-sg-draft',messageText(flowId==='callback'));pre.id='bk-sg-draft';preview.dataset.callback=String(flowId==='callback');preview.append(element('strong','',t.draftLabel),pre);content.append(preview,whatsapp(flowId==='callback'?t.callbackAction:loc(ui.wa),flowId==='callback'),element('p','bk-sg-note',t.callbackNote));
  }
  if(flowStep>0){const actions=element('div','bk-sg-nav');actions.append(button(t.edit,'bk-sg-secondary',()=>{flowStep--;render();focusHeading()}),button(t.restart,'bk-sg-secondary',()=>startFlow(flowId)));content.append(actions)}
@@ -214,14 +235,14 @@ function renderFlow(content){
 
 function messageText(callback=false){
  const t=label(),lines=[callback?t.callbackMessage:t.hello];
- if(flowId){lines.push(loc(ui.request)+': '+loc(menus[flowId]));for(const k of paths[flowId]||[]){const a=flowAnswers[k];if(a?.value)lines.push(loc(fields[k])+': '+a.value)}}
+ if(flowId){lines.push(loc(ui.request)+': '+loc(menus[flowId]));for(const k of (flowId==='order'?[...paths.order,'orderProduct','reference']:paths[flowId]||[])){const a=flowAnswers[k];if(a?.value)lines.push(loc(fields[k])+': '+a.value)}}
  if(quickTopic)lines.push(loc(ui.request)+': '+quickTopic);
  if(compareNames.length)lines.push(loc(menus.compare)+': '+compareNames.join(' / '));
  if(selection.animal)lines.push(t.fieldAnimal+': '+t.animals[selection.animal]);
  if(selection.stage)lines.push(t.fieldStage+': '+t.stages[selection.stage]);
  if(selection.goal)lines.push(t.fieldGoal+': '+t.goals[selection.goal]);
  const q=draftQuestion.trim();
- if(q)lines.push(t.questionLabel+': '+q);
+ if(q)lines.push((flowId==='order'?loc(ui.feedback):t.questionLabel)+': '+q);
  return lines.join('\n');
 }
 function whatsapp(text,callback=false){
@@ -237,13 +258,13 @@ function reset(){selection={animal:null,stage:null,goal:null};question='';answer
 function go(next,clear=false){if(clear)reset();mode=next;render();focusHeading()}
 function questionField(t,forChat=false){
  const field=element('div','bk-sg-form');
- const input=element('textarea','bk-sg-input');input.id='bk-support-question';input.maxLength=600;input.rows=3;input.autocomplete='off';input.placeholder=t.placeholder;input.value=draftQuestion;input.setAttribute('aria-label',t.questionOptional);
+ const input=element('textarea','bk-sg-input');input.id='bk-support-question';input.maxLength=600;input.rows=3;input.autocomplete='off';input.placeholder=flowId==='order'?loc(ui.orderPlaceholder):t.placeholder;input.value=draftQuestion;input.setAttribute('aria-label',flowId==='order'?loc(ui.feedback):t.questionOptional);
  const note=element('p','bk-sg-note',t.noPII);
- function update(){draftQuestion=input.value.slice(0,600);for(const link of Array.from(dialog.querySelectorAll('a[data-sg-callback]')))link.href=WA+'?text='+encodeURIComponent(messageText(link.dataset.sgCallback==='true'));const preview=dialog.querySelector('#bk-sg-draft');if(preview)preview.textContent=messageText(flowId==='callback')}
+ function update(){draftQuestion=input.value.slice(0,600);refreshDraft()}
  input.addEventListener('input',update);
  if(forChat){
   const form=element('form','bk-sg-form');const send=element('button','bk-sg-primary',t.send);send.type='submit';form.append(input,send);form.addEventListener('submit',e=>{e.preventDefault();update();const q=draftQuestion.trim();if(!q)return;quickTopic='';question=q;answer=classify(q);render();dialog.querySelector('#bk-support-question')?.focus()});field.append(form);
- }else field.append(element('label','bk-sg-field-label',t.questionOptional),input);
+ }else field.append(element('label','bk-sg-field-label',flowId==='order'?loc(ui.feedback):t.questionOptional),input);
  field.append(note);return field;
 }
 function renderProductCompare(locale,onHelp){
