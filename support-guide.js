@@ -158,7 +158,7 @@ const opts={
  callbackTopic:[tri('Ürün ve teklif','Products and quotation','المنتجات وعرض السعر'),tri('Teknik danışmanlık','Technical consultation','الاستشارة الفنية'),tri('Distribütörlük','Distribution','التوزيع'),tri('Sipariş / teslimat','Order / delivery','الطلب / التسليم')]
 };
 const paths={
- quote:['group','product','country','amount'],distributor:['country','business','group'],private:['form','pack','country'],export:['country','exportTopic'],order:['country','orderTopic'],technical:['country','animal','need'],docs:['group','product','doc'],lot:['group','product','lot'],callback:['callbackTopic']
+ quote:['country','group','product','amount'],distributor:['country','business','group'],private:['form','pack','country'],export:['country','exportTopic'],order:['country','orderTopic'],technical:['country','animal','need'],docs:['group','product','doc'],lot:['group','product','lot'],callback:['callbackTopic']
 };
 let flowId=null,flowStep=0,flowAnswers={},quickTopic='',compareNames=[];
 function loc(v){return v?.[lang]||v?.tr||''}

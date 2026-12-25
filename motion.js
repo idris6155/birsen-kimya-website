@@ -22,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=8';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=8';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=9';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=9';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;
@@ -316,7 +316,7 @@ function setup(){
  localizeLegalLinks(page)
  page.querySelectorAll('.social a').forEach((a,i)=>{a.ariaLabel=['Facebook','Instagram','LinkedIn','YouTube'][i];a.target='_blank';a.rel='noopener noreferrer'})
  for(const bar of page.querySelectorAll('.bk-intro-copy .corp-actions:not(:has(.bk-film))')){
- const a=el('a','corp-btn bk-film',{tr:'TANITIM FİLMİ',en:'COMPANY FILM',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
+ const a=el('a','corp-btn bk-film',{tr:'Tanıtım filmi',en:'Company film',ar:'فيلم تعريفي'}[lang]);a.href=url(films.factory);bar.append(a)}
  refreshCorporateBanner(page);refreshPressPreview(page);
  const map=page.querySelector('.bk-global')
  if(!map||reduced.matches||navigator.connection?.saveData)return
