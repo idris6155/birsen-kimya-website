@@ -196,3 +196,13 @@ html body .screen[data-corp-page="press"] .corp-main .corp-hero,html body .scree
 html body .screen[data-corp-page="press"] .corp-main .corp-hero h1{font-size:24px!important}
 .bk-fair-archive.fa-editorial .fa-grid{gap:10px!important}}
 @media(max-width:480px){.bk-fair-archive.fa-editorial .fa-grid{grid-template-columns:1fr!important}.bk-fair-archive.fa-editorial .fa-photo>span{min-height:64px}}
+
+/* Compact news header must win over late-loading shared corporate theme. */
+html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz)[data-corp-page="press"] .corp-main .corp-hero {
+ min-height:116px!important;height:auto!important;padding:11px max(5%,calc((100% - 1500px)/2))!important;box-sizing:border-box!important;
+}
+html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero h1{font-size:clamp(25px,2.6vw,38px)!important;line-height:1.1!important;margin:0!important}
+html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero h1::after{margin-block:4px 0!important;height:2px!important;width:42px!important}
+html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero .bk-corp-breadcrumb{margin:0 0 4px!important;font-size:12px!important;line-height:1.2!important}
+html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero .bk-corp-banner-description{margin:4px 0 0!important;font-size:13px!important;line-height:1.2!important}
+@media(max-width:760px){html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz)[data-corp-page="press"] .corp-main .corp-hero{min-height:100px!important;padding:10px 16px!important}html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero h1{font-size:24px!important}}

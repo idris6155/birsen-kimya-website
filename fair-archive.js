@@ -342,15 +342,14 @@ function makeRibbon(root,lang,openPhoto){
 }
 function syncPressTitle(page){
  const lang=page.lang||'tr',target=routeId(lang),c=localized(lang);
- if(page.dataset.corpPage!=='press'||location.hash!=='#'+target)return;
+ if(page.dataset.corpPage!=='press'||page.id!==target||location.hash!=='#'+target)return;
  const heading=page.querySelector('.corp-hero h1');if(heading&&heading.textContent!==c.title)heading.textContent=c.title;
  const crumb=page.querySelector('.bk-corp-breadcrumb [aria-current="page"]');if(crumb&&crumb.textContent!==c.title)crumb.textContent=c.title;
  const description=page.querySelector('.bk-corp-banner-description');if(description&&description.textContent!==c.sub)description.textContent=c.sub;
- const title=c.title+' | Birsen Kimya';if(document.title!==title)document.title=title;
+ const title=c.title+' | '+(lang==='ar'?'بيرسن كيميا':'Birsen Kimya');if(document.title!==title)document.title=title;
 }
 function archive(page){const lang=page.lang||'tr',c=localized(lang),i=langIndex(lang),grid=page.querySelector('.corp-press-grid');if(!grid)return ()=>{};
  const host=grid.parentElement;syncPressTitle(page);
- let titleObserver;if(typeof MutationObserver==='function'){titleObserver=new MutationObserver(()=>syncPressTitle(page));titleObserver.observe(page,{childList:true,subtree:true,characterData:true});titleObserver.observe(document.head,{childList:true,subtree:true,characterData:true})}
  host.querySelectorAll('.bk-fair-archive').forEach(x=>x.remove());const root=n('section','bk-fair-archive fa-top'),lower=n('section','bk-fair-archive fa-editorial');root.setAttribute('aria-label',c.title);lower.setAttribute('aria-label',c.photo);host.append(root,lower);host.style.display='flex';host.style.flexDirection='column';
  const film=n('div','fa-film');root.append(film);
  const photoGrid=n('div','fa-grid'),photoHeading=n('div','fa-title',c.photo);photoHeading.setAttribute('role','heading');photoHeading.setAttribute('aria-level','2');lower.append(photoHeading,photoGrid);
@@ -369,10 +368,19 @@ function archive(page){const lang=page.lang||'tr',c=localized(lang),i=langIndex(
  const futureHead=n('div','fa-kicker',upcomingTitle),pair=n('div','fa-future-grid');future.append(futureHead,pair);
  ['VIV Select Türkiye 2027','VIV MEA 2027'].forEach((name,k)=>{const card=n('article','fa-future-card');card.append(n('div','fa-brand','BİRSEN KİMYA'),n('span','fa-year','2027'),n('h3','',name),n('p','fa-date',dates[k]));pair.append(card)});
  calendar.append(future,pending);lower.append(calendar,n('div','fa-note',c.disclaimer));
- return ()=>{stop();titleObserver?.disconnect();if(dialog.open)dialog.close()}
+ return ()=>{stop();if(dialog.open)dialog.close()}
 
 }
 function refresh(){let p;try{if(typeof activePage==='function')p=activePage()}catch{}p=p||document.getElementById(location.hash.slice(1)||'sayfa-giris')||document.querySelector('.screen:not([hidden])');if(!p||p.id==='site-yonetim'||document.body.classList.contains('bk-admin-mode')){cleanup();active=null;return}if(p.dataset.corpPage==='press')syncPressTitle(p);if(p===active&&(p.dataset.corpPage==='press'?(p.querySelector('.bk-fair-archive.fa-top')&&p.querySelector('.bk-fair-archive.fa-editorial')):!p.querySelector('.bk-fair-home')))return;cleanup();active=p;p.querySelectorAll('.bk-fair-home').forEach(x=>x.remove());cleanup=p.dataset.corpPage==='press'?archive(p):()=>{}}
-const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=6',document.baseURI).href;document.head.append(style)}
-window.BK_FAIR={refresh};window.addEventListener('hashchange',refresh);document.addEventListener?.('bk:menu-rendered',refresh);if(typeof MutationObserver==='function')for(const page of document.querySelectorAll('.screen'))new MutationObserver(refresh).observe(page,{childList:true});refresh();
+const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=7',document.baseURI).href;document.head.append(style)}
+function enforceTitle(){const id=location.hash.slice(1);if(!['sayfa-basinda-biz','sayfa-en--basinda-biz','sayfa-ar--basinda-biz'].includes(id))return;const page=document.getElementById(id);if(page)syncPressTitle(page)}
+window.BK_FAIR={refresh};window.addEventListener('hashchange',()=>{enforceTitle();refresh()});document.addEventListener?.('bk:menu-rendered',()=>{enforceTitle();refresh()});
+if(typeof MutationObserver==='function'){
+ for(const page of document.querySelectorAll('.screen')){
+  new MutationObserver(refresh).observe(page,{childList:true});
+  if(page.dataset.corpPage==='press')new MutationObserver(enforceTitle).observe(page,{childList:true,subtree:true,characterData:true});
+ }
+ new MutationObserver(enforceTitle).observe(document.head,{childList:true,subtree:true,characterData:true});
+}
+enforceTitle();refresh();
 })();

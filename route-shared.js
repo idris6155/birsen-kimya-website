@@ -9,7 +9,7 @@ const labels={
  '#sayfa-ar--basinda-biz':[["الإعلام", "المعارض والإعلام"],'الأخبار والفعاليات']
 };
 function renameText(node,oldLabel,newLabel){for(const child of node.childNodes||[]){if(child.nodeType===3){if(child.nodeValue.trim()===oldLabel)child.nodeValue=child.nodeValue.replace(oldLabel,newLabel)}else if(child.nodeType===1)renameText(child,oldLabel,newLabel)}}
-function ensureFair(){if(!Object.keys(labels).includes(location.hash)||window.BK_FAIR||document.querySelector('script[src*="fair-archive.js"]'))return;const s=document.createElement('script');s.src=new URL('fair-archive.js?v=6',document.baseURI).href;s.defer=true;document.head.append(s)}
+function ensureFair(){if(!Object.keys(labels).includes(location.hash)||window.BK_FAIR||document.querySelector('script[src*="fair-archive.js"]'))return;const s=document.createElement('script');s.src=new URL('fair-archive.js?v=7',document.baseURI).href;s.defer=true;document.head.append(s)}
 function refresh(){ensureFair();for(const [href,[before,after]] of Object.entries(labels))for(const a of document.querySelectorAll('a[href="'+href+'"]'))for(const oldLabel of before)renameText(a,oldLabel,after)}
 refresh();document.addEventListener('DOMContentLoaded',refresh,{once:true});document.addEventListener('bk:menu-rendered',refresh);window.addEventListener('hashchange',refresh);
 if(typeof MutationObserver==='function')for(const page of document.querySelectorAll('.screen'))new MutationObserver(refresh).observe(page,{childList:true});
