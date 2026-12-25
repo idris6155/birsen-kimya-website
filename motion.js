@@ -9,7 +9,7 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905424204906';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 542 420 49 06';document.body.append(wa)
 // Separate general WhatsApp and lazy product support; restore original placement if loading fails.
 const supportLauncher=el('button','bk-support-launcher');supportLauncher.type='button';supportLauncher.setAttribute('aria-haspopup','dialog');supportLauncher.setAttribute('aria-expanded','false');
-const supportNames={tr:['Ürün Rehberi / Destek','Yükleniyor…'],en:['Product Guide / Support','Loading…'],ar:['دليل المنتجات / الدعم','جارٍ التحميل…']};
+const supportNames={tr:['Birsen Destek','Yükleniyor…'],en:['Birsen Support','Loading…'],ar:['دعم بيرسن','جارٍ التحميل…']};
 let supportLoad=null,supportLoading=false;
 function supportLanguage(){const lang=activePage()?.lang;return Object.prototype.hasOwnProperty.call(supportNames,lang)?lang:'tr'}
 function updateSupportLauncher(){
@@ -22,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=5';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=5';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=6';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=6';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;

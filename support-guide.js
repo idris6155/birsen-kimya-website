@@ -274,10 +274,12 @@ function render(){
  const content=element('div','bk-sg-body');
  if(mode==='menu'){
   content.append(element('p','bk-sg-lead',t.intro));
-  for(const [title,ids] of [[ui.commercial,['guide','quote','distributor','private','export','order']],[ui.technical,['technical','docs','compare','lot','chat','callback']]]){
-   content.append(element('h3','bk-sg-menu-section',loc(title)));const group=element('div','bk-sg-choices-grid bk-sg-menu-grid');
-   for(const id of ids){const open=()=>['guide','chat','compare'].includes(id)?go(id,true):startFlow(id);const card=button('','bk-sg-choice',open);card.dataset.menuChoice=id;card.append(element('span','',loc(menus[id])),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));group.append(card)}content.append(group);
+  const group=element('div','bk-sg-choices-grid bk-sg-menu-grid bk-sg-compact-menu');
+  for(const id of ['quote','distributor','order','technical']){
+   const card=button('','bk-sg-choice',()=>startFlow(id));card.dataset.menuChoice=id;
+   card.append(element('span','',loc(menus[id])),element('span','bk-sg-option-arrow',lang==='ar'?'‹':'›'));group.append(card)
   }
+  content.append(group);
  }else if(mode==='flow'){renderFlow(content)
  }else if(mode==='compare'){content.append(renderProductCompare(lang,names=>{compareNames=names;go('human')}));
  }else if(mode==='guide'){
