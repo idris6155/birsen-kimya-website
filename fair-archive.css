@@ -206,3 +206,9 @@ html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) 
 html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero .bk-corp-breadcrumb{margin:0 0 4px!important;font-size:12px!important;line-height:1.2!important}
 html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero .bk-corp-banner-description{margin:4px 0 0!important;font-size:13px!important;line-height:1.2!important}
 @media(max-width:760px){html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz)[data-corp-page="press"] .corp-main .corp-hero{min-height:100px!important;padding:10px 16px!important}html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) .corp-hero h1{font-size:24px!important}}
+
+/* Original exhibition announcement artwork, no external organizer link. */
+.bk-fair-archive .fa-future-card{padding:0!important;background:#fff!important;color:#143653!important;min-height:0!important;border-radius:14px!important;box-shadow:0 6px 20px #0c2c4912!important}
+.bk-fair-archive .fa-future-card .fa-poster{width:100%!important;display:block!important;height:auto!important;aspect-ratio:1120/600;object-fit:contain!important;background:#0a203b}
+.bk-fair-archive .fa-future-card h3{color:#143653!important;font-size:clamp(19px,2.1vw,29px)!important;margin:16px 18px 5px!important;line-height:1.2!important}
+.bk-fair-archive .fa-future-card .fa-date{color:#47617a!important;margin:0 18px 19px!important;font-size:13px!important}
