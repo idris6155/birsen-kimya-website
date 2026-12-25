@@ -151,3 +151,48 @@ html body .screen[data-corp-page="press"] .corp-main .corp-press-card:not(.bk-pr
 .bk-fair-archive.fa-top .fa-film{padding-top:10px!important}
 html body .screen[data-corp-page="press"] .corp-main .corp-hero{margin-bottom:0!important}
 @media(prefers-reduced-motion:reduce){.fa-static-control,.fa-static-pause{display:none!important}.fa-film-icon-actions{display:none}.fa-enhanced .fa-film-edge{mask-image:none;-webkit-mask-image:none}}
+
+/* V6 news/events only: compact hero, balanced videos and uniform photography. Ribbon sizing/motion unchanged. */
+html body .screen[data-corp-page="press"] .corp-main .corp-hero,
+html body .screen[data-corp-page="press"] .corp-main .corp-hero.bk-corp-banner-refresh{min-height:116px!important;height:auto!important;padding:11px max(5%,calc((100% - 1500px)/2))!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-hero h1{font-size:clamp(25px,2.6vw,38px)!important;line-height:1.1!important;margin:0!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-hero h1::after{margin-block:4px 0!important;height:2px!important;width:42px!important}
+html body .screen[data-corp-page="press"] .corp-main .bk-corp-breadcrumb{margin:0 0 4px!important;font-size:12px!important;line-height:1.2!important}
+html body .screen[data-corp-page="press"] .corp-main .bk-corp-banner-description{margin:4px 0 0!important;font-size:13px!important;line-height:1.2!important}
+/* Native img/anchor drag is disabled only inside the film ribbon. */
+.bk-fair-archive.fa-top .fa-film-card,.bk-fair-archive.fa-top .fa-film-card img{-webkit-user-drag:none;user-select:none}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;align-items:stretch!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.bk-press-heading{grid-column:1/-1!important;grid-row:1!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(1){grid-column:1/3!important;grid-row:2/4!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(2){grid-column:3!important;grid-row:2!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(3){grid-column:3!important;grid-row:3!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(4){grid-column:1/-1!important;grid-row:4!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid:has(>.corp-press-card:nth-of-type(7))>.corp-press-card:nth-of-type(4){grid-column:2/4!important;grid-row:4/6!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(5){grid-column:1!important;grid-row:4!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(6){grid-column:1!important;grid-row:5!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7){grid-column:1/-1!important;grid-row:6!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7)>img{width:100%!important;aspect-ratio:16/9!important;object-fit:cover!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7) a.bk-press-preview,
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7):not(.bk-press-card-refresh) a.corp-btn{width:50%!important;inset-block-start:0!important;inset-inline-start:0!important;inset-inline-end:auto!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-card>div{padding:10px 13px 12px!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-card>div p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-card:nth-of-type(1)>div h2,html body .screen[data-corp-page="press"] .corp-main .corp-press-card:nth-of-type(4)>div h2{font-size:clamp(20px,1.65vw,26px)!important}
+.bk-fair-archive.fa-editorial .fa-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;align-items:stretch}
+.bk-fair-archive.fa-editorial .fa-photo{display:flex!important;flex-direction:column;align-items:stretch;min-width:0;border-radius:12px;overflow:hidden;padding:0!important}
+.bk-fair-archive.fa-editorial .fa-photo img{display:block!important;width:100%!important;height:auto!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:50% 35%;background:#e8edf2!important;flex:none}
+.bk-fair-archive.fa-editorial .fa-photo>span{display:block!important;min-height:68px;padding:12px 15px;font-size:14px;line-height:1.4;color:#143653;flex:1}
+.bk-fair-archive.fa-editorial .fa-photo>span small{display:block;font-size:12px;font-weight:700;color:#60768d;margin-bottom:3px}
+@media(max-width:760px){
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(1){grid-column:1/-1!important;grid-row:2!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(2){grid-column:1!important;grid-row:3!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(3){grid-column:2!important;grid-row:3!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid:has(>.corp-press-card:nth-of-type(7))>.corp-press-card:nth-of-type(4){grid-column:1/-1!important;grid-row:4!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(5){grid-column:1!important;grid-row:5!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(6){grid-column:2!important;grid-row:5!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7){grid-column:1/-1!important;grid-row:6!important;display:block!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7) a.bk-press-preview,html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7):not(.bk-press-card-refresh) a.corp-btn{width:100%!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-hero,html body .screen[data-corp-page="press"] .corp-main .corp-hero.bk-corp-banner-refresh{min-height:100px!important;padding:10px 16px!important}
+html body .screen[data-corp-page="press"] .corp-main .corp-hero h1{font-size:24px!important}
+.bk-fair-archive.fa-editorial .fa-grid{gap:10px!important}}
+@media(max-width:480px){.bk-fair-archive.fa-editorial .fa-grid{grid-template-columns:1fr!important}.bk-fair-archive.fa-editorial .fa-photo>span{min-height:64px}}
