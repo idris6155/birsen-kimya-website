@@ -197,7 +197,7 @@ function bkModernDetail(node){
   const labels={tr:['Broşürü indir (PDF)','İngilizce ürün broşürünü indir'],en:['Download brochure (PDF)','Download the English product brochure'],ar:['تنزيل الكتيب (PDF)','تنزيل كتيب المنتج باللغة الإنجليزية']};
   const [label,description]=labels[lang]||labels.tr;
   const brochure=pack.querySelector('.bk-product-brochure')||mk('a','btn bk-detail-more bk-product-brochure',label);
-  const file=productBrochureMap[productBrochureKey];brochure.href='/assets/brochures/'+file;brochure.download='Birsen-Kimya-'+file.replace(/^nonliquid-/,'');
+  const file=productBrochureMap[productBrochureKey];brochure.href='/assets/brochures/'+file+'?v=20261225b2';brochure.download='Birsen-Kimya-'+file.replace(/^nonliquid-/,'');
   brochure.title=description;brochure.setAttribute('aria-label',description+' (PDF)');actions.append(brochure);
  }
  const tabs=mk('div','bk-detail-tabs'),bar=mk('div','bk-detail-tabbar');bar.setAttribute('role','tablist');bar.setAttribute('aria-label',t.info);
