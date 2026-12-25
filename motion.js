@@ -22,8 +22,8 @@ function loadSupportGuide(){
  if(supportLoad)return supportLoad;
  let css,script,deadline;
  const assets=Promise.all([
-  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=7';css.onload=ok;css.onerror=fail;document.head.append(css)}),
-  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=7';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
+  new Promise((ok,fail)=>{css=el('link');css.rel='stylesheet';css.href='support-guide.css?v=8';css.onload=ok;css.onerror=fail;document.head.append(css)}),
+  new Promise((ok,fail)=>{script=el('script');script.src='support-guide.js?v=8';script.onload=()=>window.BK_SUPPORT?ok(window.BK_SUPPORT):fail(Error('Support unavailable'));script.onerror=fail;document.head.append(script)})
  ]);
  supportLoad=Promise.race([assets,new Promise((_,fail)=>{deadline=setTimeout(()=>fail(Error('Support unavailable')),8000)})]).then(()=>window.BK_SUPPORT).catch(error=>{css?.remove();script?.remove();supportLoad=null;throw error}).finally(()=>clearTimeout(deadline));
  return supportLoad;

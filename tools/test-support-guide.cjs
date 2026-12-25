@@ -52,7 +52,12 @@ for(const lang of ['tr','en','ar']){
  verifyFlow('order',[f.GUIDE_PRODUCTS[lang].fish[0],'BSF-TEST',f.ui.feedback[lang]]);
  menu('order');select('country','TR');act('orderTopic','4');assert.equal(d.querySelector('#bk-sg-order-product').value,'');assert.equal(d.querySelector('#bk-sg-order-ref').value,'');verifyFlow('order',[f.ui.feedback[lang]]);
 
- menu('technical');act('animal','poultry');act('need','0');verifyFlow('technical',[t.animals.poultry]);
+ menu('technical');select('country','NG');act('animal','poultry');act('need','0');
+ const tp=d.querySelector('#bk-sg-order-product');assert(tp);assert(!d.querySelector('#bk-sg-order-ref'));tp.value=f.GUIDE_PRODUCTS[lang].poultry[0];tp.dispatch('change');
+ verifyFlow('technical',[new Intl.DisplayNames([lang],{type:'region'}).of('NG'),t.animals.poultry,f.GUIDE_PRODUCTS[lang].poultry[0]]);
+ menu('technical');select('country','TR');act('animal','fish');act('need','3');assert.equal(d.querySelector('#bk-sg-order-product').value,'');
+ const cp=d.querySelector('#bk-sg-custom-product');assert(cp);cp.value='Non-catalogue product / 123';cp.dispatch('input');verifyFlow('technical',[t.animals.fish,'Non-catalogue product / 123']);
+ menu('technical');select('country','TR');act('animal','fish');act('need','3');assert.equal(d.querySelector('#bk-sg-custom-product').value,'');verifyFlow('technical',[t.animals.fish]);
  d.close();
 
 }
@@ -72,7 +77,7 @@ for(const [q,kind,key] of [['fish feed','category','fish'],['Balık yem katkıs�
 }
 assert.match(css,/\.bk-sg-back\{[^}]*text-decoration:none!important/);assert.match(css,/@media\(max-width:640px\)/);assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);assert.match(css,/max-height:calc\(100dvh - 14px\)/);assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/min-height:44px/);assert.match(css,/focus-visible/);assert.match(css,/inset-inline-end/);assert.match(motionCSS,/body a\.bk-chat\[hidden\]/);
-assert.match(motion,/support-guide\.js\?v=7/);assert.match(motion,/support-guide\.css\?v=7/);
+assert.match(motion,/support-guide\.js\?v=8/);assert.match(motion,/support-guide\.css\?v=8/);
 assert.match(motion,/wa\.hidden=false;wa\.classList\.add\('bk-support-general'\)/);assert(!motionCSS.includes('.bk-support-launcher:before'));assert.match(motionCSS,/bottom:calc\(max\(20px,env\(safe-area-inset-bottom\)\) \+ 68px\)/);assert.match(motionCSS,/bottom:calc\(max\(12px,env\(safe-area-inset-bottom\)\) \+ 62px\)/);assert.match(motion,/supportLauncher\.hidden=true;wa\.hidden=false/);
 assert.match(motion,/window\.BK_SUPPORT\?\.close\(\)/);assert(!guide.includes('fetch(')&&!guide.includes('localStorage')&&!guide.includes('BK_CLOUD'));
 console.log('PASS all TR/EN/AR species/stage/goal mappings, exact category anchors, selected options & reset, local FAQ and technical/unknown fallback, safe text, explicit WhatsApp drafts with current question and selection, modal close/focus/RTL, responsive/reduced-motion CSS, no network or storage.');
