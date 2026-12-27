@@ -616,3 +616,18 @@ html body .screen[data-corp-page="home"][dir="rtl"] .corp-main > .bk-banner :is(
 
 /* Keep approved cards inside their equal-width grid tracks on narrower viewports. */
 html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category{width:100%!important;max-width:100%!important;inline-size:100%!important;max-inline-size:100%!important}
+
+/* Approved palette 01: forest green + off-white. Homepage only, all locales. */
+html body .screen[data-corp-page="home"] .corp-main > .bk-why{
+ background:#f4f8f5!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why :is(.bk-section-heading,.bk-why-item h3){
+ color:#1f352b!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon{
+ background:#315b48!important;overflow:hidden!important;box-shadow:none!important;isolation:isolate
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img{
+ background:transparent!important;background-color:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;outline:0!important;
+ border-radius:0!important;clip-path:none!important;mix-blend-mode:normal!important;opacity:1!important;object-fit:contain!important
+}
