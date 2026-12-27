@@ -613,3 +613,6 @@ html body .screen[data-corp-page="home"][dir="rtl"] .corp-main > .bk-banner :is(
 
 @media(max-width:600px){html body .screen[data-corp-page="home"] .corp-main > .bk-banner{padding:35px 14px!important}html body .screen[data-corp-page="home"] .corp-main > .bk-banner h2::after{margin-top:14px}}
 
+
+/* Keep approved cards inside their equal-width grid tracks on narrower viewports. */
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category{width:100%!important;max-width:100%!important;inline-size:100%!important;max-inline-size:100%!important}
