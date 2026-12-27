@@ -525,3 +525,91 @@ html body .screen[data-corp-page="careers"] .corp-main > .career-hero img{max-he
  html body .screen[data-corp-page="careers"] .corp-main > .career-hero img{max-height:130px!important}
  html body .screen[data-corp-page="careers"] .corp-main > .career-hero > .corp-shell{gap:10px!important}
 }
+
+
+/* Approved homepage V4: green manufacturing banner and six photo category cards only. */
+html body .screen[data-corp-page="home"] .corp-main > :is(.bk-banner,.bk-category-section){box-sizing:border-box;scroll-margin-top:100px}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section > .bk-section-heading{display:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner{background-color:#416b56!important}
+@media(min-width:1000px) and (min-height:700px){
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner{min-height:31vh;min-height:31svh;display:flex;align-items:center}  html body .screen[data-corp-page="home"] .corp-main > .bk-category-section{min-height:69vh;min-height:69svh;display:flex;align-items:center}  html body .screen[data-corp-page="home"] .corp-main > .bk-category-section > .bk-category-band{width:100%}
+}
+@media(max-width:999px),(max-height:699px){html body .screen[data-corp-page="home"] .corp-main > :is(.bk-banner,.bk-category-section){min-height:0}}
+/* Homepage product-category editorial tiles: approved category photographs, one native link for the entire image. */
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section > .bk-category-band{
+ background:#f4f8f5!important;background-image:none!important;padding:clamp(24px,3.3vw,52px) 0!important;box-sizing:border-box
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(92%,1500px)!important;max-width:1500px!important;gap:clamp(12px,1.5vw,24px)!important;align-items:stretch!important;margin-inline:auto!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category{
+ --bk-home-card-photo:none;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ min-width:0;min-height:220px!important;aspect-ratio:2 / 1;justify-content:flex-end!important;align-items:flex-start!important;text-align:start!important;
+ padding:clamp(15px,1.7vw,26px)!important;gap:8px!important;
+ background-color:#153959!important;
+ background-image:linear-gradient(0deg,#071b2aeb 0%,#08243ca0 29%,#0b253b18 62%,transparent 100%),var(--bk-home-card-photo)!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+ border:0!important;border-radius:10px!important;box-shadow:0 6px 18px #15394a16!important;
+ color:#fff!important;text-decoration:none!important;transform:none!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--buyukbas-kucukbas-yem-katki"],[data-bk-public-route$="--ruminant-feed-additives"],[href$="--buyukbas-kucukbas-yem-katki"],[href$="--ruminant-feed-additives"]){--bk-home-card-photo:url("assets/home-card-ruminant-v3.webp")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--kanatli-yem-katki"],[data-bk-public-route$="--poultry-feed-additives"],[href$="--kanatli-yem-katki"],[href$="--poultry-feed-additives"]){--bk-home-card-photo:url("assets/category-breeder-detail-v2.webp")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--balik-yem-katki"],[data-bk-public-route$="--fish-feed-additives"],[href$="--balik-yem-katki"],[href$="--fish-feed-additives"]){--bk-home-card-photo:url("assets/category-journey-fish-card-v1.webp?v=20261225team1")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--diger-yem-katkilari"],[data-bk-public-route$="--diger-yem-katki"],[data-bk-public-route$="--other-feed-additives"],[href$="--diger-yem-katkilari"],[href$="--diger-yem-katki"],[href$="--other-feed-additives"]){--bk-home-card-photo:url("assets/category-other-field-v1.webp")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--ham-maddeler"],[data-bk-public-route$="--raw-materials"],[href$="--ham-maddeler"],[href$="--raw-materials"]){--bk-home-card-photo:url("assets/category-card-raw-v1.webp")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--liquid"],[href$="--liquid"]){--bk-home-card-photo:url("assets/published/04b8e39a10f16eef08447d8cc3c89fac1e6f8c19c4ad3ef1fc1a66617b4a360e.webp")}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > .bk-category-icon{display:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > .v3-cat-name{
+ display:block!important;min-height:0!important;max-width:98%;flex:none!important;font-size:clamp(19px,1.65vw,28px)!important;line-height:1.16!important;letter-spacing:0!important;margin:0!important;color:#fff!important;text-shadow:0 1px 8px #06192ba0!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > p{
+ position:absolute!important;inline-size:1px!important;block-size:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > .bk-view{
+ min-height:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;padding:9px 0 0!important;margin:0!important;width:100%!important;
+ border-top:1px solid #fff8!important;justify-content:space-between!important;font-size:clamp(11px,1vw,14px)!important;letter-spacing:.025em!important;scale:1!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > .bk-view > span{font-size:20px!important;line-height:1;color:#eed6a5!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:focus-visible{outline:3px solid #d1a957!important;outline-offset:3px!important}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category{transition:box-shadow .3s ease,border-color .3s ease}
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:hover{box-shadow:0 10px 25px #183f6330!important}
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:hover > .bk-view{color:#f2d49b!important}
+}
+@media(max-width:1050px){
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid{grid-template-columns:1fr!important;gap:15px!important;width:92%!important}
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category{min-height:205px!important;aspect-ratio:1.85/1}
+ html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category > .v3-cat-name{font-size:22px!important}
+}
+
+
+html body .screen[data-corp-page="home"] .corp-main > .bk-category-section .bk-category-grid > a.bk-category:is([data-bk-public-route$="--raw-materials"],[data-bk-public-route$="--ham-maddeler"],[href$="--raw-materials"],[href$="--ham-maddeler"]){background-position:center 48%!important}
+
+
+/* Final home refinements: distinctive green manufacturing statement. */
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ min-width:0;box-sizing:border-box!important;background:#244e3e!important;
+ background-image:radial-gradient(ellipse at 80% 8%,#53765b55 0%,transparent 53%),linear-gradient(118deg,#173d31 0%,#244e3e 50%,#32604a 100%)!important;
+ background-blend-mode:normal!important;color:#fff!important;padding:clamp(36px,5vw,70px) 16px!important;
+ border-block:1px solid #d4e2d7!important
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url("assets/corporate-home-banner.webp") center/520px auto repeat;opacity:.065;mix-blend-mode:screen
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner::after{
+ content:"";position:absolute;inset-inline-end:-8%;inset-block-start:-90%;width:48%;aspect-ratio:1;border-radius:50%;z-index:-1;pointer-events:none;
+ border:1px solid #d0e1cf28;box-shadow:0 0 0 42px #d0e1cf0b,0 0 0 85px #d0e1cf09,0 0 0 128px #d0e1cf07
+}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner > .corp-shell{width:min(92%,1280px)!important;max-width:1280px!important;margin:auto!important;text-align:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner p{font-size:clamp(16px,1.65vw,24px)!important;font-weight:500!important;line-height:1.3!important;color:#d8e6d8!important;margin:0 0 11px!important;letter-spacing:.025em!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner h2{max-width:1100px;margin:0 auto!important;font-size:clamp(27px,3.4vw,53px)!important;line-height:1.12!important;font-weight:750!important;letter-spacing:.005em!important;color:#fff!important;text-wrap:balance}
+html body .screen[data-corp-page="home"] .corp-main > .bk-banner h2::after{content:"";display:block;margin:18px auto 0;width:58px;height:3px;border-radius:4px;background:#d6bd82}
+html body .screen[data-corp-page="home"][dir="rtl"] .corp-main > .bk-banner :is(h2,p){letter-spacing:0!important}
+
+@media(max-width:600px){html body .screen[data-corp-page="home"] .corp-main > .bk-banner{padding:35px 14px!important}html body .screen[data-corp-page="home"] .corp-main > .bk-banner h2::after{margin-top:14px}}
+
