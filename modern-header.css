@@ -632,32 +632,39 @@ html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img{
  border-radius:0!important;clip-path:none!important;mix-blend-mode:normal!important;opacity:1!important;object-fit:contain!important
 }
 
-/* Why Birsen homepage icons only: restrained 12s cycles with long rest intervals. */
-@media(prefers-reduced-motion:no-preference){
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon{position:relative}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-lightbulb"]{animation:bkWhyLight 12s ease-in-out 0s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-chichken"]{animation:bkWhyChicken 12s ease-in-out -1.25s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-productivity"]{animation:bkWhyRise 12s ease-in-out -2.5s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-earnings"]{animation:bkWhyEarn 12s ease-in-out -3.75s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-heart-rate"]{animation:bkWhyHeart 12s ease-in-out -5s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-favorites"]{animation:bkWhyQuality 12s ease-in-out -6.25s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-incident"]{animation:bkWhyClock 12s ease-in-out -7.5s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-truck"]{animation:bkWhyTruck 12s ease-in-out -8.75s infinite;transform-origin:center}
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon:has(img[data-corp-asset="why-lightbulb"])::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff2b5 0%,#fff2b54d 33%,transparent 70%);opacity:0;animation:bkWhyGlow 12s ease-in-out infinite}
+/* Why Birsen V2: original source pixels split into fixed body + moving internal strokes.
+   Hover/focus/tap only. Original img remains visible until the verified sprite loads. */
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon{position:relative;scale:1!important;transform:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon{scale:1!important;transform:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:focus-visible{outline:2px solid #b99b61;outline-offset:5px;border-radius:3px}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::before,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::after{content:"";position:absolute;width:56%;height:56%;inset:22%;pointer-events:none;opacity:0;background-image:var(--bk-inner-sprite);background-repeat:no-repeat;background-size:200% 100%;transform:none;isolation:isolate}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::before{background-position:left center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::after{background-position:right center;transform-origin:50% 50%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-lightbulb"]){--bk-inner-sprite:url("assets/why-lightbulb-parts-v2.webp");--bk-inner-effect:bkInnerRayGlow;--bk-inner-origin:50% 53%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-chichken"]){--bk-inner-sprite:url("assets/why-chichken-parts-v2.webp");--bk-inner-effect:bkInnerChickenBlink;--bk-inner-origin:66.7% 34.7%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-productivity"]){--bk-inner-sprite:url("assets/why-productivity-parts-v2.webp");--bk-inner-effect:bkInnerChartRise;--bk-inner-origin:50% 100%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-earnings"]){--bk-inner-sprite:url("assets/why-earnings-parts-v2.webp");--bk-inner-effect:bkInnerEarnRise;--bk-inner-origin:50% 100%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-heart-rate"]){--bk-inner-sprite:url("assets/why-heart-rate-parts-v2.webp");--bk-inner-effect:bkInnerEcgSweep;--bk-inner-origin:50% 50%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-favorites"]){--bk-inner-sprite:url("assets/why-favorites-parts-v2.webp");--bk-inner-effect:bkInnerStarPulse;--bk-inner-origin:50% 41%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-incident"]){--bk-inner-sprite:url("assets/why-incident-parts-v2.webp");--bk-inner-effect:bkInnerClockTick;--bk-inner-origin:45.9% 48%}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready:has(img[data-corp-asset="why-truck"]){--bk-inner-sprite:url("assets/why-truck-parts-v2.webp");--bk-inner-effect:bkInnerTruckLights;--bk-inner-origin:50% 50%}
+@media(prefers-reduced-motion:no-preference){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:is(:focus-visible,.bk-why-inner-play) .bk-why-icon.bk-why-inner-ready img{opacity:0!important;transform:none!important;animation:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:is(:focus-visible,.bk-why-inner-play) .bk-why-icon.bk-why-inner-ready::before,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:is(:focus-visible,.bk-why-inner-play) .bk-why-icon.bk-why-inner-ready::after{opacity:1}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:is(:focus-visible,.bk-why-inner-play) .bk-why-icon.bk-why-inner-ready::after{animation:var(--bk-inner-effect) 1.65s ease-in-out 1 both;transform-origin:var(--bk-inner-origin,50% 50%)}
 }
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon img,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon::before{animation-play-state:paused}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon.bk-why-inner-ready img{opacity:0!important;transform:none!important;animation:none!important}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon.bk-why-inner-ready::before,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon.bk-why-inner-ready::after{opacity:1}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon.bk-why-inner-ready::after{animation:var(--bk-inner-effect) 1.65s ease-in-out 1 both;transform-origin:var(--bk-inner-origin,50% 50%)}
 }
-@keyframes bkWhyLight{0%,22%,100%{transform:none}7%,12%{transform:scale(1.065)}}
-@keyframes bkWhyGlow{0%,22%,100%{opacity:0}7%,12%{opacity:.24}}
-@keyframes bkWhyChicken{0%,22%,100%{transform:none}5%{transform:translateY(-2px) rotate(-3deg)}8%{transform:translateY(1px) rotate(2deg)}12%{transform:translateY(-2px) rotate(-2deg)}16%{transform:none}}
-@keyframes bkWhyRise{0%,22%,100%{transform:none}5%{transform:translate(-1px,1px)}10%,13%{transform:translate(2px,-3px) scale(1.025)}18%{transform:none}}
-@keyframes bkWhyEarn{0%,22%,100%{transform:none}5%{transform:translateY(-2px) scale(1.035)}9%{transform:none}13%{transform:translateY(-2px) scale(1.055)}17%{transform:none}}
-@keyframes bkWhyHeart{0%,22%,100%{transform:none}4%{transform:scale(1.065)}7%{transform:none}10%{transform:scale(1.045)}14%{transform:none}}
-@keyframes bkWhyQuality{0%,22%,100%{transform:none}7%{transform:rotate(-4deg) scale(1.045)}12%{transform:rotate(3deg) scale(1.025)}17%{transform:none}}
-@keyframes bkWhyClock{0%,22%,100%{transform:none}7%{transform:rotate(6deg)}13%{transform:rotate(-3deg)}17%{transform:none}}
-@keyframes bkWhyTruck{0%,22%,100%{transform:none}5%{transform:translateX(-3px)}11%{transform:translate(3px,-1px)}15%{transform:translateX(1px)}19%{transform:none}}
-@media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon::before{animation:none!important;transform:none!important}}
+@keyframes bkInnerRayGlow{0%,100%{opacity:1;filter:none;transform:none}30%,60%{opacity:.75;filter:drop-shadow(0 0 3px #f2c779) drop-shadow(0 0 4px #fff0bd);transform:scale(1.16)}}
+@keyframes bkInnerChickenBlink{0%,20%,45%,65%,100%{transform:none}30%,55%{transform:scaleY(.12)}}
+@keyframes bkInnerChartRise{0%{clip-path:inset(88% 0 0 0);opacity:.6}60%,100%{clip-path:inset(0);opacity:1}}
+@keyframes bkInnerEarnRise{0%{clip-path:inset(66% 0 0 0);opacity:.75}35%{clip-path:inset(42% 0 0 0)}75%,100%{clip-path:inset(0);opacity:1}}
+@keyframes bkInnerEcgSweep{0%{clip-path:inset(0 79% 0 0);opacity:.5}75%,100%{clip-path:inset(0);opacity:1}}
+@keyframes bkInnerStarPulse{0%,100%{transform:none;filter:none}35%,57%{transform:scale(1.14);filter:drop-shadow(0 0 2px #f8db98)}}
+@keyframes bkInnerClockTick{0%,100%{transform:none}25%{transform:rotate(28deg)}54%{transform:rotate(58deg)}78%{transform:rotate(85deg)}}
+@keyframes bkInnerTruckLights{0%,100%{opacity:1;filter:none}22%,55%{opacity:.75;filter:drop-shadow(0 0 3px #f6d089)}35%,72%{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::before,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-inner-ready::after{display:none!important;animation:none!important}html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img{opacity:1!important;transform:none!important;animation:none!important}}
 
 /* Approved V3 homepage certification strip. */
 
