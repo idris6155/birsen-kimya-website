@@ -631,3 +631,29 @@ html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img{
  background:transparent!important;background-color:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;outline:0!important;
  border-radius:0!important;clip-path:none!important;mix-blend-mode:normal!important;opacity:1!important;object-fit:contain!important
 }
+
+/* Why Birsen: finite, in-view micro-animation on original artwork only; no card reflow. */
+@media(prefers-reduced-motion:no-preference){
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon{position:relative}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-lightbulb"]{animation:bkWhyLight 2.7s ease-in-out 0s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-chichken"]{animation:bkWhyChicken 2.7s ease-in-out .12s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-productivity"]{animation:bkWhyRise 2.7s ease-in-out .24s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-earnings"]{animation:bkWhyEarn 2.7s ease-in-out .36s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-heart-rate"]{animation:bkWhyHeart 2.7s ease-in-out .48s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-favorites"]{animation:bkWhyQuality 2.7s ease-in-out .6s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-incident"]{animation:bkWhyClock 2.7s ease-in-out .72s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate img[data-corp-asset="why-truck"]{animation:bkWhyTruck 2.7s ease-in-out .84s 1 both;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon.bk-why-animate:has(img[data-corp-asset="why-lightbulb"])::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff2b5 0%,#fff2b54d 33%,transparent 70%);opacity:0;animation:bkWhyGlow 2.7s ease-in-out 1 both}
+}
+
+@keyframes bkWhyLight{0%,100%{transform:none}30%,52%{transform:scale(1.065)}}
+@keyframes bkWhyGlow{0%,100%{opacity:0}30%,52%{opacity:.26}}
+@keyframes bkWhyChicken{0%,100%{transform:none}22%{transform:translateY(-2px) rotate(-3deg)}37%{transform:translateY(1px) rotate(2deg)}55%{transform:translateY(-2px) rotate(-2deg)}73%{transform:none}}
+@keyframes bkWhyRise{0%,100%{transform:none}22%{transform:translate(-1px,1px)}43%,58%{transform:translate(2px,-3px) scale(1.025)}78%{transform:none}}
+@keyframes bkWhyEarn{0%,100%{transform:none}22%{transform:translateY(-2px) scale(1.035)}40%{transform:none}59%{transform:translateY(-2px) scale(1.055)}75%{transform:none}}
+@keyframes bkWhyHeart{0%,100%{transform:none}18%{transform:scale(1.065)}30%{transform:none}42%{transform:scale(1.045)}55%{transform:none}}
+@keyframes bkWhyQuality{0%,100%{transform:none}30%{transform:rotate(-4deg) scale(1.045)}52%{transform:rotate(3deg) scale(1.025)}74%{transform:none}}
+@keyframes bkWhyClock{0%,100%{transform:none}31%{transform:rotate(6deg)}57%{transform:rotate(-3deg)}76%{transform:none}}
+@keyframes bkWhyTruck{0%,100%{transform:none}24%{transform:translateX(-3px)}47%{transform:translate(3px,-1px)}68%{transform:translateX(1px)}83%{transform:none}}
+
+@media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon::before{animation:none!important;transform:none!important}}
