@@ -631,3 +631,30 @@ html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img{
  background:transparent!important;background-color:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;outline:0!important;
  border-radius:0!important;clip-path:none!important;mix-blend-mode:normal!important;opacity:1!important;object-fit:contain!important
 }
+
+/* Why Birsen homepage icons only: restrained 12s cycles with long rest intervals. */
+@media(prefers-reduced-motion:no-preference){
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon{position:relative}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-lightbulb"]{animation:bkWhyLight 12s ease-in-out 0s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-chichken"]{animation:bkWhyChicken 12s ease-in-out -1.25s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-productivity"]{animation:bkWhyRise 12s ease-in-out -2.5s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-earnings"]{animation:bkWhyEarn 12s ease-in-out -3.75s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-heart-rate"]{animation:bkWhyHeart 12s ease-in-out -5s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-favorites"]{animation:bkWhyQuality 12s ease-in-out -6.25s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-incident"]{animation:bkWhyClock 12s ease-in-out -7.5s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img[data-corp-asset="why-truck"]{animation:bkWhyTruck 12s ease-in-out -8.75s infinite;transform-origin:center}
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon:has(img[data-corp-asset="why-lightbulb"])::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff2b5 0%,#fff2b54d 33%,transparent 70%);opacity:0;animation:bkWhyGlow 12s ease-in-out infinite}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon img,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-item:hover .bk-why-icon::before{animation-play-state:paused}
+}
+@keyframes bkWhyLight{0%,22%,100%{transform:none}7%,12%{transform:scale(1.065)}}
+@keyframes bkWhyGlow{0%,22%,100%{opacity:0}7%,12%{opacity:.24}}
+@keyframes bkWhyChicken{0%,22%,100%{transform:none}5%{transform:translateY(-2px) rotate(-3deg)}8%{transform:translateY(1px) rotate(2deg)}12%{transform:translateY(-2px) rotate(-2deg)}16%{transform:none}}
+@keyframes bkWhyRise{0%,22%,100%{transform:none}5%{transform:translate(-1px,1px)}10%,13%{transform:translate(2px,-3px) scale(1.025)}18%{transform:none}}
+@keyframes bkWhyEarn{0%,22%,100%{transform:none}5%{transform:translateY(-2px) scale(1.035)}9%{transform:none}13%{transform:translateY(-2px) scale(1.055)}17%{transform:none}}
+@keyframes bkWhyHeart{0%,22%,100%{transform:none}4%{transform:scale(1.065)}7%{transform:none}10%{transform:scale(1.045)}14%{transform:none}}
+@keyframes bkWhyQuality{0%,22%,100%{transform:none}7%{transform:rotate(-4deg) scale(1.045)}12%{transform:rotate(3deg) scale(1.025)}17%{transform:none}}
+@keyframes bkWhyClock{0%,22%,100%{transform:none}7%{transform:rotate(6deg)}13%{transform:rotate(-3deg)}17%{transform:none}}
+@keyframes bkWhyTruck{0%,22%,100%{transform:none}5%{transform:translateX(-3px)}11%{transform:translate(3px,-1px)}15%{transform:translateX(1px)}19%{transform:none}}
+@media(prefers-reduced-motion:reduce){html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon img,html body .screen[data-corp-page="home"] .corp-main > .bk-why .bk-why-icon::before{animation:none!important;transform:none!important}}
