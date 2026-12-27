@@ -23,7 +23,7 @@ html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7 .g7-co
 .gr-v7 .g7-view-controls{display:flex;gap:3px;align-items:center;background:#0b263cdb;border:1px solid #5a92a65f;padding:3px;border-radius:4px;box-shadow:0 6px 25px #020c1955;pointer-events:auto}
 .gr-v7 button{font-family:Arial,sans-serif;font-size:11px;border:1px solid transparent;border-radius:3px;color:#c5dee7;background:transparent;padding:7px 11px;cursor:pointer;line-height:1.2;white-space:nowrap;pointer-events:auto;transition:background-color .2s,color .2s,border-color .2s}
 .gr-v7 button[aria-pressed=true]{background:#6bcdbc;color:#0b3342;border-color:#8ce0d1;font-weight:700}
-.gr-v7 button:focus-visible,.gr-v7 select:focus-visible{outline:2px solid #f2b987;outline-offset:3px}
+.gr-v7 button:focus-visible{outline:2px solid #f2b987;outline-offset:3px}
 .gr-v7 .g7-pause-button{background:#0c293ed9;border:1px solid #6f9eb264;align-self:start;display:flex;align-items:center;gap:6px;min-height:34px;box-shadow:0 6px 22px #03101a44}
 .gr-v7 .g7-pause-button[hidden]{display:none!important}.gr-v7 .g7-pause-icon{font-weight:700;font-size:13px}
 @media(hover:hover){.gr-v7 button:hover{background:#22536b;color:#fff}.gr-v7 button[aria-pressed=true]:hover{background:#86e3d4;color:#0b3342}}
@@ -66,14 +66,9 @@ html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7 .g7-co
 .gr-v7[data-selected=true] .g7-market:not(.g7-selected),.gr-v7[data-selected=true] .g7-market-node:not(.g7-selected){opacity:.4}
 .gr-v7 .g7-market.g7-selected{stroke:#effff5;stroke-width:2.1;fill:#5aada1}
 .gr-v7 .g7-market-node.g7-selected .g7-dot-ring{stroke:#fff;stroke-width:2.2}.gr-v7 .g7-market-node.g7-selected .g7-pulse{opacity:.55}
-.gr-v7 .g7-map-tools{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 16px;border-top:1px solid #73a9bd35;background:#0b263dc2}
-.gr-v7 .g7-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:62%}
-.gr-v7 .g7-pick label{color:#9bc2cf;font-size:11px;white-space:nowrap}
-.gr-v7 .g7-country-select{font:600 12px Arial,sans-serif;max-width:225px;color:#e4f6f5;background:#153c52;border:1px solid #74b5bf6b;border-radius:3px;padding:7px 9px;min-height:34px}
-.gr-v7 .g7-market-info{font-size:11px;color:#a9d8d7;line-height:1.3}
+.gr-v7 .g7-map-tools{display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:9px 16px;border-top:1px solid #73a9bd35;background:#0b263dc2}
 .gr-v7 .g7-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end;color:#abc6d1;font:11px/1.3 Arial,sans-serif}
 .gr-v7 .g7-legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.gr-v7 .g7-legend-dot{background:#adf6d9;border:1px solid #d8ffea;border-radius:50%;width:8px;height:8px;box-shadow:0 0 0 3px #7dddd524}
 .gr-v7 .g7-legend-sea,.gr-v7 .g7-legend-road{width:20px;height:0;border-top:2px dashed #69ddd9}
 .gr-v7 .g7-legend-road{border-color:#f6ba81}
 html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7 .g7-disclaimer{font-family:Arial,sans-serif!important;color:#9eb9c8!important;font-size:11px!important;font-weight:400!important;letter-spacing:0!important;line-height:1.45!important;margin:0!important;text-align:start!important}
@@ -83,11 +78,9 @@ html body .screen[dir="rtl"] .gr-v7 .g7-eyebrow,html body .screen[dir="rtl"] .gr
  html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7{min-height:100svh!important;padding-inline:20px!important;padding-block:32px!important}
  .gr-v7 .g7-map{height:clamp(310px,57svh,620px)}
  .gr-v7 .g7-head-mark{display:none}
- .gr-v7 .g7-map-tools{flex-direction:column;align-items:flex-start;gap:10px}
+ .gr-v7 .g7-map-tools{justify-content:flex-end;gap:10px}
  .gr-v7 .g7-legend{justify-content:flex-start;gap:12px}
- .gr-v7 .g7-pick{max-width:100%;width:100%}
- .gr-v7 .g7-country-select{max-width:min(64vw,225px)}
-}
+  }
 @media(max-width:520px){
  html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7{padding-inline:14px!important;padding-block:30px!important;scroll-margin-top:90px}
  .gr-v7 .g7-shell{gap:13px}
@@ -99,8 +92,15 @@ html body .screen[dir="rtl"] .gr-v7 .g7-eyebrow,html body .screen[dir="rtl"] .gr
  .gr-v7 .g7-pause-button{min-height:33px;gap:3px}
  .gr-v7 .g7-map-tools{padding:10px 9px;gap:9px}
  .gr-v7 .g7-legend{gap:8px 12px;font-size:10px}
- .gr-v7 .g7-market-info{font-size:10px;flex-basis:100%}
- html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7 .g7-disclaimer{font-size:10px!important}
- .gr-v7 .g7-pick label{font-size:10px}
-}
+  html body .screen[data-corp-page="home"] .corp-main > .bk-global-v7.gr-v7 .g7-disclaimer{font-size:10px!important}
+ }
 @media(prefers-reduced-motion:reduce){.gr-v7 *{animation:none!important;transition:none!important}}
+
+/* Country names appear only at the selected point, never in a separate panel. */
+.gr-v7 .g7-hit{fill:transparent;stroke:none;pointer-events:all}
+.gr-v7 .g7-market-node:focus{outline:none}
+.gr-v7 .g7-market-node:focus-visible .g7-dot-ring{stroke:#ffe2af;stroke-width:3}
+.gr-v7 .g7-market-node:focus-visible .g7-dot{fill:#fff4da}
+.gr-v7 .g7-pin-label{position:absolute;z-index:3;display:block;box-sizing:border-box;max-width:calc(100% - 18px);pointer-events:none;overflow-wrap:anywhere;text-align:center;font:650 clamp(11px,1.1vw,14px)/1.3 Arial,sans-serif;letter-spacing:.015em;color:#ecfff8;background:#0b2f45f4;border:1px solid #99f4d8;border-radius:4px;padding:6px 10px;box-shadow:0 0 16px #8ff9d84c,0 5px 15px #0006;white-space:normal}
+.gr-v7 .g7-pin-label[hidden]{display:none!important}
+html body .screen[dir="rtl"] .gr-v7 .g7-pin-label{letter-spacing:0}
