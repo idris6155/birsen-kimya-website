@@ -305,12 +305,32 @@ function refreshPressPreview(page){
  }
 }
 
+/* Why icon micro-animations: one brief sequence per entry, observe original icon bounds only. */
+let whyIconObserver,whyIconTargets=[];
+function clearWhyIconMotion(){
+ whyIconObserver?.disconnect();whyIconObserver=null;
+ for(const icon of whyIconTargets)icon.classList.remove('bk-why-animate');
+ whyIconTargets=[];
+}
+function prepareWhyIconMotion(page){
+ if(page.dataset.corpPage!=='home'||!window.IntersectionObserver)return;
+ whyIconTargets=[...page.querySelectorAll('.corp-main > .bk-why .bk-why-icon')];
+ whyIconObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)entry.target.classList.remove('bk-why-animate');
+   else if(entry.intersectionRatio>=.5)entry.target.classList.add('bk-why-animate');
+  }
+ },{threshold:[0,.5]});
+ for(const icon of whyIconTargets)whyIconObserver.observe(icon);
+}
 function setup(){
+ clearWhyIconMotion();
  heroAutoCleanup?.();heroAutoCleanup=null;clearInterval(cycle);heroObserver?.disconnect()
  observer?.disconnect();video?.pause();if(dialog.open)dialog.close()
  window.BK_SUPPORT?.close()
  if(location.hash==='#site-yonetim')return
  const page=activePage(),lang=page.lang
+ prepareWhyIconMotion(page);
  updateSupportLauncher();
  localizeMediaDialog(page);
  if(page.dataset.corpPage==='press')warmVideoConnection();
