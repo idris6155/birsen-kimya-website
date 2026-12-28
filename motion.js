@@ -1,3 +1,33 @@
+// A name is not an identity test. Only clear format errors block; a rare
+// mixed-case ASCII pattern receives a one-time, dismissible review prompt.
+const bkNameReview=new WeakMap();
+function bkNameConcern(value,required=false){
+ const raw=String(value??''),name=raw.trim();
+ if(/\p{Cc}/u.test(raw))return 'invalid';
+ if(!name)return required?'invalid':'';
+ if(Array.from(name).length>180||!/\p{L}/u.test(name))return 'invalid';
+ if(!/^[A-Za-z]{18,}$/.test(name))return '';
+ const upper=(name.match(/[A-Z]/g)||[]).length,lower=name.length-upper;
+ let changes=0;for(let i=1;i<name.length;i++)if(/[A-Z]/.test(name[i])!==/[A-Z]/.test(name[i-1]))changes++;
+ return upper>=6&&lower>=6&&changes>=Math.ceil((name.length-1)*.48)?'review':'';
+}
+function bkCheckPublicNames(form,lang,out,inputs=Array.from(form.elements).filter(el=>el.matches('input:not([type=hidden])')&&['name','first','last'].includes(el.name))){
+ const words={
+  tr:{invalid:'Lütfen adınızı kontrol edin. Adınız en az bir harf içermeli ve 180 karakteri geçmemelidir.',review:'Lütfen adınızı kontrol edin. Doğruysa yeniden gönder düğmesine basabilirsiniz.'},
+  en:{invalid:'Please check your name. It must contain at least one letter and no more than 180 characters.',review:'Please check your name. If it is correct, press Send again.'},
+  ar:{invalid:'يرجى التحقق من اسمك. يجب أن يحتوي على حرف واحد على الأقل وألا يتجاوز 180 حرفًا.',review:'يرجى التحقق من اسمك. إذا كان صحيحًا، اضغط على إرسال مرة أخرى.'}
+ }[lang]||{invalid:'Please check your name.',review:'Please check your name. If it is correct, press Send again.'};
+ const checked=inputs.map(input=>({input,concern:bkNameConcern(input.value,input.required)}));
+ const signature=JSON.stringify(inputs.map(input=>[input.name,input.value]));
+ const invalid=checked.find(x=>x.concern==='invalid'),review=checked.find(x=>x.concern==='review');
+ if(!invalid&&!review){bkNameReview.delete(form);return true}
+ if(!invalid&&bkNameReview.get(form)===signature)return true;
+ if(invalid)bkNameReview.delete(form);else bkNameReview.set(form,signature);
+ const concern=invalid||review;
+ out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');
+ out.dataset.error=invalid?'true':'false';out.textContent=words[concern.concern];concern.input.focus();
+ return false;
+}
 (()=>{
 const films={factory:'5-WKWprksSY',interview:'afjIefGtAMY',group:'HWduPRK5S4M',expo:'Ad0k8LsGUws',economy:'IghaqtoGWaU'}
 const url=id=>'https://www.youtube.com/watch?v='+id
@@ -157,9 +187,10 @@ document.addEventListener('submit',async e=>{
  if(f.querySelector('[type=checkbox]:checked'))fields.consent=true;else delete fields.consent
  const allowedFields=new Set(['first','last','name','phone','address','position','subject','message','consent','lang']);for(const key of Object.keys(fields))if(!allowedFields.has(key))delete fields[key];
  const b=f.querySelector('button'),out=f.querySelector('.form-status')||f.closest('.news').querySelector('.notice')
+ if(!bkCheckPublicNames(f,fields.lang,out))return
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
  out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent=tr('Gönderiliyor…','Sending…','جارٍ الإرسال…');b.disabled=true;f.dataset.sending='1'
- try{await BK_CLOUD.submit({fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset()}
+ try{await BK_CLOUD.submit({fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset();bkNameReview.delete(f)}
  catch(error){const reason=String(error?.message||'');out.textContent=reason==='slow down'?tr('Çok sık talep gönderildi. 20 saniye sonra tekrar deneyin.','Too many requests. Please retry in 20 seconds.','تم إرسال طلبات كثيرة. أعد المحاولة بعد 20 ثانية.'):reason==='invalid'?tr('Form doğrulanamadı. Sayfayı yenileyip bilgilerinizi kontrol edin.','The form could not be validated. Refresh the page and check your details.','تعذر التحقق من النموذج. حدّث الصفحة وتحقق من بياناتك.'):tr('Kayıt doğrulanamadı. Bağlantınızı kontrol edin.','Could not confirm receipt. Check your connection.','تعذر تأكيد الطلب. تحقق من اتصالك.')}
  finally{delete f.dataset.sending;b.disabled=false}
 })
@@ -426,9 +457,10 @@ window.addEventListener('hashchange',setup);setup()
    e.preventDefault();if(pending)return;
    for(const input of [name,company,country,phone,email]){if(!input.value.trim()){input.focus();return}}
    if(!form.reportValidity())return;
+   if(!bkCheckPublicNames(form,lang,out,[name]))return;
    pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
    const fields={name:name.value.trim(),phone:intl.fullPhone.value,subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+intl.fullPhone.value+'\n\n'+message.value.trim(),lang};
-   try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
+   try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();bkNameReview.delete(form);out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
    catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
    finally{pending=false;x.disabled=false}
   });

@@ -10,7 +10,7 @@
  const pointer=matchMedia('(hover: hover) and (pointer: fine)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let active=null,canvas=null,gl=null,ctx=null,program=null,buffers=[],uniforms=null,nodeCount=0,edgeCounts=[0,0,0,0,0,0],w=0,h=0,dpr=1,disabledGpu=false;
- let cpuData=null,cpuLinks=null,cpuX=null,cpuY=null,cpuR=null,linkCandidates=null,linkDistance=0,paintColor='#f7f4ef',framePeriod=period,drawAvg=0;
+ let cpuData=null,cpuLinks=null,cpuX=null,cpuY=null,cpuR=null,linkCandidates=null,linkDistance=0,pointerLinks=[],pointerBuffer=null,paintColor='#f7f4ef',framePeriod=period,drawAvg=0;
  let frame=0,last=0,scrollTimer=0,scrolling=false,scanQueued=false;
  let mx=-1,my=-1,targetX=-1,targetY=-1,near=0,hovered=false,simTime=0,previousRender=null;
  const visibleSections=new Set(),observed=new WeakSet();
@@ -22,7 +22,7 @@
   stopFrame();
   if(gl){for(const buf of buffers)gl.deleteBuffer(buf);if(program)gl.deleteProgram(program);}
   if(canvas)canvas.remove();
-  active=canvas=gl=ctx=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0,0,0,0,0];cpuData=cpuLinks=cpuX=cpuY=cpuR=linkCandidates=null;last=0;near=0;hovered=false;previousRender=null;mx=my=targetX=targetY=-1;drawAvg=0;
+  active=canvas=gl=ctx=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0,0,0,0,0];cpuData=cpuLinks=cpuX=cpuY=cpuR=linkCandidates=pointerBuffer=null;pointerLinks=[];last=0;near=0;hovered=false;previousRender=null;mx=my=targetX=targetY=-1;drawAvg=0;
  }
  const vertex=`
   attribute vec2 aBase;attribute vec4 aDynamics;attribute float aFreqY;
@@ -48,6 +48,12 @@
   const c=document.createElement('canvas');c.className='bk-stats-map-motion';c.setAttribute('aria-hidden','true');
   c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);return c;
  }
+ function bindVertices(buf){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  for(const [name,size,offset] of [['aBase',2,0],['aDynamics',4,8],['aFreqY',1,24]]){
+   const loc=gl.getAttribLocation(program,name);if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
+  }
+ }
  function buildGpu(data,links,rgba){
   if(disabledGpu)return false;
   gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:false,stencil:false,preserveDrawingBuffer:false})||
@@ -60,10 +66,9 @@
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);program=null;disabledGpu=true;gl=null;return false}
   gl.useProgram(program);uniforms={};for(const name of ['uViewport','uPointer','uTime','uHover','uDpr','uPoint','uAlpha'])uniforms[name]=gl.getUniformLocation(program,name);
   const vbuf=gl.createBuffer();buffers.push(vbuf);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
-  for(const [name,size,offset] of [['aBase',2,0],['aDynamics',4,8],['aFreqY',1,24]]){
-   const loc=gl.getAttribLocation(program,name);if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
-  }
+  bindVertices(vbuf);
   for(let g=0;g<6;g++){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,links[g],gl.DYNAMIC_DRAW);}
+  pointerBuffer=gl.createBuffer();buffers.push(pointerBuffer);
   gl.clearColor(rgba[0]/255,rgba[1]/255,rgba[2]/255,1);
   gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform2f(uniforms.uViewport,w,h);gl.uniform1f(uniforms.uDpr,dpr);framePeriod=period;return true;
@@ -128,6 +133,8 @@
   for(let g=0;g<6;g++){const arr=cpuLinks[g],count=edgeCounts[g];ctx.strokeStyle='rgba(67,101,160,'+opacity[g]+')';
    for(let offset=0;offset<count;offset+=64){ctx.beginPath();for(let k=offset;k<Math.min(offset+64,count);k+=2){const a=arr[k],b=arr[k+1];ctx.moveTo(cpuX[a],cpuY[a]);ctx.lineTo(cpuX[b],cpuY[b]);}ctx.stroke();}
   }
+  // Fine pointer links are drawn independently of normal local connections.
+  if(pointerLinks.length){ctx.lineWidth=.55;for(const {j,d2} of pointerLinks){const a=.62*near*Math.max(.22,1-Math.sqrt(d2)/135);ctx.strokeStyle='rgba(67,101,160,'+a+')';ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(cpuX[j],cpuY[j]);ctx.stroke();}}
   ctx.fillStyle='#4365a0';let n=0;ctx.beginPath();for(let j=0;j<nodeCount;j++){const x=cpuX[j],y=cpuY[j],r=cpuR[j];if(x<-5||x>w+5)continue;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);if(++n===32){ctx.fill();ctx.beginPath();n=0;}}if(n)ctx.fill();
  }
  function render(time){
@@ -138,6 +145,14 @@
   if(hovered){if(mx<0||near<.008){mx=targetX;my=targetY;}else{mx+=(targetX-mx)*pointerEase;my+=(targetY-my)*pointerEase;}}
   near+=(Number(hovered)-near)*ease;
   const start=performance.now();updatePositions(simTime);
+  pointerLinks=[];
+  if(near>.012&&mx>=0){
+   // Existing points only, with at most seven light lines to the eased pointer.
+   const max=105*105;
+   for(let j=0;j<nodeCount;j++){const dx=cpuX[j]-mx,dy=cpuY[j]-my,d2=dx*dx+dy*dy;if(d2>max)continue;
+    const item={j,d2};let k=pointerLinks.length;while(k>0&&pointerLinks[k-1].d2>d2)k--;if(k<7){pointerLinks.splice(k,0,item);if(pointerLinks.length>7)pointerLinks.pop();}
+   }
+  }
   if(ctx){
    renderCpu();drawAvg=drawAvg?drawAvg*.85+(performance.now()-start)*.15:performance.now()-start;
    framePeriod=1000/(drawAvg>27?11:drawAvg>18?14:18);return;
@@ -146,6 +161,11 @@
   gl.uniform1f(uniforms.uTime,simTime*.001);gl.uniform2f(uniforms.uPointer,mx,my);gl.uniform1f(uniforms.uHover,near);
   gl.uniform1f(uniforms.uPoint,0);
   for(let g=0;g<6;g++){if(!edgeCounts[g])continue;gl.uniform1f(uniforms.uAlpha,[.075,.14,.21,.28,.35,.42][g]);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[g+1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,cpuLinks[g].subarray(0,edgeCounts[g]),gl.DYNAMIC_DRAW);gl.drawElements(gl.LINES,edgeCounts[g],gl.UNSIGNED_SHORT,0);}
+  if(pointerLinks.length&&pointerBuffer){
+   // Use already calculated positions; disable the shader's second displacement for these endpoints.
+   const v=[];for(const {j} of pointerLinks)v.push(mx,my,0,0,0,0,0,cpuX[j],cpuY[j],0,0,0,0,0);
+   bindVertices(pointerBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.DYNAMIC_DRAW);gl.uniform1f(uniforms.uHover,0);gl.uniform1f(uniforms.uAlpha,.40*near);gl.drawArrays(gl.LINES,0,v.length/7);bindVertices(buffers[0]);gl.uniform1f(uniforms.uHover,near);
+  }
   gl.uniform1f(uniforms.uPoint,1);gl.uniform1f(uniforms.uAlpha,1);gl.drawArrays(gl.POINTS,0,nodeCount);
  }
  function tick(time){
