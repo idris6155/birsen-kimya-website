@@ -7,6 +7,24 @@ const SHELLS={"tr":"<section class=\"bk-global-v7 gr-v7\" aria-labelledby=\"g7-h
  const VIEWS={world:[407,11,1170,536],near:[779,66,675,320],south:[430,218,540,325]};
  const prefers=matchMedia('(prefers-reduced-motion: reduce)');
  const mounted=new Map();
+ // Precompute the straight segments once; the approved nine routes are M/L paths.
+ function routeMetric(path){
+  const d=path.getAttribute('d')||'';
+  const points=[...d.matchAll(/([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)];
+  if(points.length<2||points[0][1]!=='M'||points.slice(1).some(p=>p[1]!=='L')||d.replace(/[ML]\s*-?\d+(?:\.\d+)?\s+-?\d+(?:\.\d+)?/g,'').trim())return null;
+  let total=0,x=Number(points[0][2]),y=Number(points[0][3]);const segments=[];
+  for(const p of points.slice(1)){
+   const nx=Number(p[2]),ny=Number(p[3]),dx=nx-x,dy=ny-y,len=Math.hypot(dx,dy);
+   if(len){segments.push({x,y,dx,dy,len,end:total+=len});}
+   x=nx;y=ny;
+  }
+  if(!total)return null;
+  return {total,at(distance){const d=Math.max(0,Math.min(total,distance));let lo=0,hi=segments.length-1;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(segments[mid].end<d)lo=mid+1;else hi=mid}
+   const v=segments[lo],f=(d-(v.end-v.len))/v.len;return {x:v.x+v.dx*f,y:v.y+v.dy*f};
+  }};
+ }
+
  function language(page){const code=page?.lang||'tr';return Object.hasOwn(SHELLS,code)?code:'tr'}
  function svgMarkup(lang){return MAP_TEMPLATE.replaceAll('@@LANG@@',lang).replace(/@@TXT(\d+)@@/g,(_,n)=>MAP_TEXT[lang][Number(n)])}
  // Route-loader mounts localized screens asynchronously. Always scope to the homepage and
@@ -69,8 +87,8 @@ const SHELLS={"tr":"<section class=\"bk-global-v7 gr-v7\" aria-labelledby=\"g7-h
   if('ResizeObserver'in window){resize=new ResizeObserver(positionLabel);resize.observe(figure)}else window.addEventListener('resize',positionLabel);
   function locate(v,t,stat=false){
    try{
-    if(!v.path||!(v.len>0)){v.path=svg.querySelector('#'+v.node.dataset.path);if(!v.path)return;v.len=v.path.getTotalLength();if(!(v.len>0))return;}
-    const f=stat?v.phase:((v.phase+t/v.duration)%1),p=v.path.getPointAtLength(f*v.len),q=v.path.getPointAtLength(Math.min(v.len,f*v.len+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
+    if(!v.path||!(v.len>0)){v.path=svg.querySelector('#'+v.node.dataset.path);if(!v.path)return;v.metric=routeMetric(v.path);v.len=v.metric?.total||v.path.getTotalLength();if(!(v.len>0))return;}
+    const f=stat?v.phase:((v.phase+t/v.duration)%1),p=v.metric?v.metric.at(f*v.len):v.path.getPointAtLength(f*v.len),q=v.metric?v.metric.at(Math.min(v.len,f*v.len+2)):v.path.getPointAtLength(Math.min(v.len,f*v.len+2)),a=Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI;
     const scale=Math.max(.40,Math.min(1.05,.83*zoomScale));
     v.node.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+a.toFixed(1)+') scale('+scale.toFixed(2)+')');
     v.node.style.opacity=stat?'1':String(Math.min(1,f/.045,(1-f)/.045));
@@ -99,12 +117,26 @@ const SHELLS={"tr":"<section class=\"bk-global-v7 gr-v7\" aria-labelledby=\"g7-h
   }
   views.forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   pause.addEventListener('click',()=>{paused=!paused;sync()});
-  if('IntersectionObserver'in window){intersection=new IntersectionObserver(entries=>{onscreen=entries[0].isIntersecting;sync()},{threshold:.08});intersection.observe(s)}else{onscreen=true;}
+  if('IntersectionObserver'in window){intersection=new IntersectionObserver(entries=>{onscreen=entries[0].isIntersecting;sync()},{threshold:.08});intersection.observe(figure)}else{onscreen=true;}
   document.addEventListener('visibilitychange',sync);if(prefers.addEventListener)prefers.addEventListener('change',sync);
   focusablePoints();setSelection('');vehicles.forEach(v=>locate(v,0,true));sync();
   mounted.set(s,()=>{dead=true;if(raf)cancelAnimationFrame(raf);if(zoomRaf)cancelAnimationFrame(zoomRaf);intersection?.disconnect();resize?.disconnect();window.removeEventListener('resize',positionLabel);document.removeEventListener('visibilitychange',sync);if(prefers.removeEventListener)prefers.removeEventListener('change',sync);});
  }
+ const visibleCerts=new Map();
+ const certVisibility='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const entry of entries){visibleCerts.set(entry.target,entry.isIntersecting);entry.target.dataset.bkMotionAway=String(!entry.isIntersecting||document.hidden)}
+ }):null;
+ function refreshCerts(){
+  if(!certVisibility)return;
+  for(const [strip] of visibleCerts)if(!strip.isConnected){certVisibility.unobserve(strip);visibleCerts.delete(strip)}
+  document.querySelectorAll('.screen[data-corp-page="home"] .bk-cert-strip').forEach(strip=>{
+   if(visibleCerts.has(strip))return;
+   visibleCerts.set(strip,false);strip.dataset.bkMotionAway='true';certVisibility.observe(strip);
+  });
+ }
+ document.addEventListener('visibilitychange',()=>{for(const [strip,visible] of visibleCerts)strip.dataset.bkMotionAway=String(!visible||document.hidden)});
  function refresh(){
+  refreshCerts();
   for(const [s,cleanup] of mounted){if(!s.isConnected){cleanup();mounted.delete(s)}}
   document.querySelectorAll('.screen[data-corp-page="home"]').forEach(page=>{
    let section=page.querySelector('.corp-main > :is(.bk-global,.bk-global-v7,.bk-global-v7-legacy)');if(!section)return;
@@ -121,7 +153,7 @@ const SHELLS={"tr":"<section class=\"bk-global-v7 gr-v7\" aria-labelledby=\"g7-h
  let queued=false;
  function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;refresh()})}
  const observer=new MutationObserver(records=>{
-  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('.screen,main,.bk-global,.bk-global-v7,.bk-global-v7-legacy')||n.querySelector('.screen[data-corp-page="home"],.bk-global,.bk-global-v7,.bk-global-v7-legacy')))))schedule();
+  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches('.screen,main,.bk-global,.bk-global-v7,.bk-global-v7-legacy,.bk-cert-strip')||n.querySelector('.screen[data-corp-page="home"],.bk-global,.bk-global-v7,.bk-global-v7-legacy,.bk-cert-strip')))))schedule();
  });
  observer.observe(document.body,{subtree:true,childList:true});
  window.addEventListener('hashchange',schedule);

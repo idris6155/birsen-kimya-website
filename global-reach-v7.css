@@ -104,3 +104,6 @@ html body .screen[dir="rtl"] .gr-v7 .g7-eyebrow,html body .screen[dir="rtl"] .gr
 .gr-v7 .g7-pin-label{position:absolute;z-index:3;display:block;box-sizing:border-box;max-width:calc(100% - 18px);pointer-events:none;overflow-wrap:anywhere;text-align:center;font:650 clamp(11px,1.1vw,14px)/1.3 Arial,sans-serif;letter-spacing:.015em;color:#ecfff8;background:#0b2f45f4;border:1px solid #99f4d8;border-radius:4px;padding:6px 10px;box-shadow:0 0 16px #8ff9d84c,0 5px 15px #0006;white-space:normal}
 .gr-v7 .g7-pin-label[hidden]{display:none!important}
 html body .screen[dir="rtl"] .gr-v7 .g7-pin-label{letter-spacing:0}
+
+/* Suspend the ribbon offscreen only; its existing pause, focus and hover behavior stays in force. */
+.bk-cert-strip[data-bk-motion-away=true] .bk-cert-strip-track{animation-play-state:paused!important}
