@@ -285,17 +285,40 @@ const media=[
       "Exhibition visit – group photograph",
       "زيارة المعرض – صورة جماعية"
     ]
-  }
+  },
+{
+  "event": "nigeria26",
+  "path": "assets/fair-archive/nigeria-2026-group.webp",
+  "w": 1024,
+  "h": 768,
+  "labels": [
+    "Fuar katılımcılarıyla bir arada",
+    "With exhibition attendees",
+    "مع المشاركين في المعرض"
+  ]
+},
+{
+  "event": "nigeria26",
+  "path": "assets/fair-archive/nigeria-2026-visitors.webp",
+  "w": 1200,
+  "h": 1600,
+  "labels": [
+    "Fuar ziyareti – sektör temsilcileriyle buluşma",
+    "Exhibition visit – meeting with industry representatives",
+    "زيارة المعرض – لقاء ممثلي القطاع"
+  ]
+}
 ];
 const labels={
- tr:{title:'Haberler ve Etkinlikler',kicker:'Uluslararası buluşmalar',sub:'Gerçek fuar fotoğrafları ve kurumsal video arşivimiz.',homeSub:'Dünyanın farklı bölgelerinde gerçekleşen fuar buluşmalarımızdan seçilmiş kareler.',all:'Tümü',archive:'Tüm arşivi incele',photo:'Fotoğraflar',prev:'Önceki',next:'Sonraki',pause:'Duraklat',play:'Devam et',close:'Kapat',count:'kare',future:'Fuar takvimi',pending:'Fotoğraf eşleştirmesi bekleyen kayıtlar',ghana:'Gana ziyareti — fuar değil',noPhoto:'Bu ziyaret için yayımlanabilir fotoğraf henüz eşleştirilmedi.',more:'Etkinlik arşivi: VIV MEA 2023 • MEP Riyadh 2024 • Nigeria Poultry Show 2026. Fotoğraf eşleştirmesi bekliyor.',upcoming:'VIV MEA 2027 · Abu Dabi, BAE',date:'23–25 Kasım 2027 · ADNEC',disclaimer:'Arşiv fotoğrafları gerçek etkinlik kayıtlarından seçilmiştir. Görüntülerdeki kişiler ticari ilişki veya satış iddiası değildir.'},
- en:{title:'News & events',kicker:'International meetings',sub:'Authentic exhibition photographs and our corporate video archive.',homeSub:'Selected moments from industry exhibitions around the world.',all:'All',archive:'View the full archive',photo:'Photographs',prev:'Previous',next:'Next',pause:'Pause',play:'Resume',close:'Close',count:'photos',future:'Exhibition calendar',pending:'Archive entries awaiting photo verification',ghana:'Ghana visit — not an exhibition',noPhoto:'A publishable photograph has not yet been matched to this visit.',more:'Archive: VIV MEA 2023 • MEP Riyadh 2024 • Nigeria Poultry Show 2026. Photograph matching pending.',upcoming:'VIV MEA 2027 · Abu Dhabi, UAE',date:'23–25 November 2027 · ADNEC',disclaimer:'Authentic photographs selected from the event archive. People pictured do not imply a commercial relationship or sale.'},
- ar:{title:'الأخبار والفعاليات',kicker:'لقاءات دولية',sub:'صور حقيقية للمعارض وأرشيف مقاطع الفيديو للشركة.',homeSub:'لقطات مختارة من معارض القطاع حول العالم.',all:'الكل',archive:'عرض الأرشيف الكامل',photo:'الصور',prev:'السابق',next:'التالي',pause:'إيقاف مؤقت',play:'استئناف',close:'إغلاق',count:'صور',future:'تقويم المعارض',pending:'سجلات بانتظار مطابقة الصور',ghana:'زيارة غانا — ليست معرضاً',noPhoto:'لم تتم مطابقة صورة قابلة للنشر مع هذه الزيارة حتى الآن.',more:'الأرشيف: VIV MEA 2023 • MEP الرياض 2024 • Nigeria Poultry Show 2026. مطابقة الصور قيد التحقق.',upcoming:'VIV MEA 2027 · أبوظبي، الإمارات',date:'23–25 نوفمبر 2027 · أدنيك',disclaimer:'صور حقيقية مختارة من أرشيف الفعاليات. وجود الأشخاص في الصور لا يعني وجود علاقة تجارية أو عملية بيع.'}};
+ tr:{title:'Haberler ve Etkinlikler',kicker:'Uluslararası buluşmalar',sub:'Gerçek fuar fotoğrafları ve kurumsal video arşivimiz.',homeSub:'Dünyanın farklı bölgelerinde gerçekleşen fuar buluşmalarımızdan seçilmiş kareler.',all:'Tümü',archive:'Tüm arşivi incele',photo:'Fotoğraflar',prev:'Önceki',next:'Sonraki',pause:'Duraklat',play:'Devam et',close:'Kapat',count:'kare',future:'Fuar takvimi',pending:'Fotoğraf eşleştirmesi bekleyen kayıtlar',ghana:'Gana ziyareti — fuar değil',noPhoto:'Bu ziyaret için yayımlanabilir fotoğraf henüz eşleştirilmedi.',more:'Etkinlik arşivi: VIV MEA 2023 • MEP Riyadh 2024. Fotoğraf eşleştirmesi bekliyor.',upcoming:'VIV MEA 2027 · Abu Dabi, BAE',date:'23–25 Kasım 2027 · ADNEC',disclaimer:'Arşiv fotoğrafları gerçek etkinlik kayıtlarından seçilmiştir. Görüntülerdeki kişiler ticari ilişki veya satış iddiası değildir.'},
+ en:{title:'News & events',kicker:'International meetings',sub:'Authentic exhibition photographs and our corporate video archive.',homeSub:'Selected moments from industry exhibitions around the world.',all:'All',archive:'View the full archive',photo:'Photographs',prev:'Previous',next:'Next',pause:'Pause',play:'Resume',close:'Close',count:'photos',future:'Exhibition calendar',pending:'Archive entries awaiting photo verification',ghana:'Ghana visit — not an exhibition',noPhoto:'A publishable photograph has not yet been matched to this visit.',more:'Archive: VIV MEA 2023 • MEP Riyadh 2024. Photograph matching pending.',upcoming:'VIV MEA 2027 · Abu Dhabi, UAE',date:'23–25 November 2027 · ADNEC',disclaimer:'Authentic photographs selected from the event archive. People pictured do not imply a commercial relationship or sale.'},
+ ar:{title:'الأخبار والفعاليات',kicker:'لقاءات دولية',sub:'صور حقيقية للمعارض وأرشيف مقاطع الفيديو للشركة.',homeSub:'لقطات مختارة من معارض القطاع حول العالم.',all:'الكل',archive:'عرض الأرشيف الكامل',photo:'الصور',prev:'السابق',next:'التالي',pause:'إيقاف مؤقت',play:'استئناف',close:'إغلاق',count:'صور',future:'تقويم المعارض',pending:'سجلات بانتظار مطابقة الصور',ghana:'زيارة غانا — ليست معرضاً',noPhoto:'لم تتم مطابقة صورة قابلة للنشر مع هذه الزيارة حتى الآن.',more:'الأرشيف: VIV MEA 2023 • MEP الرياض 2024. مطابقة الصور قيد التحقق.',upcoming:'VIV MEA 2027 · أبوظبي، الإمارات',date:'23–25 نوفمبر 2027 · أدنيك',disclaimer:'صور حقيقية مختارة من أرشيف الفعاليات. وجود الأشخاص في الصور لا يعني وجود علاقة تجارية أو عملية بيع.'}};
 const events={
  ghana:{title:'Ghana visit',localTitle:['Gana ziyareti','Ghana visit','زيارة غانا'],where:['Gana','Ghana','غانا'],when:['2025','2025','2025']},
  rwanda:{title:'VIV Africa 2026',where:['Ruanda · Kigali','Rwanda · Kigali','رواندا · كيغالي'],when:['7–8 Ekim 2026','7–8 October 2026','7–8 أكتوبر 2026']},
  uganda:{title:'Agro & Poultry Africa 2025',where:['Uganda · Kampala','Uganda · Kampala','أوغندا · كمبالا'],when:['Mayıs 2025','May 2025','مايو 2025']},
  turkiye:{title:'VIV Select Türkiye 2025',where:['Türkiye · İstanbul','Türkiye · Istanbul','تركيا · إسطنبول'],when:['24–26 Nisan 2025','24–26 April 2025','24–26 أبريل 2025']},
+ nigeria26:{title:'Nigeria Poultry Show 2026',where:['Nijerya · Abeokuta','Nigeria · Abeokuta','نيجيريا · أبيوكوتا'],when:['3–5 Kasım 2026','3–5 November 2026','3–5 نوفمبر 2026']},
  nigeria24:{title:'Nigeria Poultry Show 2024',where:['Nijerya · Abeokuta','Nigeria · Abeokuta','نيجيريا · أبيوكوتا'],when:['5–7 Kasım 2024','5–7 November 2024','5–7 نوفمبر 2024']},
  iraq:{title:'Agro Pack Iraq 2023',where:['Irak','Iraq','العراق'],when:['2023','2023','2023']}
 };
@@ -309,10 +332,10 @@ const langIndex=lang=>({tr:0,en:1,ar:2}[lang]??0);
 const routeId=lang=>({tr:'sayfa-basinda-biz',en:'sayfa-en--basinda-biz',ar:'sayfa-ar--basinda-biz'}[lang]||'sayfa-basinda-biz');
 const motionReduced=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cleanup=()=>{},active=null;
-const ribbonMedia=[0,3,6,8,12,16,5,18,10,14,15,19].map(i=>media[i]);
-const editorialMedia=[21,1,2,4,7,9,11,13,17,20,22,23,24,25].map(i=>media[i]);
+const ribbonMedia=[26,0,3,6,8,12,16,5,18,10,14,15,19].map(i=>media[i]);
+const editorialMedia=[27,21,1,2,4,7,9,11,13,17,20,22,23,24,25].map(i=>media[i]);
 const eventTitle=(x,i)=>events[x.event].localTitle?.[i]||events[x.event].title;
-const focalPoints={"rwanda-handshake-2": [50, 22], "rwanda-technical-talk": [50, 28], "uganda-booth-group": [50, 18], "turkiye-booth": [50, 50], "nigeria-booth-talk": [50, 24], "nigeria-meeting": [50, 50], "iraq-booth-talk": [50, 50], "rwanda-booth-visitors": [50, 18], "turkiye-fair-visitors": [50, 50], "ghana-visit": [50, 50], "rwanda-booth-encounter": [50, 22], "rwanda-seated-discussion": [50, 36], "nigeria-exhibition-visit": [50, 40], "nigeria-booth-visit": [50, 22]};
+const focalPoints={"nigeria-2026-visitors":[50,20],"rwanda-handshake-2": [50, 22], "rwanda-technical-talk": [50, 28], "uganda-booth-group": [50, 18], "turkiye-booth": [50, 50], "nigeria-booth-talk": [50, 24], "nigeria-meeting": [50, 50], "iraq-booth-talk": [50, 50], "rwanda-booth-visitors": [50, 18], "turkiye-fair-visitors": [50, 50], "ghana-visit": [50, 50], "rwanda-booth-encounter": [50, 22], "rwanda-seated-discussion": [50, 36], "nigeria-exhibition-visit": [50, 40], "nigeria-booth-visit": [50, 22]};
 function editorialImage(x,i){const img=image(x,i),key=x.path.split('/').pop().replace(/\.webp$/,'');const f=focalPoints[key]||[50,50];img.style.objectPosition=f[0]+'% '+f[1]+'%';return img}
 const ordered=()=>ribbonMedia;
 function bindRibbon(root,lang){
