@@ -9,19 +9,20 @@
  const MAP_W=1600,MAP_H=798,period=1000/24;
  const pointer=matchMedia('(hover: hover) and (pointer: fine)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let active=null,canvas=null,gl=null,program=null,buffers=[],uniforms=null,nodeCount=0,edgeCounts=[0,0],w=0,h=0,dpr=1,disabledGpu=false;
+ let active=null,canvas=null,gl=null,ctx=null,program=null,buffers=[],uniforms=null,nodeCount=0,edgeCounts=[0,0],w=0,h=0,dpr=1,disabledGpu=false;
+ let cpuData=null,cpuLinks=null,cpuX=null,cpuY=null,cpuR=null,paintColor='#f7f4ef',framePeriod=period,drawAvg=0;
  let frame=0,last=0,scrollTimer=0,scrolling=false,scanQueued=false;
  let mx=-1,my=-1,near=0,hovered=false;
  const visibleSections=new Set(),observed=new WeakSet();
  const editing=()=>document.body?.matches('.bk-tools,.bk-pick,.bk-admin-mode');
- const allowed=()=>!disabledGpu&&pointer.matches&&!reduced.matches&&!document.hidden&&!editing();
+ const allowed=()=>pointer.matches&&!reduced.matches&&!document.hidden&&!editing();
  const inView=e=>{let r=e.getBoundingClientRect();return !!(r.width&&r.height&&r.bottom>0&&r.top<innerHeight)};
  function stopFrame(){if(frame)cancelAnimationFrame(frame);frame=0;}
  function reset(){
   stopFrame();
   if(gl){for(const buf of buffers)gl.deleteBuffer(buf);if(program)gl.deleteProgram(program);}
   if(canvas)canvas.remove();
-  active=canvas=gl=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0];last=0;near=0;hovered=false;
+  active=canvas=gl=ctx=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0];cpuData=cpuLinks=cpuX=cpuY=cpuR=null;last=0;near=0;hovered=false;drawAvg=0;
  }
  const vertex=`
   attribute vec2 aBase;attribute vec4 aDynamics;attribute float aFreqY;
@@ -43,25 +44,36 @@
    gl_FragColor=vec4(.263,.396,.627,a);
   }`;
  function makeShader(kind,source){const sh=gl.createShader(kind);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);return null}return sh;}
+ function createLayer(){
+  const c=document.createElement('canvas');c.className='bk-stats-map-motion';c.setAttribute('aria-hidden','true');
+  c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);return c;
+ }
+ function buildGpu(data,links,rgba){
+  if(disabledGpu)return false;
+  gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:false,stencil:false,preserveDrawingBuffer:false})||
+     canvas.getContext('experimental-webgl',{alpha:false,antialias:true,depth:false,stencil:false});
+  if(!gl){disabledGpu=true;return false;}
+  const vs=makeShader(gl.VERTEX_SHADER,vertex),fs=makeShader(gl.FRAGMENT_SHADER,fragment);
+  if(!vs||!fs){if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);disabledGpu=true;gl=null;return false}
+  program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+  gl.deleteShader(vs);gl.deleteShader(fs);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);program=null;disabledGpu=true;gl=null;return false}
+  gl.useProgram(program);uniforms={};for(const name of ['uViewport','uPointer','uTime','uHover','uDpr','uPoint','uAlpha'])uniforms[name]=gl.getUniformLocation(program,name);
+  const vbuf=gl.createBuffer();buffers.push(vbuf);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  for(const [name,size,offset] of [['aBase',2,0],['aDynamics',4,8],['aFreqY',1,24]]){
+   const loc=gl.getAttribLocation(program,name);if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
+  }
+  for(let g=0;g<2;g++){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,links[g],gl.STATIC_DRAW);edgeCounts[g]=links[g].length;}
+  gl.clearColor(rgba[0]/255,rgba[1]/255,rgba[2]/255,1);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform2f(uniforms.uViewport,w,h);gl.uniform1f(uniforms.uDpr,dpr);framePeriod=period;return true;
+ }
  function setup(section){
   reset();if(!allowed()||!section?.isConnected||!inView(section))return false;
   const style=getComputedStyle(section);if(!style.backgroundImage.includes('corporate-world-map.webp'))return false;
   w=section.clientWidth;h=section.clientHeight;if(!w||!h)return false;
-  dpr=Math.min(devicePixelRatio||1,1.5);canvas=document.createElement('canvas');
-  canvas.className='bk-stats-map-motion';canvas.setAttribute('aria-hidden','true');
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-  // GPU renders the real particle geometry in three draw calls. Static bitmap stays as
-  // the safe fallback for unavailable acceleration, reduced motion or touch devices.
-  gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:false,stencil:false,preserveDrawingBuffer:false})||
-     canvas.getContext('experimental-webgl',{alpha:false,antialias:true,depth:false,stencil:false});
-  if(!gl){disabledGpu=true;reset();return false;}
-  const vs=makeShader(gl.VERTEX_SHADER,vertex),fs=makeShader(gl.FRAGMENT_SHADER,fragment);
-  if(!vs||!fs){disabledGpu=true;if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs);reset();return false}
-  program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
-  gl.deleteShader(vs);gl.deleteShader(fs);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){disabledGpu=true;reset();return false}
-  gl.useProgram(program);uniforms={};
-  for(const name of ['uViewport','uPointer','uTime','uHover','uDpr','uPoint','uAlpha'])uniforms[name]=gl.getUniformLocation(program,name);
+  paintColor=style.backgroundColor;
+  dpr=Math.min(devicePixelRatio||1,1.5);canvas=createLayer();
   const scale=h/MAP_H,tile=MAP_W*scale,origin=(w-tile)/2,N=pts.length/3;
   const data=[],links=[[],[]],baseXs=[];
   for(let t=Math.floor(-origin/tile);t<Math.ceil((w-origin)/tile);t++){
@@ -78,20 +90,39 @@
    }
   }
   nodeCount=baseXs.length;if(nodeCount>65535){reset();return false}
-  const vbuf=gl.createBuffer();buffers.push(vbuf);gl.bindBuffer(gl.ARRAY_BUFFER,vbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
-  for(const [name,size,offset] of [['aBase',2,0],['aDynamics',4,8],['aFreqY',1,24]]){
-   const loc=gl.getAttribLocation(program,name);if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
+  const vdata=new Float32Array(data),indices=links.map(x=>new Uint16Array(x)),rgba=style.backgroundColor.match(/[d.]+/g)?.map(Number)||[247,244,239];
+  if(!buildGpu(vdata,indices,rgba)){
+   // The same real particle network also works in browsers without WebGL.
+   // Use small batches to avoid slow rasterization of huge overlapping paths.
+   canvas=createLayer();ctx=canvas.getContext('2d',{alpha:false});if(!ctx){reset();return false;}
+   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+   cpuData=vdata;cpuLinks=indices;cpuX=new Float32Array(nodeCount);cpuY=new Float32Array(nodeCount);cpuR=new Float32Array(nodeCount);
+   framePeriod=1000/18;
   }
-  for(let g=0;g<2;g++){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(links[g]),gl.STATIC_DRAW);edgeCounts[g]=links[g].length;}
-  const rgba=style.backgroundColor.match(/[d.]+/g)?.map(Number)||[247,244,239];gl.clearColor(rgba[0]/255,rgba[1]/255,rgba[2]/255,1);
-  gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.uniform2f(uniforms.uViewport,w,h);gl.uniform1f(uniforms.uDpr,dpr);
   active=section;section.append(canvas); // Existing editor child paths remain fixed.
-  canvas.addEventListener('webglcontextlost',()=>{if(active===section){disabledGpu=true;reset()}},{once:true});
+  if(gl)canvas.addEventListener('webglcontextlost',()=>{if(active===section){disabledGpu=true;reset();scan();}},{once:true});
   render(performance.now());return true;
+ }
+ function renderCpu(time){
+  const t=time*.001;
+  for(let j=0,i=0;j<nodeCount;j++,i+=7){
+   const bx=cpuData[i],by=cpuData[i+1],r=cpuData[i+2],amp=cpuData[i+3],phase=cpuData[i+4],k1=cpuData[i+5],k2=cpuData[i+6];
+   let dx=amp*Math.sin(t*k1+phase),dy=amp*.78*Math.cos(t*k2+phase*1.37);
+   if(near>.008){const vx=mx-bx,vy=my-by,d2=vx*vx+vy*vy;if(d2<118*118&&d2>1){const d=Math.sqrt(d2),p=11*Math.pow(1-d/118,1.7)*near;dx+=vx/d*p;dy+=vy/d*p;}}
+   cpuX[j]=bx+dx;cpuY[j]=by+dy;cpuR[j]=r*(1+.095*Math.sin(t*.75+phase));
+  }
+  ctx.fillStyle=paintColor;ctx.fillRect(0,0,w,h);ctx.lineWidth=Math.max(.45,Math.min(.85,h/MAP_H*1.20));ctx.lineCap='butt';
+  for(let g=0;g<2;g++){const arr=cpuLinks[g];ctx.strokeStyle=g?'rgba(67,101,160,.45)':'rgba(67,101,160,.29)';
+   for(let offset=0;offset<arr.length;offset+=64){ctx.beginPath();for(let k=offset;k<Math.min(offset+64,arr.length);k+=2){const a=arr[k],b=arr[k+1];ctx.moveTo(cpuX[a],cpuY[a]);ctx.lineTo(cpuX[b],cpuY[b]);}ctx.stroke();}
+  }
+  ctx.fillStyle='#4365a0';let n=0;ctx.beginPath();for(let j=0;j<nodeCount;j++){const x=cpuX[j],y=cpuY[j],r=cpuR[j];if(x<-5||x>w+5)continue;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);if(++n===32){ctx.fill();ctx.beginPath();n=0;}}if(n)ctx.fill();
  }
  function render(time){
   near+=(Number(hovered)-near)*.16;
+  if(ctx){
+   const start=performance.now();renderCpu(time);drawAvg=drawAvg?drawAvg*.85+(performance.now()-start)*.15:performance.now()-start;
+   framePeriod=1000/(drawAvg>27?11:drawAvg>18?14:18);return;
+  }
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1f(uniforms.uTime,time*.001);gl.uniform2f(uniforms.uPointer,mx,my);gl.uniform1f(uniforms.uHover,near);
   gl.uniform1f(uniforms.uPoint,0);
@@ -100,9 +131,9 @@
  }
  function tick(time){
   frame=0;
-  if(!active||!active.isConnected||!gl||!allowed()||!inView(active)){reset();return;}
+  if(!active||!active.isConnected||(!gl&&!ctx)||!allowed()||!inView(active)){reset();return;}
   if(scrolling)return;
-  if(time-last>=period-1){last=time;render(time);}
+  if(time-last>=framePeriod-1){last=time;render(time);}
   frame=requestAnimationFrame(tick);
  }
  function resume(){if(active&&!scrolling&&!frame&&allowed()&&inView(active))frame=requestAnimationFrame(tick);}
