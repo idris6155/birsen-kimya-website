@@ -9,7 +9,7 @@ const BK_PUBLIC_ASSETS=["assets/01cccafc1930a62b5464.png","assets/0390ba7ebbff26
  function mount(){
   if(!document.body.classList.contains('bk-admin-mode')||!admin.querySelector('.v4-cloud-actions')||admin.querySelector('#v4-login'))return;
   const nav=admin.querySelector('#ad-navs');if(!nav||nav.querySelector('[data-site-health]'))return;
-  const b=n('button','Site Sağlığı','ad-nav');b.type='button';b.dataset.siteHealth='';b.onclick=run;nav.append(b)
+  const b=n('button',undefined,'ad-nav');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 20 6v6c0 4-3 7-8 9-5-2-8-5-8-9V6zM8 12l3 3 5-5"/></svg><span>Site Sağlığı</span>';b.type='button';b.dataset.siteHealth='';b.onclick=run;nav.append(b)
  }
  const observer=new MutationObserver(mount);observer.observe(admin,{childList:true,subtree:true});window.addEventListener('hashchange',mount);mount();
  async function run(){

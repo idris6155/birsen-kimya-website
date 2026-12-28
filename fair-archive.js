@@ -439,14 +439,14 @@ function refresh(){
  let p;try{if(typeof activePage==='function')p=activePage()}catch{}p=p||document.getElementById(location.hash.slice(1)||'sayfa-giris')||document.querySelector('.screen:not([hidden])');
  if(!p||p.id==='site-yonetim'||document.body.classList.contains('bk-admin-mode')){cleanup();active=null;return}
  const press=p.dataset.corpPage==='press';
- if(press){syncPressTitle(p);linkFutureCards(p)}
+ if(press){syncPressTitle(p);linkFutureCards(p);window.BK_GALLERY_VISIBILITY?.(p)}
  if(p===active&&(press?p.querySelector('.fa-film-marquee[data-fa-live="true"]')&&!p.querySelector('.bk-fair-home'):!p.querySelector('.bk-fair-home')))return;
  cleanup();active=p;p.querySelectorAll('.bk-fair-home').forEach(x=>x.remove());
  if(!press){cleanup=()=>{};return}
  const top=p.querySelector('.bk-fair-archive.fa-top .fa-film'),lower=p.querySelector('.bk-fair-archive.fa-editorial');
  if(top?.querySelector('.fa-film-edge')&&lower){
   const stop=bindRibbon(top,p.lang||'tr');cleanup=()=>{stop();const d=lower.querySelector('dialog.fa-viewer');if(d?.open)d.close()};
- }else {cleanup=archive(p);linkFutureCards(p)}
+ }else {cleanup=archive(p);linkFutureCards(p);window.BK_GALLERY_VISIBILITY?.(p)}
 }
 const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=10',document.baseURI).href;document.head.append(style)}
 function enforceTitle(){const id=location.hash.slice(1);if(!['sayfa-basinda-biz','sayfa-en--basinda-biz','sayfa-ar--basinda-biz'].includes(id))return;const page=document.getElementById(id);if(page)syncPressTitle(page)}
