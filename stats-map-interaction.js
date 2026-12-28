@@ -9,10 +9,10 @@
  const MAP_W=1600,MAP_H=798,period=1000/24;
  const pointer=matchMedia('(hover: hover) and (pointer: fine)');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let active=null,canvas=null,gl=null,ctx=null,program=null,buffers=[],uniforms=null,nodeCount=0,edgeCounts=[0,0,0,0],w=0,h=0,dpr=1,disabledGpu=false;
+ let active=null,canvas=null,gl=null,ctx=null,program=null,buffers=[],uniforms=null,nodeCount=0,edgeCounts=[0,0,0,0,0,0],w=0,h=0,dpr=1,disabledGpu=false;
  let cpuData=null,cpuLinks=null,cpuX=null,cpuY=null,cpuR=null,linkCandidates=null,linkDistance=0,paintColor='#f7f4ef',framePeriod=period,drawAvg=0;
  let frame=0,last=0,scrollTimer=0,scrolling=false,scanQueued=false;
- let mx=-1,my=-1,near=0,hovered=false;
+ let mx=-1,my=-1,targetX=-1,targetY=-1,near=0,hovered=false,simTime=0,previousRender=null;
  const visibleSections=new Set(),observed=new WeakSet();
  const editing=()=>document.body?.matches('.bk-tools,.bk-pick,.bk-admin-mode');
  const allowed=()=>pointer.matches&&!reduced.matches&&!document.hidden&&!editing();
@@ -22,7 +22,7 @@
   stopFrame();
   if(gl){for(const buf of buffers)gl.deleteBuffer(buf);if(program)gl.deleteProgram(program);}
   if(canvas)canvas.remove();
-  active=canvas=gl=ctx=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0,0,0];cpuData=cpuLinks=cpuX=cpuY=cpuR=linkCandidates=null;last=0;near=0;hovered=false;drawAvg=0;
+  active=canvas=gl=ctx=program=uniforms=null;buffers=[];nodeCount=0;edgeCounts=[0,0,0,0,0,0];cpuData=cpuLinks=cpuX=cpuY=cpuR=linkCandidates=null;last=0;near=0;hovered=false;previousRender=null;mx=my=targetX=targetY=-1;drawAvg=0;
  }
  const vertex=`
   attribute vec2 aBase;attribute vec4 aDynamics;attribute float aFreqY;
@@ -31,7 +31,7 @@
    float radius=aDynamics.x,amp=aDynamics.y,phase=aDynamics.z,k1=aDynamics.w;
    vec2 drift=vec2(amp*sin(uTime*k1+phase),amp*.78*cos(uTime*aFreqY+phase*1.37));
    vec2 delta=uPointer-aBase;float dist=length(delta);
-   if(dist>1.0&&dist<118.0)drift+=delta/dist*(11.0*pow(1.0-dist/118.0,1.7)*uHover);
+   if(dist>1.0&&dist<118.0)drift+=delta/dist*(7.0*pow(1.0-dist/118.0,1.7)*uHover);
    vec2 point=aBase+drift;
    gl_Position=vec4(2.0*point.x/uViewport.x-1.0,1.0-2.0*point.y/uViewport.y,0.0,1.0);
    gl_PointSize=max(1.0,2.0*radius*uDpr*(1.0+.095*sin(uTime*.75+phase)));
@@ -63,7 +63,7 @@
   for(const [name,size,offset] of [['aBase',2,0],['aDynamics',4,8],['aFreqY',1,24]]){
    const loc=gl.getAttribLocation(program,name);if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset);
   }
-  for(let g=0;g<4;g++){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,links[g],gl.DYNAMIC_DRAW);}
+  for(let g=0;g<6;g++){const b=gl.createBuffer();buffers.push(b);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,links[g],gl.DYNAMIC_DRAW);}
   gl.clearColor(rgba[0]/255,rgba[1]/255,rgba[2]/255,1);
   gl.viewport(0,0,canvas.width,canvas.height);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform2f(uniforms.uViewport,w,h);gl.uniform1f(uniforms.uDpr,dpr);framePeriod=period;return true;
@@ -90,8 +90,8 @@
    }
   }
   nodeCount=baseXs.length;if(nodeCount>65535){reset();return false}
-  const vdata=new Float32Array(data),indices=Array.from({length:4},()=>new Uint16Array(candidates.length)),rgba=style.backgroundColor.match(/[d.]+/g)?.map(Number)||[247,244,239];
-  cpuData=vdata;cpuLinks=indices;cpuX=new Float32Array(nodeCount);cpuY=new Float32Array(nodeCount);cpuR=new Float32Array(nodeCount);linkCandidates=new Uint16Array(candidates);linkDistance=Math.max(9,34*scale+1.5);
+  const vdata=new Float32Array(data),indices=Array.from({length:6},()=>new Uint16Array(candidates.length)),rgba=style.backgroundColor.match(/[d.]+/g)?.map(Number)||[247,244,239];
+  cpuData=vdata;cpuLinks=indices;cpuX=new Float32Array(nodeCount);cpuY=new Float32Array(nodeCount);cpuR=new Float32Array(nodeCount);linkCandidates=new Uint16Array(candidates);linkDistance=Math.max(10,38*scale+1.5);
   if(!buildGpu(vdata,indices,rgba)){
    // The same real particle network also works in browsers without WebGL.
    // Use small batches to avoid slow rasterization of huge overlapping paths.
@@ -108,39 +108,44 @@
   for(let j=0,i=0;j<nodeCount;j++,i+=7){
    const bx=cpuData[i],by=cpuData[i+1],r=cpuData[i+2],amp=cpuData[i+3],phase=cpuData[i+4],k1=cpuData[i+5],k2=cpuData[i+6];
    let dx=amp*Math.sin(t*k1+phase),dy=amp*.78*Math.cos(t*k2+phase*1.37);
-   if(near>.008){const vx=mx-bx,vy=my-by,d2=vx*vx+vy*vy;if(d2<118*118&&d2>1){const d=Math.sqrt(d2),p=11*Math.pow(1-d/118,1.7)*near;dx+=vx/d*p;dy+=vy/d*p;}}
+   if(near>.008){const vx=mx-bx,vy=my-by,d2=vx*vx+vy*vy;if(d2<118*118&&d2>1){const d=Math.sqrt(d2),p=7*Math.pow(1-d/118,1.7)*near;dx+=vx/d*p;dy+=vy/d*p;}}
    cpuX[j]=bx+dx;cpuY[j]=by+dy;cpuR[j]=r*(1+.095*Math.sin(t*.75+phase));
   }
-  // Fixed candidate graph; only nearby moved endpoints are connected. Four opacity
+  // Fixed candidate graph; only nearby moved endpoints are connected. Six opacity
   // bands keep the paths lightweight and soften appearance toward the distance limit.
   edgeCounts.fill(0);
   const limit2=linkDistance*linkDistance;
   for(let k=0;k<linkCandidates.length;k+=2){
    const a=linkCandidates[k],b=linkCandidates[k+1],dx=cpuX[a]-cpuX[b],dy=cpuY[a]-cpuY[b],d2=dx*dx+dy*dy;
    if(d2>=limit2)continue;
-   const strength=1-Math.sqrt(d2/limit2),g=Math.min(3,Math.floor(strength*4));
+   const strength=1-Math.sqrt(d2/limit2),g=Math.min(5,Math.floor(strength*6));
    const ix=edgeCounts[g];cpuLinks[g][ix]=a;cpuLinks[g][ix+1]=b;edgeCounts[g]+=2;
   }
  }
  function renderCpu(){
-  ctx.fillStyle=paintColor;ctx.fillRect(0,0,w,h);ctx.lineWidth=.42;ctx.lineCap='round';
-  const opacity=[.12,.24,.36,.49];
-  for(let g=0;g<4;g++){const arr=cpuLinks[g],count=edgeCounts[g];ctx.strokeStyle='rgba(67,101,160,'+opacity[g]+')';
+  ctx.fillStyle=paintColor;ctx.fillRect(0,0,w,h);ctx.lineWidth=.47;ctx.lineCap='round';
+  const opacity=[.10,.19,.28,.37,.46,.55];
+  for(let g=0;g<6;g++){const arr=cpuLinks[g],count=edgeCounts[g];ctx.strokeStyle='rgba(67,101,160,'+opacity[g]+')';
    for(let offset=0;offset<count;offset+=64){ctx.beginPath();for(let k=offset;k<Math.min(offset+64,count);k+=2){const a=arr[k],b=arr[k+1];ctx.moveTo(cpuX[a],cpuY[a]);ctx.lineTo(cpuX[b],cpuY[b]);}ctx.stroke();}
   }
   ctx.fillStyle='#4365a0';let n=0;ctx.beginPath();for(let j=0;j<nodeCount;j++){const x=cpuX[j],y=cpuY[j],r=cpuR[j];if(x<-5||x>w+5)continue;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);if(++n===32){ctx.fill();ctx.beginPath();n=0;}}if(n)ctx.fill();
  }
  function render(time){
-  near+=(Number(hovered)-near)*.16;
-  const start=performance.now();updatePositions(time);
+  // A bounded simulation clock keeps drift and pointer attraction calm, including after scrolling.
+  const dt=previousRender===null?0:Math.max(0,Math.min(70,time-previousRender));previousRender=time;
+  simTime+=dt*.29;
+  const ease=1-Math.exp(-dt/430),pointerEase=1-Math.exp(-dt/220);
+  if(hovered){if(mx<0||near<.008){mx=targetX;my=targetY;}else{mx+=(targetX-mx)*pointerEase;my+=(targetY-my)*pointerEase;}}
+  near+=(Number(hovered)-near)*ease;
+  const start=performance.now();updatePositions(simTime);
   if(ctx){
    renderCpu();drawAvg=drawAvg?drawAvg*.85+(performance.now()-start)*.15:performance.now()-start;
    framePeriod=1000/(drawAvg>27?11:drawAvg>18?14:18);return;
   }
   gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform1f(uniforms.uTime,time*.001);gl.uniform2f(uniforms.uPointer,mx,my);gl.uniform1f(uniforms.uHover,near);
+  gl.uniform1f(uniforms.uTime,simTime*.001);gl.uniform2f(uniforms.uPointer,mx,my);gl.uniform1f(uniforms.uHover,near);
   gl.uniform1f(uniforms.uPoint,0);
-  for(let g=0;g<4;g++){if(!edgeCounts[g])continue;gl.uniform1f(uniforms.uAlpha,[.075,.145,.22,.30][g]);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[g+1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,cpuLinks[g].subarray(0,edgeCounts[g]),gl.DYNAMIC_DRAW);gl.drawElements(gl.LINES,edgeCounts[g],gl.UNSIGNED_SHORT,0);}
+  for(let g=0;g<6;g++){if(!edgeCounts[g])continue;gl.uniform1f(uniforms.uAlpha,[.075,.14,.21,.28,.35,.42][g]);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[g+1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,cpuLinks[g].subarray(0,edgeCounts[g]),gl.DYNAMIC_DRAW);gl.drawElements(gl.LINES,edgeCounts[g],gl.UNSIGNED_SHORT,0);}
   gl.uniform1f(uniforms.uPoint,1);gl.uniform1f(uniforms.uAlpha,1);gl.drawArrays(gl.POINTS,0,nodeCount);
  }
  function tick(time){
@@ -171,7 +176,7 @@
  document.addEventListener('pointermove',e=>{
   if(!active||!allowed()||e.pointerType==='touch')return;
   const r=active.getBoundingClientRect(),hit=e.target.closest?.(selector)===active;
-  hovered=hit;if(hit){mx=(e.clientX-r.left)*w/r.width;my=(e.clientY-r.top)*h/r.height;}
+  hovered=hit;if(hit){targetX=(e.clientX-r.left)*w/r.width;targetY=(e.clientY-r.top)*h/r.height;}
  },{passive:true});
  document.addEventListener('pointerout',e=>{if(active&&(!e.relatedTarget||!active.contains(e.relatedTarget)))hovered=false;},{passive:true});
  document.addEventListener('pointercancel',()=>{hovered=false;},{passive:true});
