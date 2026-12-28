@@ -291,3 +291,10 @@ html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-pres
   padding:24px 12px 11px!important;
  }
 }
+
+/* The upper moving film strip is a scroll surface, not a photo viewer. */
+.bk-fair-archive.fa-top .fa-film-card,.bk-fair-archive.fa-top .fa-film-card *{cursor:grab;user-select:none;-webkit-user-drag:none}
+.bk-fair-archive.fa-top .fa-film-edge.fa-dragging,.bk-fair-archive.fa-top .fa-film-edge.fa-dragging *{cursor:grabbing!important}
+.bk-fair-archive.fa-top .fa-film-edge:hover .fa-film-track,.bk-fair-archive.fa-top .fa-film-edge:focus-within .fa-film-track{animation-play-state:running}
+.bk-fair-archive.fa-top .fa-static-pause:checked~.fa-film-marquee .fa-film-track{animation-play-state:paused}
+html body .screen[data-corp-page="press"] .corp-press-card .bk-press-load-error{position:absolute;inset-inline:8px;inset-block-end:8px;z-index:5;display:block;color:#fff;background:#143153ef;padding:10px;border-radius:5px;text-align:start;font-size:13px;line-height:1.35;pointer-events:none}

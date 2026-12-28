@@ -4,7 +4,7 @@ const url=id=>'https://www.youtube.com/watch?v='+id
 const el=(tag,cls='',label='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=label;return e}
 const dialog=el('dialog','bk-media'),close=el('button','bk-close','×'),content=el('div','bk-content')
 close.type='button';close.onclick=()=>dialog.close();dialog.append(close,content);document.body.append(dialog)
-dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren()}
+dialog.onclose=()=>{++mediaTicket;const local=content.querySelector('video.bk-local-film');if(local){local.pause();local.removeAttribute('src');local.load()}content.replaceChildren();const opener=pressVideoOpener;pressVideoOpener=null;if(opener?.isConnected&&!opener.closest('.screen')?.hidden)opener.focus({preventScroll:true})}
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 const wa=el('a','bk-chat');wa.href='https://wa.me/905424204906';wa.target='_blank';wa.rel='noopener noreferrer';wa.title=wa.ariaLabel='WhatsApp +90 542 420 49 06';document.body.append(wa)
 // Separate general WhatsApp and lazy product support; restore original placement if loading fails.
@@ -110,29 +110,42 @@ function videoIntent(e){
 }
 document.addEventListener('pointerover',videoIntent,{passive:true});
 document.addEventListener('focusin',videoIntent);
-document.addEventListener('click',async e=>{
- if(document.body.classList.contains('bk-pick')||e.defaultPrevented||e.ctrlKey||e.metaKey)return
- const a=e.target.closest('.screen a')
- if(!a)return
- const id=new URL(a.href).searchParams.get('v')
- if(a.hasAttribute('data-bk-local-video')&&['assets/fuar-8.mp4','assets/fuar-11-a.mp4','assets/fuar-11-b.mp4'].some(path=>a.href===new URL(path,document.baseURI).href)){
- e.preventDefault()
- const v=warmMedia&&warmMedia.src===a.href?warmMedia:el('video','bk-local-film');if(warmMedia&&warmMedia!==v){warmMedia.removeAttribute('src');warmMedia.load()}warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster=a.dataset.videoPoster||'assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;const page=a.closest('.screen')||activePage(),title=mediaVideoTitle(page,a);localizeMediaDialog(page,title);v.setAttribute('aria-label',title);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
- }else if(Object.values(films).includes(id)){
- e.preventDefault()
+let pressVideoOpener=null;
+function openSiteVideo(a,press=false){
+ if(!a)return false;
+ const id=new URL(a.href).searchParams.get('v');
+ const local=a.hasAttribute('data-bk-local-video')&&['assets/fuar-8.mp4','assets/fuar-11-a.mp4','assets/fuar-11-b.mp4'].some(path=>a.href===new URL(path,document.baseURI).href);
+ if(!local&&!Object.values(films).includes(id))return false;
+ if(press){pressVideoOpener=a;a.focus({preventScroll:true})}else pressVideoOpener=null;
+ if(local){
+ const v=warmMedia&&warmMedia.src===a.href?warmMedia:el('video','bk-local-film');if(warmMedia&&warmMedia!==v){warmMedia.removeAttribute('src');warmMedia.load()}warmMedia=null;v.controls=true;v.playsInline=true;v.preload='auto';v.poster=a.dataset.videoPoster||a.closest('.corp-press-card')?.querySelector('img')?.src||'assets/fuar-8.webp';if(v.src!==a.href)v.src=a.href;const page=a.closest('.screen')||activePage(),title=mediaVideoTitle(page,a);localizeMediaDialog(page,title);v.setAttribute('aria-label',title);content.replaceChildren(v);if(!dialog.open)dialog.showModal();v.play().catch(()=>{})
+ }else{
  warmVideoConnection();
  const page=a.closest('.screen')||activePage(),photo=a.closest('.corp-press-card')?.querySelector('img'),title=mediaVideoTitle(page,a,photo);
  localizeMediaDialog(page,title);
- const ticket=++mediaTicket,stage=el('div','bk-video-stage'),v=el('iframe'),link=el('a','bk-out',trLabel(page,['YouTube’da aç ↗','Open on YouTube ↗','افتح على يوتيوب ↗'])),cover=el('div','bk-video-cover'),poster=el('img'),message=el('span','bk-video-wait');
+ const ticket=++mediaTicket,stage=el('div','bk-video-stage'),v=el('iframe'),cover=el('div','bk-video-cover'),poster=el('img'),message=el('span','bk-video-wait');
  const label=trLabel(page,['Video yükleniyor…','Loading video…','جارٍ تحميل الفيديو…']);
  poster.src=photo?.currentSrc||photo?.src||'assets/film-factory-cover.webp';poster.alt='';cover.setAttribute('role','status');message.textContent=label;cover.append(poster,message);
  v.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';v.allowFullscreen=true;v.loading='eager';v.title=title;v.referrerPolicy='strict-origin-when-cross-origin';
  v.addEventListener('load',()=>{if(ticket===mediaTicket)cover.remove()},{once:true});
- v.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0';
- link.href=a.href;link.target='_blank';link.rel='noopener';stage.append(v,cover);content.replaceChildren(stage,link);if(!dialog.open)dialog.showModal();
- }else if(legalSlug(a)){
- e.preventDefault();await openLegal(a,legalSlug(a));
+ const embed=new URL('https://www.youtube-nocookie.com/embed/'+id);embed.searchParams.set('autoplay','1');embed.searchParams.set('playsinline','1');embed.searchParams.set('rel','0');embed.searchParams.set('origin',location.origin);
+ v.src=embed.href;stage.append(v,cover);
+ // The News & Events cards play in the site modal; no explicit off-site button.
+ if(press)content.replaceChildren(stage);
+ else{const link=el('a','bk-out',trLabel(page,['YouTube’da aç ↗','Open on YouTube ↗','افتح على يوتيوب ↗']));link.href=a.href;link.target='_blank';link.rel='noopener';content.replaceChildren(stage,link)}
+ if(!dialog.open)dialog.showModal();
  }
+ return true;
+}
+window.BK_PRESS_VIDEO={open:a=>openSiteVideo(a,true)};
+queueMicrotask(()=>document.dispatchEvent(new Event('bk:press-video-ready')));
+document.addEventListener('click',async e=>{
+ if(document.body.classList.contains('bk-pick')||e.defaultPrevented||e.ctrlKey||e.metaKey)return
+ const card=e.target.closest('.screen[data-corp-page="press"] .corp-press-grid>.corp-press-card'),a=card?.querySelector('a.corp-btn')||e.target.closest('.screen a')
+ if(!a)return
+ if(card){if(openSiteVideo(a,true))e.preventDefault();return}
+ if(openSiteVideo(a,false)){e.preventDefault();return}
+ if(legalSlug(a)){e.preventDefault();await openLegal(a,legalSlug(a))}
 })
 document.addEventListener('submit',async e=>{
  const f=e.target;if(!f.matches('.screen form[data-preview-form],.screen .news form'))return
