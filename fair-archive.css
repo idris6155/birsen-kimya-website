@@ -212,3 +212,82 @@ html body :is(#sayfa-basinda-biz,#sayfa-en--basinda-biz,#sayfa-ar--basinda-biz) 
 .bk-fair-archive .fa-future-card .fa-poster{width:100%!important;display:block!important;height:auto!important;aspect-ratio:1120/600;object-fit:contain!important;background:#0a203b}
 .bk-fair-archive .fa-future-card h3{color:#143653!important;font-size:clamp(19px,2.1vw,29px)!important;margin:16px 18px 5px!important;line-height:1.2!important}
 .bk-fair-archive .fa-future-card .fa-date{color:#47617a!important;margin:0 18px 19px!important;font-size:13px!important}
+
+/* Lower editorial photographs and video captions: text lives inside the original cover. */
+.bk-fair-archive.fa-editorial .fa-grid>.fa-photo {
+ position:relative!important;display:block!important;isolation:isolate;
+}
+.bk-fair-archive.fa-editorial .fa-grid>.fa-photo>span {
+ position:absolute!important;z-index:1;inset-inline:0;inset-block-end:0;min-height:0!important;
+ padding:clamp(28px,4vw,52px) clamp(13px,1.5vw,20px) clamp(12px,1.35vw,18px)!important;
+ color:#fff!important;background:linear-gradient(to top,rgba(9,24,39,.92),rgba(9,24,39,.64) 60%,transparent);
+ font-size:clamp(13px,1.2vw,16px)!important;line-height:1.34!important;font-weight:680;
+ text-align:start!important;text-shadow:0 1px 3px #0008;pointer-events:none;overflow-wrap:anywhere;
+}
+.bk-fair-archive.fa-editorial .fa-grid>.fa-photo>span small {
+ color:#edf3f8!important;font-size:clamp(11px,.95vw,12px)!important;
+ font-weight:650;line-height:1.3;margin-bottom:4px;
+}
+
+/* Layer only the original video card contents; the play anchor keeps the card as its
+   positioned container, so the entire thumbnail is still a single clickable target. */
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto!important;align-items:stretch!important;align-self:start!important;
+ position:relative!important;isolation:isolate;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7) {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ align-items:stretch!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card>img {
+ grid-area:1/1;align-self:start;width:100%!important;height:auto!important;min-width:0;
+ aspect-ratio:16/9!important;object-fit:cover!important;min-height:0!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card>div {
+ grid-area:1/1;position:static!important;align-self:end!important;min-width:0;
+ z-index:1;box-sizing:border-box;
+ padding:clamp(18px,2.9vw,40px) clamp(12px,1.25vw,18px) clamp(10px,1.1vw,15px)!important;
+ background:linear-gradient(to top,rgba(9,24,39,.94),rgba(9,24,39,.73) 65%,transparent);
+ pointer-events:none;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card>div h2 {
+ color:#fff!important;text-align:start!important;font-size:clamp(14px,1.15vw,19px)!important;
+ line-height:1.22!important;margin:0 0 4px!important;font-weight:700!important;
+ text-shadow:0 1px 3px #0008;overflow-wrap:anywhere;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card>div p {
+ color:#edf3f8!important;text-align:start!important;font-size:clamp(11px,.95vw,13px)!important;
+ line-height:1.32!important;margin:0!important;display:block!important;overflow-wrap:anywhere;
+ text-shadow:0 1px 3px #0008;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(1)>div h2,
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(4)>div h2 {
+ font-size:clamp(17px,1.55vw,24px)!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card a:is(.bk-press-preview,.corp-btn) {
+ position:absolute!important;inset:0!important;height:100%!important;width:100%!important;
+ aspect-ratio:auto!important;pointer-events:auto;z-index:2!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(7) a:is(.bk-press-preview,.corp-btn) {
+ inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card a.bk-press-preview .bk-press-play {
+ inset-block:0 24%;width:clamp(44px,4vw,62px)!important;height:clamp(44px,4vw,62px)!important;
+}
+html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card a.bk-press-preview .bk-press-cover-title {
+ inset-block:12px auto;inset-inline: auto 12px;max-width:48%;
+ background:#143153c9;padding:4px 8px;line-height:1.25;font-size:clamp(10px,.85vw,12px);
+ text-align:start;
+}
+@media(max-width:600px) {
+ html body .screen[data-corp-page="press"] .corp-main .corp-press-grid {
+  grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+ }
+ html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card:nth-of-type(n) {
+  grid-column:1/-1!important;grid-row:auto!important;display:grid!important;
+ }
+ html body .screen[data-corp-page="press"] .corp-main .corp-press-grid>.corp-press-card>div {
+  padding:24px 12px 11px!important;
+ }
+}
