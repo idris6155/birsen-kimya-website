@@ -3,6 +3,29 @@ const BK_PUBLIC_ASSETS=["assets/01cccafc1930a62b5464.png","assets/0390ba7ebbff26
 (()=>{
  const errors=[];const admin=document.getElementById('bk-admin');
  if(!admin)return;
+ // Both read-only admin report dialogs use this class and the same existing X action.
+ // An actual primary-pointer click on the backdrop (not padding, drag or form control) dismisses only that report.
+ let reportBackdrop=null;
+ const reportOutside=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom};
+ const reportTarget=e=>{const d=e.target;return document.body.classList.contains('bk-admin-mode')&&d instanceof HTMLDialogElement&&d.open&&d.matches('.bk-health-dialog')&&reportOutside(d,e)?d:null};
+ document.addEventListener('pointerdown',e=>{
+  reportBackdrop=null;
+  if(e.button!==0||!e.isPrimary)return;
+  const d=reportTarget(e);if(d)reportBackdrop={d,id:e.pointerId,x:e.clientX,y:e.clientY,released:false};
+ },true);
+ document.addEventListener('pointerup',e=>{
+  const p=reportBackdrop;
+  if(!p||e.pointerId!==p.id||reportTarget(e)!==p.d||Math.hypot(e.clientX-p.x,e.clientY-p.y)>12){reportBackdrop=null;return}
+  p.released=true;
+ },true);
+ document.addEventListener('pointercancel',()=>{reportBackdrop=null},true);
+ document.addEventListener('click',e=>{
+  const p=reportBackdrop;reportBackdrop=null;
+  if(!p?.released||e.button!==0||e.detail===0||reportTarget(e)!==p.d)return;
+  const close=p.d.querySelector('header .bk-health-close');
+  if(!close||close.disabled)return;
+  e.preventDefault();close.click();
+ },true);
  const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
  addEventListener('error',e=>{if(errors.length>=30)return;if(e.target instanceof HTMLImageElement)errors.push('Görsel yüklenemedi: '+new URL(e.target.src,location.href).pathname);else if(e.message)errors.push('Tarayıcı: '+String(e.message).slice(0,160))},true);
  let dialog;
@@ -14,8 +37,8 @@ const BK_PUBLIC_ASSETS=["assets/01cccafc1930a62b5464.png","assets/0390ba7ebbff26
  const observer=new MutationObserver(mount);observer.observe(admin,{childList:true,subtree:true});window.addEventListener('hashchange',mount);mount();
  async function run(){
   if(dialog?.open)dialog.close();
-  dialog=n('dialog',undefined,'bk-health-dialog');const top=n('header'),h=n('h2','Site Sağlığı'),close=n('button','×','bk-health-close'),panel=n('div','Kontrol ediliyor…','bk-health-body');close.type='button';close.ariaLabel='Kapat';close.onclick=()=>dialog.close();top.append(h,close);dialog.append(top,panel);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
-  await new Promise(resolve=>setTimeout(resolve,20));if(typeof bkAll==='function')bkAll();
+  const opened=dialog=n('dialog',undefined,'bk-health-dialog');const top=n('header'),h=n('h2','Site Sağlığı'),close=n('button','×','bk-health-close'),panel=n('div','Kontrol ediliyor…','bk-health-body');close.type='button';close.ariaLabel='Kapat';close.onclick=()=>opened.close();top.append(h,close);opened.append(top,panel);document.body.append(opened);opened.addEventListener('close',()=>{if(dialog===opened)dialog=null;opened.remove()},{once:true});opened.showModal();
+  await new Promise(resolve=>setTimeout(resolve,20));if(!opened.open)return;if(typeof bkAll==='function')bkAll();
   const pages=[...document.querySelectorAll('.screen')],ids=new Set(pages.map(p=>p.id)),issues=[],external=new Set(),known=new Set(BK_PUBLIC_ASSETS);let links=0,images=0;
   function issue(type,page,detail){issues.push({type,page,detail})}
   for(const p of pages){
@@ -34,7 +57,8 @@ const BK_PUBLIC_ASSETS=["assets/01cccafc1930a62b5464.png","assets/0390ba7ebbff26
   again.onclick=()=>run();csv.onclick=()=>{let out='Tür;Sayfa;Ayrıntı\n'+issues.map(x=>[x.type,x.page,x.detail].map(x=>'"'+String(x).replaceAll('"','""')+'"').join(';')).join('\n');const u=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv;charset=utf-8'}));const a=n('a');a.href=u;a.download='Birsen-Kimya-Site-Sagligi.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
   network.onclick=async()=>{network.disabled=true;const msg=n('p','Kontrol ediliyor…');panel.append(msg);const urls=['index.html','site.css','pages-data.js','public-enhance.js','search-tr.js','search-en.js','search-ar.js','assets/catalogue-qr.png','assets/catalogue-2023-en.pdf'];const res=await Promise.all(urls.map(async path=>{try{const r=await fetch(path,{method:'HEAD',cache:'no-cache',signal:AbortSignal.timeout(10000)});return path+': '+r.status}catch{return path+': erişilemedi'}}));msg.textContent=res.join(' · ');network.disabled=false};
   if(!issues.length)panel.append(n('p','Bu taramada sorun bulunmadı.'));
-  for(const i of issues.slice(0,150)){const row=n('div',undefined,'bk-health-issue');row.append(n('strong',i.type),n('span',i.detail));if(i.page){const a=n('a','Sayfaya git');a.href='#'+i.page;a.onclick=()=>dialog.close();row.append(a)}panel.append(row)}
+  for(const i of issues.slice(0,150)){const row=n('div',undefined,'bk-health-issue');row.append(n('strong',i.type),n('span',i.detail));if(i.page){const a=n('a','Sayfaya git');a.href='#'+i.page;a.onclick=()=>opened.close();row.append(a)}panel.append(row)}
   const list=n('details');list.append(n('summary','Harici bağlantılar — '+external.size+' (manuel doğrulama)'));for(const href of external){const a=n('a',href);a.href=href;a.target='_blank';a.rel='noopener noreferrer';list.append(a)}panel.append(list)
  }
 })();
+

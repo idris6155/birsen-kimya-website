@@ -6,7 +6,7 @@ function mountAnalytics(){
  if(!admin||!document.body.classList.contains('bk-admin-mode')||!admin.querySelector('.v4-cloud-actions')||admin.querySelector('#v4-login'))return;
  const nav=admin.querySelector('#ad-navs');if(!nav||nav.querySelector('[data-analytics-panel]'))return;
  const b=bkNode('button',undefined,'ad-nav');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h18M6 17v-6M12 17V4M18 17V8"/></svg><span>Ziyaret İstatistikleri</span>';b.type='button';b.dataset.analyticsPanel='';b.onclick=()=>{
-  dialog=bkNode('dialog',undefined,'bk-health-dialog');const bar=bkNode('header'),title=bkNode('h2','Ziyaret İstatistikleri'),close=bkNode('button','×','bk-health-close'),body=bkNode('div');close.type='button';close.ariaLabel='Kapat';close.onclick=()=>dialog.close();bar.append(title,close);dialog.append(bar,body);document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal();
+  const opened=dialog=bkNode('dialog',undefined,'bk-health-dialog');const bar=bkNode('header'),title=bkNode('h2','Ziyaret İstatistikleri'),close=bkNode('button','×','bk-health-close'),body=bkNode('div');close.type='button';close.ariaLabel='Kapat';close.onclick=()=>opened.close();bar.append(title,close);opened.append(bar,body);document.body.append(opened);opened.onclose=()=>{if(dialog===opened)dialog=null;opened.remove()};opened.showModal();
   bkAnalyticsPanel(body,(_,sub)=>'<p>'+sub+'</p>',String)
  };nav.append(b);
 }
@@ -97,3 +97,4 @@ function bkAnalyticsInit(){
 
 bkAnalyticsInit();
 })();
+
