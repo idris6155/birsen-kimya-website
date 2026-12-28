@@ -107,3 +107,10 @@ html body .screen[dir="rtl"] .gr-v7 .g7-pin-label{letter-spacing:0}
 
 /* Suspend the ribbon offscreen only; its existing pause, focus and hover behavior stays in force. */
 .bk-cert-strip[data-bk-motion-away=true] .bk-cert-strip-track{animation-play-state:paused!important}
+
+/* Keep the large world map static. Only the separate, small vehicle markers move. */
+.gr-v7 .g7-flow,.gr-v7 .g7-pulse,.gr-v7 .g7-origin-pulse{animation:none!important}
+.gr-v7 .g7-vehicle-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.gr-v7 .g7-moving-vehicle{position:absolute;top:0;left:0;transform-origin:center;will-change:transform,opacity;pointer-events:none}
+.gr-v7 .g7-moving-vehicle[hidden]{display:none!important}
+.gr-v7 .g7-moving-vehicle .g7-vehicle-art{display:block;width:100%;height:100%;overflow:visible;filter:none!important}
