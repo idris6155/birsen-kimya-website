@@ -412,18 +412,41 @@ function archive(page){const lang=page.lang||'tr',c=localized(lang),i=langIndex(
  return ()=>{stop();if(dialog.open)dialog.close()}
 
 }
+// Official visitor destinations; only the two upcoming exhibition poster cards.
+function linkFutureCards(page){
+ const lang=(page.lang||'tr').toLowerCase().split('-')[0];
+ const label=({tr:'Ziyaretçi kaydı',en:'Visitor registration',ar:'تسجيل الزوار'}[lang]||'Visitor registration');
+ const urls={
+  'viv-turkiye-2027-poster.svg':lang==='tr'?'https://www.vivturkiye.com/ziyaretci-kaydi':'https://www.vivturkiye.com/en/visitor-registration',
+  'viv-mea-2027-poster.svg':'https://mea.viv.net/visit'
+ };
+ for(const card of page.querySelectorAll('.fa-future-grid > article.fa-future-card')){
+  const img=card.querySelector('.fa-poster'),title=card.querySelector('h3');
+  if(!img||!title)continue;
+  const href=urls[new URL(img.src,document.baseURI).pathname.split('/').pop()];
+  if(!href)continue;
+  const link=document.createElement('a');link.className=card.className;
+  link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+  link.style.display='block';link.style.textDecoration='none';link.style.cursor='pointer';
+  link.setAttribute('aria-label',title.textContent+' — '+label);
+  while(card.firstChild)link.append(card.firstChild);
+  const cta=document.createElement('p');cta.className='fa-date';cta.textContent=label+' ↗';
+  cta.style.fontWeight='700';cta.style.setProperty('color','#165985','important');
+  link.append(cta);card.replaceWith(link);
+ }
+}
 function refresh(){
  let p;try{if(typeof activePage==='function')p=activePage()}catch{}p=p||document.getElementById(location.hash.slice(1)||'sayfa-giris')||document.querySelector('.screen:not([hidden])');
  if(!p||p.id==='site-yonetim'||document.body.classList.contains('bk-admin-mode')){cleanup();active=null;return}
  const press=p.dataset.corpPage==='press';
- if(press)syncPressTitle(p);
+ if(press){syncPressTitle(p);linkFutureCards(p)}
  if(p===active&&(press?p.querySelector('.fa-film-marquee[data-fa-live="true"]')&&!p.querySelector('.bk-fair-home'):!p.querySelector('.bk-fair-home')))return;
  cleanup();active=p;p.querySelectorAll('.bk-fair-home').forEach(x=>x.remove());
  if(!press){cleanup=()=>{};return}
  const top=p.querySelector('.bk-fair-archive.fa-top .fa-film'),lower=p.querySelector('.bk-fair-archive.fa-editorial');
  if(top?.querySelector('.fa-film-edge')&&lower){
   const stop=bindRibbon(top,p.lang||'tr');cleanup=()=>{stop();const d=lower.querySelector('dialog.fa-viewer');if(d?.open)d.close()};
- }else cleanup=archive(p);
+ }else {cleanup=archive(p);linkFutureCards(p)}
 }
 const css=/*CSS*/null;if(css){let style=n('style');style.textContent=css;document.head.append(style)}else if(!document.getElementById('bk-fair-style')){let style=n('link');style.id='bk-fair-style';style.rel='stylesheet';style.href=new URL('fair-archive.css?v=10',document.baseURI).href;document.head.append(style)}
 function enforceTitle(){const id=location.hash.slice(1);if(!['sayfa-basinda-biz','sayfa-en--basinda-biz','sayfa-ar--basinda-biz'].includes(id))return;const page=document.getElementById(id);if(page)syncPressTitle(page)}
