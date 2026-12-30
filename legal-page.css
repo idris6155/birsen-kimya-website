@@ -1,4 +1,4 @@
-:root{color-scheme:light;--legal-navy:#09387d;--legal-ink:#1d293b;--legal-bg:#f5f7fa;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--legal-ink);background:var(--legal-bg)}
+:root{color-scheme:only light;--legal-navy:#09387d;--legal-ink:#1d293b;--legal-bg:#f5f7fa;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--legal-ink);background:var(--legal-bg)}
 *{box-sizing:border-box}
 body{margin:0}
 .legal-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.5rem max(4vw,1rem);border-bottom:1px solid #dce3ed;background:white}

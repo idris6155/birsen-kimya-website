@@ -46,6 +46,7 @@ def build():
 <html lang="{lang}" dir="{direction}">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="only light"><style>:root{{color-scheme:only light!important}}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <title>{title} | {nav['brand']}</title>
