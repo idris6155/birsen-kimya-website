@@ -29,7 +29,9 @@ async function bkVerifiedSubmit(form,out,data){
  if(!form.isConnected)throw Error('verification failed');
  const host=document.createElement('div');host.style.cssText='grid-column:1/-1;width:100%;max-width:100%;min-width:0;';
  const widget=document.createElement('div');widget.style.cssText='width:100%;max-width:100%;min-width:0;';
- const cancel=document.createElement('button');cancel.type='button';cancel.textContent=words.cancel;cancel.style.cssText='font:inherit;margin:6px 0;padding:6px 12px;';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='× '+words.cancel;
+ cancel.style.cssText='display:none;align-items:center;justify-content:center;gap:6px;width:auto;min-width:100px;min-height:38px;margin:8px 0 0;padding:8px 15px;border:1px solid #c7dbe7;border-radius:8px;background:#f2f7fb;color:#234b68;box-shadow:none;font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;letter-spacing:0;text-transform:none;cursor:pointer;';
+ const revealCancel=setTimeout(()=>{cancel.style.display='inline-flex'},650);
  host.append(widget,cancel);out.before(host);
  let id,timer,settled=false;
  try{
@@ -40,10 +42,12 @@ async function bkVerifiedSubmit(form,out,data){
    id=api.render(widget,{sitekey:BK_TURNSTILE_SITEKEY,action:data.kind,language:data.fields.lang||'auto',size:'flexible',appearance:'interaction-only','response-field':false,callback:token=>finish(null,token),'error-callback':()=>{finish('verification failed');return true},'expired-callback':()=>finish('verification failed'),'timeout-callback':()=>finish('verification failed')});
    if(!id)finish('verification unavailable');
   });
+  clearTimeout(revealCancel);cancel.style.display='none';
   if(!form.isConnected||snapshot!==JSON.stringify(Array.from(new FormData(form))))throw Error('verification failed');
+  out.textContent=({tr:'Gönderiliyor…',en:'Sending…',ar:'جارٍ الإرسال…'})[data.fields.lang]||'Sending…';
   const res=await fetch('https://aebwgrzsqijqhwcvuxta.supabase.co/functions/v1/website-submit-verified',{method:'POST',headers:{apikey:'sb_publishable_tEaodDKPbLR9-R1Q_r4L2A_0bkbMzrG','Content-Type':'application/json'},body:JSON.stringify({...data,token,request_id:submission.id}),signal:AbortSignal.timeout(20000)});
   const result=await res.json().catch(()=>null);if(!res.ok||result?.message!=='received')throw Error(result?.message||'submission unavailable');bkSubmissionIds.delete(form);return result;
- }finally{clearTimeout(timer);if(id)try{api.remove(id)}catch{}host.remove()}
+ }finally{clearTimeout(timer);clearTimeout(revealCancel);if(id)try{api.remove(id)}catch{}host.remove()}
 }
 // A name is not an identity test. Only clear format errors block; a rare
 // mixed-case ASCII pattern receives a one-time, dismissible review prompt.
