@@ -1,3 +1,50 @@
+// Public Turnstile sitekey. The secret is stored only on the server.
+const BK_TURNSTILE_SITEKEY='0x4AAAAAAHFxsSTTIQXq0J9U';
+let bkTurnstileApiPromise;
+const bkSubmissionIds=new WeakMap();
+function bkTurnstileApi(){
+ if(window.turnstile)return Promise.resolve(window.turnstile);
+ if(!bkTurnstileApiPromise)bkTurnstileApiPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.async=true;const fail=()=>{clearTimeout(timer);script.remove();reject(Error('verification unavailable'))};
+  const timer=setTimeout(fail,15000);script.onerror=fail;
+  script.onload=()=>{clearTimeout(timer);if(window.turnstile)resolve(window.turnstile);else fail()};
+  document.head.append(script);
+ }).catch(error=>{bkTurnstileApiPromise=null;throw error});
+ return bkTurnstileApiPromise;
+}
+const bkCaptchaWords={
+ tr:{wait:'Güvenlik doğrulaması yapılıyor…',retry:'Güvenlik doğrulaması tamamlanamadı. Lütfen yeniden gönderin.',cancel:'İptal'},
+ en:{wait:'Performing security verification…',retry:'Security verification could not be completed. Please send again.',cancel:'Cancel'},
+ ar:{wait:'جارٍ إجراء التحقق الأمني…',retry:'تعذر إكمال التحقق الأمني. يرجى الإرسال مرة أخرى.',cancel:'إلغاء'}
+};
+function bkCaptchaText(lang){return bkCaptchaWords[lang]||bkCaptchaWords.en}
+async function bkVerifiedSubmit(form,out,data){
+ const words=bkCaptchaText(data.fields.lang);out.textContent=words.wait;
+ if(BK_TURNSTILE_SITEKEY.startsWith('REPLACE_'))throw Error('verification unavailable');
+ const snapshot=JSON.stringify(Array.from(new FormData(form)));
+ const signature=JSON.stringify(data);let submission=bkSubmissionIds.get(form);
+ if(!submission||submission.signature!==signature){submission={signature,id:crypto.randomUUID()};bkSubmissionIds.set(form,submission)}
+ const api=await bkTurnstileApi();
+ if(!form.isConnected)throw Error('verification failed');
+ const host=document.createElement('div');host.style.cssText='grid-column:1/-1;width:100%;max-width:100%;min-width:0;';
+ const widget=document.createElement('div');widget.style.cssText='width:100%;max-width:100%;min-width:0;';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent=words.cancel;cancel.style.cssText='font:inherit;margin:6px 0;padding:6px 12px;';
+ host.append(widget,cancel);out.before(host);
+ let id,timer,settled=false;
+ try{
+  const token=await new Promise((resolve,reject)=>{
+   const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(timer);error?reject(Error(error)):resolve(value)};
+   timer=setTimeout(()=>finish('verification failed'),90000);
+   cancel.addEventListener('click',()=>finish('verification failed'),{once:true});
+   id=api.render(widget,{sitekey:BK_TURNSTILE_SITEKEY,action:data.kind,language:data.fields.lang||'auto',size:'flexible',appearance:'interaction-only','response-field':false,callback:token=>finish(null,token),'error-callback':()=>{finish('verification failed');return true},'expired-callback':()=>finish('verification failed'),'timeout-callback':()=>finish('verification failed')});
+   if(!id)finish('verification unavailable');
+  });
+  if(!form.isConnected||snapshot!==JSON.stringify(Array.from(new FormData(form))))throw Error('verification failed');
+  const res=await fetch('https://aebwgrzsqijqhwcvuxta.supabase.co/functions/v1/website-submit-verified',{method:'POST',headers:{apikey:'sb_publishable_tEaodDKPbLR9-R1Q_r4L2A_0bkbMzrG','Content-Type':'application/json'},body:JSON.stringify({...data,token,request_id:submission.id}),signal:AbortSignal.timeout(20000)});
+  const result=await res.json().catch(()=>null);if(!res.ok||result?.message!=='received')throw Error(result?.message||'submission unavailable');bkSubmissionIds.delete(form);return result;
+ }finally{clearTimeout(timer);if(id)try{api.remove(id)}catch{}host.remove()}
+}
 // A name is not an identity test. Only clear format errors block; a rare
 // mixed-case ASCII pattern receives a one-time, dismissible review prompt.
 const bkNameReview=new WeakMap();
@@ -190,8 +237,8 @@ document.addEventListener('submit',async e=>{
  if(!bkCheckPublicNames(f,fields.lang,out))return
  const tr=(t,en,ar)=>({tr:t,en,ar})[fields.lang]
  out.hidden=false;out.style.setProperty('display','block','important');out.setAttribute('role','status');out.textContent=tr('Gönderiliyor…','Sending…','جارٍ الإرسال…');b.disabled=true;f.dataset.sending='1'
- try{await BK_CLOUD.submit({fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset();bkNameReview.delete(f)}
- catch(error){const reason=String(error?.message||'');out.textContent=reason==='slow down'?tr('Çok sık talep gönderildi. 20 saniye sonra tekrar deneyin.','Too many requests. Please retry in 20 seconds.','تم إرسال طلبات كثيرة. أعد المحاولة بعد 20 ثانية.'):reason==='invalid'?tr('Form doğrulanamadı. Sayfayı yenileyip bilgilerinizi kontrol edin.','The form could not be validated. Refresh the page and check your details.','تعذر التحقق من النموذج. حدّث الصفحة وتحقق من بياناتك.'):tr('Kayıt doğrulanamadı. Bağlantınızı kontrol edin.','Could not confirm receipt. Check your connection.','تعذر تأكيد الطلب. تحقق من اتصالك.')}
+ try{await bkVerifiedSubmit(f,out,{fields,email,kind});out.textContent=kind==='newsletter'?tr('Abonelik talebiniz kaydedildi.','Your subscription request was received.','تم تسجيل طلب الاشتراك.'):tr('Talebiniz kaydedildi.','Request received.','تم تسجيل طلبك.');f.reset();bkNameReview.delete(f)}
+ catch(error){const reason=String(error?.message||'');out.textContent=reason.startsWith('verification ')?bkCaptchaText(fields.lang).retry:reason==='slow down'?tr('Çok sık talep gönderildi. Lütfen birkaç dakika sonra yeniden deneyin.','Too many requests. Please retry in a few minutes.','تم إرسال طلبات كثيرة. أعد المحاولة بعد بضع دقائق.'):reason==='invalid'?tr('Form doğrulanamadı. Sayfayı yenileyip bilgilerinizi kontrol edin.','The form could not be validated. Refresh the page and check your details.','تعذر التحقق من النموذج. حدّث الصفحة وتحقق من بياناتك.'):tr('Kayıt doğrulanamadı. Bağlantınızı kontrol edin.','Could not confirm receipt. Check your connection.','تعذر تأكيد الطلب. تحقق من اتصالك.')}
  finally{delete f.dataset.sending;b.disabled=false}
 })
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -460,8 +507,8 @@ window.addEventListener('hashchange',setup);setup()
    if(!bkCheckPublicNames(form,lang,out,[name]))return;
    pending=true;send.disabled=true;x.disabled=true;out.dataset.error='false';out.textContent=t.sending;
    const fields={name:name.value.trim(),phone:intl.fullPhone.value,subject:t.subject+' – '+product,message:t.product+': '+product+'\n'+t.link+': '+url.href+'\n'+t.company+': '+company.value.trim()+'\n'+t.country+': '+country.value.trim()+'\n'+t.phone+': '+intl.fullPhone.value+'\n\n'+message.value.trim(),lang};
-   try{await BK_CLOUD.submit({kind:'contact',email:email.value.trim(),fields});form.reset();bkNameReview.delete(form);out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
-   catch{out.dataset.error='true';out.textContent=t.error;send.disabled=false}
+   try{await bkVerifiedSubmit(form,out,{kind:'contact',email:email.value.trim(),fields});form.reset();bkNameReview.delete(form);out.textContent=t.success;send.textContent=t.send;send.disabled=true;out.tabIndex=-1;out.focus()}
+   catch(error){out.dataset.error='true';out.textContent=String(error?.message||'').startsWith('verification ')?bkCaptchaText(lang).retry:t.error;send.disabled=false}
    finally{pending=false;x.disabled=false}
   });
   layout.append(item,form);shell.append(x,title,layout);dialog.replaceChildren(shell);dialog.showModal();name.focus()
